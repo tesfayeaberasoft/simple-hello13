@@ -441,7 +441,7 @@ describe("leadership access separation", () => {
     }
   });
 
-  it("keeps the parent and child action sheets viewport-safe on mobile", () => {
+  it("cancels ending a leadership assignment on mobile without revoking access", () => {
     const previousWidth = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     signIn(chair);
@@ -453,29 +453,14 @@ describe("leadership access separation", () => {
     fireEvent.click(activeRow);
 
     const parent = screen.getByTestId("leader-detail-dialog");
-    expect(parent).toHaveClass("max-h-[90vh]", "max-w-lg", "overflow-hidden");
-    expect(parent.className).toContain("w-[calc(100%-1.5rem)]");
-    const parentBody = parent.querySelector("[data-dialog-body]");
-    expect(parentBody).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
-    const parentFooter = Array.from(parent.querySelectorAll("div")).find((element) =>
-      element.classList.contains("flex-col-reverse") && element.classList.contains("shrink-0"),
-    );
-    expect(parentFooter).toHaveClass("flex-col-reverse");
-    expect(parentFooter?.className).toContain("sm:flex-row");
-
     fireEvent.click(within(parent).getByRole("button", { name: ml.endAssignment }));
     const child = screen.getByTestId("leader-action-dialog");
-    expect(child).toHaveClass("max-h-[90vh]", "max-w-lg", "overflow-hidden", "z-[61]");
-    expect(child.className).toContain("w-[calc(100%-1.5rem)]");
-    const childBody = child.querySelector("[data-dialog-body]");
-    expect(childBody).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
-    const childFooter = Array.from(child.querySelectorAll("div")).find((element) =>
-      element.classList.contains("flex-col-reverse") && element.classList.contains("shrink-0"),
-    );
-    expect(childFooter).toHaveClass("flex-col-reverse");
-    expect(childFooter?.className).toContain("sm:flex-row");
-    expect(child.querySelector('[role="group"]')).toHaveClass("grid-cols-[4.5rem_1fr_5.5rem]");
-    expect(child.querySelector("textarea")).toHaveClass("w-full");
+    fireEvent.click(within(child).getByRole("button", { name: t.actions.cancel }));
+    expect(screen.queryByTestId("leader-action-dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: activeStudentName })).toBeInTheDocument();
+    expect(useDb.getState().leadershipAssignments.find((row) => row.id === assignment.id))
+      .toMatchObject({ status: "active", studentId });
+    expect(useSyncQueue.getState().items).toHaveLength(0);
 
     unmount();
     Object.defineProperty(window, "innerWidth", { configurable: true, value: previousWidth });
