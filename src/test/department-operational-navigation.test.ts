@@ -1,0 +1,101 @@
+import { beforeEach, afterEach, describe, expect, it } from 'vitest';
+import { leadershipNavFor } from '@/components/layout/nav-config';
+import { departmentWorkspaceActor, workspaceAssignments, DEPARTMENT_ROLES } from '@/lib/rules/department-workspace';
+import { can, type Permission } from '@/lib/permissions';
+import { emptyRecord } from '@/lib/rules/phase3';
+import { useDb } from '@/stores/db';
+import { useAuth } from '@/stores/auth';
+import { useTenant } from '@/stores/tenant';
+import { useUi } from '@/stores/ui';
+import { submitOrQueue, useSyncQueue } from '@/lib/sync-queue';
+import type { DepartmentKey } from '@/lib/rules/leadership-assignments';
+import type { Department, RoleHolder, User } from '@/types/models';
+
+const tenant = { id: 'school-baja', slug: 'baja' }, today = '2026-12-03';
+const user: User = { id: 'student-operator', studentId: 's-1', role: 'student', active: true,
+  tenantId: tenant.id, schoolSlug: tenant.slug, username: 'operator', fullName: 'ተማሪ',
+  email: '', phone: '', failedLogins: 0, createdAt: today };
+const department = (key: DepartmentKey): Department => ({ id: `dept-${key}`, standardKey: key,
+  tenant_id: tenant.id, name: key, description: '', leaderName: '', color: '', icon: '', active: true });
+const holder = (key: DepartmentKey): RoleHolder => ({ id: `assignment-${key}`, tenant_id: tenant.id,
+  studentId: 's-1', departmentId: `dept-${key}`, status: 'active', since: '2026-01-01',
+  roleTitle: 'ኃላፊ', meetingsHeld: 0, meetingsAttended: 0 });
+const cases: Array<[DepartmentKey, string[], Permission]> = [
+  ['membership', ['', 'members', 'membership-attendance', 'followUp', 'lifecycle', 'department-report'], 'membership.manage'],
+  ['education', ['', 'teachers', 'timetable', 'attendance', 'scores', 'department-report'], 'education.manage'],
+  ['finance', ['overview', 'ledger', 'transfers', 'contributions', 'reconciliation', 'review', 'department-report'], 'finance.record'],
+  ['assets', ['inventory', 'categories', 'issues', 'maintenance', 'allocations', 'history', 'department-report'], 'assets.manage'],
+  ['development', ['', '', 'department-report'], 'development.manage'],
+  ['mezmur', ['', 'songs', 'practices', 'media', 'department-report'], 'mezmur.manage'],
+  ['arts', ['', 'programs', 'rehearsals', 'completed', 'department-report'], 'arts.manage'],
+  ['communication', ['', 'announcements', 'scheduled', 'history', 'department-report'], 'communication.manage'],
+  ['secretary', ['', 'meetings', 'minutes', 'documents', 'members', 'department-report'], 'secretary.manage'],
+];
+
+describe('assigned department operational capabilities', () => {
+  it.each(cases)('%s exposes all its operational destinations under the selected department', (key, tabs, permission) => {
+    const dept = department(key), assignment = holder(key);
+    const nav = leadershipNavFor(assignment, [dept], today);
+    expect(nav.map(item => item.tab ?? '')).toEqual(tabs);
+    expect(nav.every(item => item.to === '/department' && item.dept === dept.id)).toBe(true);
+    expect(nav.map(item => item.key)).not.toEqual(expect.arrayContaining(['ld-members','ld-tasks','ld-schedule','ld-reports','ld-history']));
+    const actor = departmentWorkspaceActor(user, [assignment], [dept], tenant, today, dept.id);
+    expect(actor?.role).toBe(DEPARTMENT_ROLES[key]);
+    expect(can(actor?.role, permission)).toBe(true);
+    expect(user.role).toBe('student');
+    expect(actor?.studentId).toBe('s-1');
+  });
+  it('rejects ended assignments rather than offering another department', () => {
+    const dept = department('communication'), assignment = { ...holder('communication'), status: 'completed' as const };
+    expect(leadershipNavFor(assignment, [dept], today)).toEqual([]);
+    expect(departmentWorkspaceActor(user, [assignment], [dept], tenant, today, dept.id)).toBeUndefined();
+  });
+  it('rejects foreign tenant departments even when the department ID matches', () => {
+    const dept = { ...department('communication'), tenant_id: 'school-other' };
+    expect(leadershipNavFor(holder('communication'), [dept], today)).toEqual([]);
+  });
+  it('rejects another school slug on the same student account', () => {
+    const dept = department('communication');
+    expect(departmentWorkspaceActor({ ...user, schoolSlug: 'other' }, [holder('communication')], [dept], tenant, today, dept.id)).toBeUndefined();
+  });
+  it('cannot use a communication assignment for arts actions', () => {
+    const depts = [department('communication'), department('arts')];
+    expect(departmentWorkspaceActor(user, [holder('communication')], depts, tenant, today, 'dept-arts')).toBeUndefined();
+    const actor = departmentWorkspaceActor(user, [holder('communication')], depts, tenant, today, 'dept-communication');
+    expect(can(actor?.role, 'arts.manage')).toBe(false);
+  });
+});
+
+describe('student operational writes through the scoped queue', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    const school = useTenant.getState().getSchool('baja');
+    if (!school) throw new Error('Missing school fixture');
+    useDb.getState().activateTenant(school);
+    const pupil = useDb.getState().students.find(s => s.id === 's-1');
+    if (!pupil) throw new Error('Missing student fixture');
+    useDb.setState({ users: [user], students: [{ ...pupil, tenantId: tenant.id, status: 'active' }],
+      departments: [department('communication')], roleHolders: [holder('communication')],
+      leadershipAssignments: [], leadershipPositions: [], leadershipPolicies: [], phase3Records: [] });
+    useAuth.getState().setSession(user.id, 'test-session', tenant.slug);
+    useSyncQueue.getState().reset();
+    useUi.setState({ simulateOffline: true });
+  });
+  afterEach(() => { useUi.setState({ simulateOffline: false }); useSyncQueue.getState().reset(); useAuth.getState().clear(); });
+  it('saves an assigned communication announcement offline without changing the saved student role', async () => {
+    const record = { ...emptyRecord('message', tenant.id, 'student-message'), title: 'የክፍል መልዕክት', body: 'መልዕክት' };
+    expect(await submitOrQueue({ kind: 'phase3_save', data: { record } }, record.title)).toMatchObject({ ok: true, queued: true });
+    expect(useDb.getState().phase3Records.find(r => r.id === record.id)?.tenant_id).toBe(tenant.id);
+    expect(useSyncQueue.getState().items[0]).toMatchObject({ tenant_id: tenant.id, school_slug: tenant.slug, user_id: user.id });
+    expect(useDb.getState().users.find(u => u.id === user.id)?.role).toBe('student');
+  });
+  it('canonical ended history revokes writes despite a leftover legacy active link', () => {
+    const legacy = holder('communication');
+    useDb.setState({ leadershipAssignments: [{ id: legacy.id, tenant_id: tenant.id, studentId: 's-1', departmentId: legacy.departmentId, positionId: 'position', startDate: legacy.since, status: 'completed' }] });
+    const db = useDb.getState();
+    expect(workspaceAssignments(db.leadershipAssignments, [], [legacy]).every(h => h.status === 'completed')).toBe(true);
+    const record = { ...emptyRecord('message', tenant.id, 'ended-message'), title: 'መልዕክት', body: 'መልዕክት' };
+    expect(db.savePhase3(record).ok).toBe(false);
+    expect(useDb.getState().phase3Records).toEqual([]);
+  });
+});

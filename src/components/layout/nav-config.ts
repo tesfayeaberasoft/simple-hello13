@@ -23,7 +23,9 @@ import { t } from "@/i18n";
 import type { Accent } from "@/lib/accent";
 import { can, type Permission } from "@/lib/permissions";
 import type { Department, Role, RoleHolder } from "@/types/models";
-import { assignmentPermissions, departmentSections, type DepartmentSection } from "@/lib/rules/leadership-assignments";
+import { departmentKey, isAssignmentActive } from "@/lib/rules/leadership-assignments";
+import { DEPARTMENT_ROLES } from "@/lib/rules/department-workspace";
+import { todayIso } from "@/lib/ethiopian-calendar";
 import { presentationKey, type LegacyRole } from "@/lib/rules/roles";
 
 export type NavPath =
@@ -189,17 +191,29 @@ export function homeNavPath(role: Role | undefined): NavPath {
   return "/dashboard";
 }
 
-const SECTION_ICONS: Record<DepartmentSection, LucideIcon> = {
-  overview: Building2, members: UsersRound, tasks: ListTodo, schedule: CalendarDays, reports: BarChart3, history: ArrowRightLeft,
-};
-
 /** "Department management" items for a student's selected active assignment; none without one. */
-export function leadershipNavFor(assignment: RoleHolder | undefined, departments: readonly Department[]): NavItem[] {
+export function leadershipNavFor(assignment: RoleHolder | undefined, departments: readonly Department[], today = todayIso()): NavItem[] {
   const dept = assignment?.departmentId;
-  if (!assignment || !dept) return [];
-  return departmentSections(assignmentPermissions(assignment, departments)).map((section) => ({
-    key: `ld-${section}`, to: "/department", label: t.studentLeadership.nav[section], short: t.studentLeadership.tabs[section],
-    icon: SECTION_ICONS[section], perm: "dashboard.view", accent: "navy", group: "department", dept,
-    ...(section === "overview" ? {} : { tab: section }),
+  if (!assignment || !dept || !isAssignmentActive(assignment, today)) return [];
+  const department = departments.find(d => d.id === dept && d.tenant_id === assignment.tenant_id && d.active !== false);
+  const key = departmentKey(department);
+  if (!key) return [];
+  const role = DEPARTMENT_ROLES[key];
+  const own = navFor(role).filter(item => !(SHARED_NAV_KEYS as readonly string[]).includes(item.key) && item.key !== 'reports');
+  const tabs = key === 'finance' ? ['overview','ledger','transfers','contributions','reconciliation','review'] as const
+    : key === 'assets' ? ['inventory','categories','issues','maintenance','allocations','history'] as const : null;
+  const operational: NavItem[] = tabs ? tabs.map(tab => ({
+    key: `${key}-${tab}`, to: key === 'finance' ? '/finance' : '/assets', tab,
+    label: key === 'finance' ? t.finance[tab as keyof Pick<typeof t.finance, 'overview'|'ledger'|'transfers'|'contributions'|'reconciliation'|'review'>] : t.assets[tab as keyof Pick<typeof t.assets, 'inventory'|'categories'|'issues'|'maintenance'|'allocations'|'history'>],
+    short: key === 'finance' ? t.nav.finance : t.nav.assets, icon: key === 'finance' ? Wallet : Package,
+    perm: key === 'finance' ? 'finance.view' : 'assets.view', accent: 'brand', group: 'department',
+  })) : own;
+  const mapped = operational.map((item, index): NavItem => ({
+    ...item, key: `ld-${item.key}`, to: '/department', group: 'department', dept,
+    label: index === 0 ? t.studentLeadership.nav.overview : item.label,
+    short: index === 0 ? t.studentLeadership.nav.overview : item.label,
+    ...(item.to === '/attendance' ? { tab: 'membership-attendance' } : {}),
   }));
+  return [...mapped, { key: 'ld-report', to: '/department', tab: 'department-report', dept,
+    label: t.nav.reports, short: t.nav.reports, icon: BarChart3, perm: 'reports.view', accent: 'teal', group: 'department' }];
 }

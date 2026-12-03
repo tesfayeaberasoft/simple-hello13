@@ -4,8 +4,7 @@ import { t } from "@/i18n";
 import { useDb } from "@/stores/db";
 import { useCurrentUser } from "@/hooks/use-session";
 import { PageHeader } from "@/components/common/PageHeader";
-import { DateText } from "@/components/common/DateText";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ReportsPage } from "@/components/reports/ReportsPage";
 import { Button } from "@/components/ui/button";
 import { useScopedPath } from "@/hooks/use-scoped-path";
 import { todayIso } from "@/lib/ethiopian-calendar";
@@ -25,7 +24,7 @@ const L = t.studentLeadership;
 
 /** One student identity, a separately validated operational workspace for each active appointment. */
 export function DepartmentDashboardPage() {
-  const { active, history } = useMyLeadership();
+  const { active } = useMyLeadership();
   const user = useCurrentUser();
   const db = useDb();
   const scope = useScopedPath();
@@ -41,7 +40,7 @@ export function DepartmentDashboardPage() {
   const back = <Button asChild variant="outline" className="tap h-auto whitespace-normal"><Link to={scope("/dashboard") as "/dashboard"}><ArrowLeft className="h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{L.backToStudent}</span></Link></Button>;
   if (!assignment || !dept || !key || !actor) return <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 text-center"><ShieldOff className="h-8 w-8 text-destructive" /><h1 className="text-lg font-semibold">{L.noAccessTitle}</h1><p className="text-sm text-muted-foreground">{L.noAccessBody}</p>{back}</div>;
 
-  const content = search["tab"] === "leadership-history" ? <section className="divide-y"><h2 className="py-3 font-semibold">{L.tabs.history}</h2>{history.length ? history.map(h => <div key={h.id} className="py-3"><p className="break-words font-medium">{h.roleTitle} · {db.departments.find(d => d.id === h.departmentId)?.name}</p><p className="text-sm text-muted-foreground"><DateText iso={h.since} />{h.endDate && <> · <DateText iso={h.endDate} /></>}</p></div>) : <EmptyState />}</section>
+  const content = search["tab"] === "department-report" ? <ReportsPage department={key} />
     : key === "membership" ? (search["tab"] === "membership-attendance" ? <AttendancePage /> : <MembershipPage />)
     : key === "education" ? <EducationPage />
     : key === "finance" ? <FinancePage />
@@ -53,7 +52,7 @@ export function DepartmentDashboardPage() {
     <PageHeader title={dept.name} description={`${L.departmentDashboard} · ${assignment.roleTitle}`} icon={Building2} actions={back} />
     {active.length > 1 && <nav aria-label={L.selectDepartment} className="flex min-w-0 flex-wrap gap-2">{active.map(h => <Button asChild key={h.id} variant={h.id === assignment.id ? "default" : "outline"} className="tap h-auto max-w-full whitespace-normal"><Link to={scope("/department") as "/department"} search={{ d: h.departmentId } as never}><span className="min-w-0 break-words">{db.departments.find(d => d.id === h.departmentId)?.name} · {h.roleTitle}</span></Link></Button>)}</nav>}
     <DepartmentWorkspaceContext.Provider value={{ actor, departmentId: dept.id, departmentKey: key }}>
-      <div key={dept.id} className="min-w-0">{content}</div>
+      <div key={`${dept.id}:${search['tab'] ?? ''}`} className="min-w-0">{content}</div>
     </DepartmentWorkspaceContext.Provider>
   </div>;
 }

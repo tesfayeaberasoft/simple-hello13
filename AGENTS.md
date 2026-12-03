@@ -66,3 +66,5 @@ use the editor.
 - Entered teacher score rows open the shared score editor directly, without inline actions; this keeps one viewport-safe form and the existing scoped offline save pipeline.
 
 - Student workspaces derive capabilities from canonical leadership lifecycle records (legacy responsibility fallback only before canonical history exists); scoped operations independently revalidate the session and assignment, while the department provider never changes the saved student role. Expected end dates remain advisory; an explicit end/status change revokes access.
+
+- Student department navigation derives operational sections from the department head menus and uses `/department?d=&tab=`; finance and assets mirror tabs in the URL so sidebar deep links open the selected view without changing student identity.

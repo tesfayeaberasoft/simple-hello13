@@ -28,6 +28,7 @@ import { Action, Editor, Pick, Records, TabPills, Text } from './ModuleUi';
 import { Fab } from '@/components/common/Fab';
 import { useQuickDone, type Quick } from '@/components/quick/quick';
 import { FilterBar } from '@/components/common/FilterBar';
+import { useUrlTab } from '@/hooks/use-url-tab';
 
 type Tab='overview'|'ledger'|'transfers'|'contributions'|'reconciliation'|'review';
 type Mode='Income'|'Expense'|'reverse'|'adjust'|'reject'|'transfer'|'contribution'|'account'|'category';
@@ -45,7 +46,8 @@ function EthiopianPeriodField({value,onChange,label}:{value:string;onChange:(val
 export function FinancePage({quick}:{quick?:Quick}={}){return <RequirePerm perm="finance.view">{!quick&&<DepartmentReportAction department="finance" />}<FinanceBody {...(quick?{quick}:{})}/></RequirePerm>;}
 function FinanceBody({quick}:{quick?:Quick}){
  const db=useDb();const record=useCan('finance.record'),verify=useCan('finance.verify'),correct=useCan('finance.correct'),review=useCan('finance.review_high');
- const [tab,setTab]=useState<Tab>('overview'),[query,setQuery]=useState(''),[account,setAccount]=useState(''),[status,setStatus]=useState(''),[kind,setKind]=useState(''),[category,setCategory]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState(''),[classId,setClassId]=useState('');
+ const [tab,setTab]=useUrlTab<Tab>(['overview','ledger','transfers','contributions','reconciliation','review'],'overview');
+ const [query,setQuery]=useState(''),[account,setAccount]=useState(''),[status,setStatus]=useState(''),[kind,setKind]=useState(''),[category,setCategory]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState(''),[classId,setClassId]=useState('');
  const et=isoToEth(todayIso());const [period,setPeriod]=useState(`${et.year}-${String(et.month).padStart(2,'0')}`);
  const [modal,setModal]=useState<{mode:Mode;id?:string}|null>(quick?{mode:quick.action as Mode}:null),[v,setV]=useState<Record<string,string>>(()=>quick?{date:todayIso(),accountId:db.accounts[0]?.id??'',amount:String(db.settings.monthlyContribution),effect:'1',method:'cash',accountType:'cash',categoryKind:'income'}:{}),[busy,setBusy]=useState(false);
  useQuickDone(quick,!!modal);

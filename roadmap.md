@@ -1,5 +1,11 @@
 # SSMS Roadmap
 
+## Current request: department-specific sidebar and operational access
+- [ ] Replace generic leadership links with all assigned-department operational sections
+- [ ] Preserve student identity and enforce active assignment plus tenant scope
+- [ ] Add navigation/access regressions and run the full suite
+- [ ] Verify department navigation/actions at 390/768/1440px, inspect automatic compilation and commit
+
 ## Current request: final verification, responsive checks and clean commit
 - [x] Inspect Git status and diff for unintended changes (clean starting tree)
 - [x] Run the complete regression suite (306/306) and inspect automatic compilation (build OK)

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronsLeft, ChevronsRight, CloudOff, LayoutGrid, LogOut, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ChevronsLeft, ChevronsRight, CloudOff, LayoutGrid, LogOut, RefreshCw, X } from "lucide-react";
 import { Drawer as Vaul } from "vaul";
 import { toast } from "sonner";
 import { SchoolLogo } from "@/components/brand/SchoolLogo";
@@ -195,9 +195,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const departments = useDb((s) => s.departments);
   const shellSearch: Record<string, unknown> = useRouterState({ select: (s) => s.location.search });
   const chosenDept = typeof shellSearch["d"] === "string" ? shellSearch["d"] : undefined;
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const inDepartment = pathname === scope('/department');
+  const selectedAssignment = chosenDept ? assignments.find(h => h.departmentId === chosenDept) : assignments[0];
+  const departmentItems = leadershipNavFor(selectedAssignment, departments);
+  const backToStudent: NavItem = { key: 'ld-back', to: '/dashboard', label: t.studentLeadership.backToStudent,
+    short: t.nav.dashboard, icon: ArrowLeft, perm: 'dashboard.view', accent: 'brand', group: 'main' };
   // Department management appears only while the student holds an active assignment.
-  const items = [...navFor(user?.role), ...leadershipNavFor(assignments.find((h) => h.departmentId === chosenDept) ?? assignments[0], departments)];
-  const primary = primaryNavFor(user?.role);
+  const items = inDepartment && user?.role === 'student' ? [...departmentItems, backToStudent] : [...navFor(user?.role), ...departmentItems];
+  const primary = inDepartment && user?.role === 'student' ? [...departmentItems.slice(0, 3), backToStudent] : primaryNavFor(user?.role);
   const signOut = useAskLogout();
   const wide = !collapsed;
 

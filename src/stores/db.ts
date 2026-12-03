@@ -1704,7 +1704,7 @@ export const useDb = create<DbState>()(
 
         submitAttendance: (input) => {
           const s = get();
-          const actor = s.users.find(u => u.id === useAuth.getState().userId);
+          const actor = schoolActor(s, input.source === 'membership' ? 'membership' : undefined);
           const source = input.source ?? (actor?.role === "membership_head" ? "membership" : "teacher");
           if (!actor || !can(actor.role, "attendance.record") || (source === "membership") !== (actor.role === "membership_head")) return fail(t.toast.noPermission);
           const cls = s.classes.find((c) => c.id === input.classId);
@@ -1740,8 +1740,8 @@ export const useDb = create<DbState>()(
         },
         correctAttendance: (sessionId, records, reason) => {
           const state = get();
-          const actor = state.users.find(u => u.id === useAuth.getState().userId);
           const session = state.attendanceSessions.find(x => x.id === sessionId);
+          const actor = schoolActor(state, session && attendanceSource(session) === 'membership' ? 'membership' : undefined);
           if (!actor || !session || !reason.trim() || !can(actor.role, "attendance.record") || (attendanceSource(session) === "membership") !== (actor.role === "membership_head")) return fail(t.toast.noPermission);
           const cls = state.classes.find(c => c.id === session.classId);
           if (attendanceSource(session) === "teacher" && !cls?.teacherIds.includes(actor.id) && !actor.classIds?.includes(session.classId)) return fail(t.toast.noPermission);

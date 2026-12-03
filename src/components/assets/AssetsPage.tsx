@@ -27,6 +27,7 @@ import { FilterBar } from '@/components/common/FilterBar';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/common/AdaptiveDialog';
 import { useQuickDone, type Quick } from '@/components/quick/quick';
+import { useUrlTab } from '@/hooks/use-url-tab';
 
 type Tab='inventory'|'categories'|'issues'|'maintenance'|'allocations'|'history';
 type Mode='add'|'addCategory'|'issue'|'return'|'damage'|'missing'|'schedule'|'complete'|'allocate'|'remove';
@@ -34,7 +35,8 @@ const whole=(v:string,min=1)=>v.trim()!==''&&Number.isSafeInteger(Number(v))&&Nu
 export function AssetsPage({quick}:{quick?:Quick}={}){return <RequirePerm perm="assets.view">{!quick&&<DepartmentReportAction department="assets" />}<AssetsBody {...(quick?{quick}:{})}/></RequirePerm>;}
 function AssetsBody({quick}:{quick?:Quick}){
  const db=useDb(),manage=useCan('assets.manage');
- const [tab,setTab]=useState<Tab>('inventory'),[query,setQuery]=useState(''),[category,setCategory]=useState(''),[assetFilter,setAssetFilter]=useState('');
+ const [tab,setTab]=useUrlTab<Tab>(['inventory','categories','issues','maintenance','allocations','history'],'inventory');
+ const [query,setQuery]=useState(''),[category,setCategory]=useState(''),[assetFilter,setAssetFilter]=useState('');
  const [modal,setModal]=useState<{mode:Mode;id?:string}|null>(quick&&quick.action!=='returnPick'?{mode:quick.action as Mode}:null),[v,setV]=useState<Record<string,string>>(()=>{const id=undefined as string|undefined;return quick?{assetId:id??'',date:todayIso(),dueDate:todayIso(),condition:'good',recipientType:'student',quantity:'1',damaged:'0',missing:'0',returned:'0',total:'1',initialDamage:'0',value:'0',cost:'0'}:{};}),[picking,setPicking]=useState(quick?.action==='returnPick'),[busy,setBusy]=useState(false);
  useQuickDone(quick,!!modal||picking);
  const get=(k:string)=>v[k]??'';const put=(k:string,value:string)=>setV(s=>({...s,[k]:value}));
