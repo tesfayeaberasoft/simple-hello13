@@ -6,7 +6,7 @@
 - [x] Verify signed-in dashboards, dialogs and Ethiopian date input at 390/768/1440px
 - [x] Record verification results and existing Laravel adapter readiness in VERIFICATION.md
 - [ ] Confirm separate TypeScript/production-build success (awaiting platform automatic results; manual commands prohibited)
-- [ ] Commit the focused verification changes
+- [x] Commit the focused verification changes (349dad3)
 
 ## Current request: finalization after 297 passing tests
 - [x] Establish clean Git and 297-test baseline; inspect automatic checks
