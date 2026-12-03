@@ -1,0 +1,131 @@
+# SSMS Roadmap
+
+## Current request: finalization after 297 passing tests
+- [x] Establish clean Git and 297-test baseline; inspect automatic checks
+- [ ] Close scoped queue race/replay gaps and add regression tests
+- [ ] Finish shared Ethiopian date-picker localization and responsive sizing
+- [ ] Verify real signed-in flows at 390/768/1440px, run full tests, inspect automatic checks and commit
+
+## Current request: resume exact state and complete SSMS verification
+- [ ] Fix the reported department-workspace import error and inspect automatic compilation
+- [ ] Audit and finish student leadership operational access, five lifecycle cases, and stacked leader action dialogs
+- [ ] Audit Amharic/calendar, documents/exports, tenant isolation and offline regressions
+- [ ] Run all tests and signed-in 390/768/1440px flows; record verified outcomes and commit
+
+## Current request: student dashboard cleanup and operational department access
+- [ ] Remove student summary card without changing profile access
+- [ ] Open existing operational tools for active, tenant-scoped department assignments without changing student identity
+- [ ] Add access regressions, run full tests, inspect automatic checks, verify signed-in desktop/phone flows, and commit
+
+## Current request: teacher row-click score editing
+- [x] Remove row actions and open the existing Amharic score editor directly from score rows/cards
+- [ ] Verify dialog corrections, cancellation, offline persistence, isolation, full tests and automatic checks; commit
+
+## Current request: student hero button polish
+- [x] Align published-results action with the hero actions and verify desktop/mobile wrapping and dialog (1440, 768, 390, 320px; reload/reopen)
+- [x] Run full Vitest, inspect automatic typecheck/build checks, and commit the focused changes
+
+## Current request: multi-subject results and batch publication
+- [ ] Add additional multi-subject averages/ranks without changing per-subject scores
+- [ ] Publish verified class/level snapshots through the tenant-owned offline pipeline
+- [ ] Show only published personal results in a viewport-safe student dashboard dialog
+- [ ] Add regressions, run full tests, inspect automatic checks, and verify the signed-in flow
+
+## Current request: five-point teacher, education and credentials workflow
+- [ ] Remove teacher timetable view and verify schedules inside assigned-class details
+- [ ] Verify editable offline scores, student search, and flexible assessment points
+- [ ] Restrict teacher/class/schedule assignments to education heads
+- [ ] Verify pending teacher accounts and chairperson-only tenant-scoped credentials
+- [ ] Add rule regressions, run full tests, inspect automatic checks, and verify desktop/phone flows
+
+## Current request: SSMS v1.2 completion directive
+- [ ] Add teacher-only assigned-schedule and offline score-entry workspace; make education-head scores read-only
+- [ ] Remove teacher student-list navigation and direct page access
+- [ ] Replace fixed attendance/settings slots with tenant-owned dynamic lesson schedules and offline updates
+- [ ] Add regressions; run full Vitest, typecheck, production build, and signed-in viewport checks
+
+## Current request: local report initialization and filters
+- [ ] Complete deterministic demo report samples without changing real-school records
+- [ ] Normalize date filters and add safe empty-state recovery
+- [ ] Run full regression suite, inspect automatic checks, and verify fresh local sign-in/reports/reload
+
+## Current request: Phase 4 reports and exports
+- [x] Implement tenant/role-scoped department reports and accurate period/class/level/status filters
+- [x] Add genuine XLSX and Amharic print-to-PDF exports with department workspace actions
+- [x] Add regressions, run full tests, inspect automatic build/typecheck and verify signed-in desktop/mobile offline exports
+
+## Current request: architectural and domain workflows
+- [ ] Resume completion directive: finish remaining modal/dynamic form gaps and add regression coverage
+- [ ] Standardize dashboard navigation labels across roles
+- [ ] Membership attendance recording and source-isolated history
+- [ ] Open every dashboard quick action in place
+- [ ] Chairperson oversight of both attendance streams
+- [ ] Custom divisions with optional levels and dynamic assignments
+- [ ] Offline mutation regressions, full tests and signed-in viewport verification
+
+## v1.2 Phase 3
+- [ ] Independent Mezmur and Arts dashboards, records, practices and media
+- [ ] Targeted and scheduled communication workspace
+- [ ] Secretary meetings, minutes, document versions, member files and printable ID cards
+- [ ] Tenant-aware mutations, offline persistence, isolated navigation and sign-in destinations
+- [ ] Regression suite and signed-in desktop/phone verification
+
+## v1.2 Phase 1
+- [ ] Tenant department configuration and independent Mezmur/Arts units
+- [ ] Tenant educational divisions/levels and historical class/student links
+- [ ] Expanded organizational roles and grouped navigation
+- [ ] Versioned migration, regression tests, and desktop/tablet/phone verification
+
+
+- [ ] Audit every app modal for viewport-safe fields/actions and fix any remaining overflow without changing settled records or permissions
+
+- [x] Make Register/Edit School modals viewport-safe with fixed actions, scrollable fields, responsive columns, and device verification
+
+- [x] Unify every tenant login into the Woliso two-column layout with isolated logo/background rendering and regression verification
+
+- [ ] Add compressed per-school logo/background uploads, isolated IndexedDB persistence, login/header display, and regression verification
+
+- [ ] Fix school-root redirects and verify registered/updated schools and assigned managers survive direct navigation and reload
+
+- [ ] Apply six Sunday School domain updates and verify saved-data upgrades and regression tests
+
+- [x] Design system, fonts (ported from archive)
+- [x] Core libs: Ethiopian calendar, Amharic search, ETB format, permissions, i18n
+- [x] Data types, mock data, store + business rules
+- [x] Logo, favicon/manifest
+- [x] App shell: sidebar, bottom nav, topbar, role switcher, online/offline + sync queue drawer
+- [x] `/api/v1` service (src/services/api.ts) with local mock adapter + IndexedDB sync queue
+- [x] Login page (/) and role dashboards
+- [x] Students & classes (registration, import preview, promotion)
+- [x] Attendance
+- [x] Finance (ledger, reversal/adjustment, transfers, contributions, reconciliation)
+- [x] Assets & inventory
+- [x] Departments, development, mezmur & arts
+- [x] Events, tasks, announcements, notifications
+- [x] Reports & administration (users, academic years, settings, audit, backup)
+- [x] Tests for business rules
+- [x] Use school name ቅዱስ ሚካአል ሰንበት ትምህርት ቤት
+- [x] Data stays on-device sample data; PHP backend later
+- [x] Blend the supplied church photo into the login page with subtle motion and accessible mobile controls
+- [x] Verify the photo, login controls, and layout on phone, tablet, and desktop
+- [x] Option 4 palette: white cards on off-white canvas, obsidian sidebar/top bar/table headers, amber-orange accents
+- [x] Modal-first: forms, student profile and filters open as modals (desktop) / bottom sheets (phone)
+- [x] Android-style phone shell (bottom nav, More sheet, FAB, 48px taps) + tablet icon rail + desktop sidebar
+- [x] Merge System Administrator role into School Manager (remove admin role)
+- [x] Students: whole row/card clickable → detail modal with suspend/reactivate + reset password
+- [x] Admin: hide student accounts & student role from Users; clickable rows → detail modals for users, academic years, settings
+- [x] Attendance history: 2-column grid, clickable session cards → detail modal
+- [x] Global audit: clickable rows/cards → detail modals on remaining pages
+- [ ] Dashboard quick actions open their forms in modals on top of the dashboard (all roles)
+- [ ] Compact rows (3–4 columns) everywhere; full details + actions move into the row's detail modal
+
+## Current request: Phase 3 layout stabilization
+- [x] Separate all four executive dashboards from single-purpose subviews and compact records
+- [x] Verify in-place creation/detail dialogs at desktop, 375px and 320px
+- [x] Run full regression suite and inspect automatic build/typecheck results
+
+## Current request: shared navigation and role-menu alignment
+- [x] Separate the shared Mezmur reading library from department management
+- [x] Add Mezmur, Announcements, Events and Tasks to every school role and workspace guard
+- [x] Remove the four standalone department management links from the Chairperson menu
+- [x] Run navigation regressions, full Vitest, automatic typecheck/build and signed-in browser checks

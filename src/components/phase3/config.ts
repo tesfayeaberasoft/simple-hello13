@@ -1,0 +1,8 @@
+import { t } from '@/i18n';
+import type { Phase3Module, Phase3Kind } from '@/types/phase3';
+export const p=t.phase3;
+export const sections: Record<Phase3Module,readonly string[]> = { mezmur:['songs','practices','media'],arts:['programs','rehearsals','completed'],communication:['announcements','scheduled','history'],secretary:['meetings','minutes','documents','members'] };
+export const sectionLabels: Record<string,string> = {home:p.home,songs:p.songs,practices:p.practices,media:p.media,programs:p.programs,rehearsals:p.rehearsals,completed:p.completed,announcements:p.announcements,scheduled:p.scheduled,history:p.history,meetings:p.meetings,minutes:p.minutes,documents:p.documents,members:p.members};
+export const actionLabels: Record<Phase3Kind,string> = {song:p.addSong,practice:p.addPractice,media:p.addMedia,program:p.addProgram,rehearsal:p.addRehearsal,message:p.addAnnouncement,meeting:p.addMeeting,minutes:p.addMinutes,document:p.addDocument,card:p.addCard};
+export const sectionKind: Record<string,Phase3Kind> = {songs:'song',practices:'practice',media:'media',programs:'program',rehearsals:'rehearsal',completed:'program',announcements:'message',scheduled:'message',history:'message',meetings:'meeting',minutes:'minutes',documents:'document',members:'card'};
+export function phase3Head(module:Phase3Module) { const title=`${p[module]} — የሰንበት ትምህርት ቤት አስተዳደር`; const description=sections[module].map(s=>sectionLabels[s]).join('፣ '); return {meta:[{title},{name:'description',content:description},{property:'og:title',content:title},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}; }

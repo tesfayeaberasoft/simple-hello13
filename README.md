@@ -1,12 +1,12 @@
-# Simple Hello13
+# sunday school frontend 3
 
-hi
+/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/10980efd-7aed-448d-b702-49016dff0b61).
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/98c27576-42ad-416d-9c32-ff204ea8678f).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.

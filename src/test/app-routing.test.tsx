@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("keeps the shared Mezmur library and department management on different routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const library = router.matchRoutes("/baja/mezmur-library").at(-1)?.routeId;
+    const management = router.matchRoutes("/baja/mezmur").at(-1)?.routeId;
+
+    expect(library).toBe("/$schoolSlug/_authed/mezmur-library");
+    expect(management).toBe("/$schoolSlug/_authed/mezmur");
+    expect(library).not.toBe(management);
+  });
+
+  it("registers the Chairperson-only leadership workspace as a separate route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/baja/leadership").at(-1)?.routeId).toBe("/$schoolSlug/_authed/leadership");
+  });
 });

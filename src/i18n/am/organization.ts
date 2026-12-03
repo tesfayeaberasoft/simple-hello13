@@ -1,0 +1,20 @@
+export const organization = {
+  departments: "የአገልግሎት ክፍሎች", departmentsHint: "የክፍሎች አደረጃጀትና ኃላፊዎች",
+  divisions: "የትምህርት ምድቦችና ደረጃዎች", divisionsHint: "የትምህርት አደረጃጀት", division: "የትምህርት ምድብ", level: "የትምህርት ደረጃ",
+  addDepartment: "አዲስ የአገልግሎት ክፍል", addDivision: "አዲስ የትምህርት ምድብ", addLevel: "አዲስ ደረጃ", head: "የክፍሉ ኃላፊ", unassigned: "አልተመደበም",
+  activate: "አንቃ", deactivate: "አቦዝን", archive: "ወደ ማህደር አስቀምጥ", archived: "በማህደር የተቀመጠ", restore: "ከማህደር መልስ", up: "ወደ ላይ አንቀሳቅስ", down: "ወደ ታች አንቀሳቅስ",
+  archiveHint: "አሮጌ የተማሪና የክፍል መዝገቦች ይጠበቃሉ። ለአዲስ ምደባ አይቀርብም።", duplicate: "ይህ ስም አስቀድሞ ተመዝግቧል", invalidLink: "የተመረጠው ምድብ፣ ደረጃ ወይም ኃላፊ ልክ አይደለም", allStatuses: "ሁሉም ሁኔታዎች", levels: "ደረጃዎች", members: "አባላት", addMember: "አባል አክል", roleTitle: "የሥራ ድርሻ", joined: "የተቀላቀለበት ቀን", noLevels: "ደረጃ አልተመዘገበም", organization: "አደረጃጀት", department: "የአገልግሎት ክፍል",
+  standardDepartments: [
+    { key: "membership", name: "የአባላት ጉዳይ ክፍል", icon: "Users" },
+    { key: "education", name: "የትምህርትና ሥልጠና ክፍል", icon: "GraduationCap" },
+    { key: "communication", name: "የግንኙነት ክፍል", icon: "Megaphone" },
+    { key: "secretary", name: "የጸሐፊ ክፍል", icon: "FileText" },
+    { key: "finance", name: "የፋይናንስ ክፍል", icon: "Wallet" },
+    { key: "assets", name: "የንብረት አስተዳደር ክፍል", icon: "Package" },
+    { key: "mezmur", name: "የመዝሙር ክፍል", icon: "Music" },
+    { key: "arts", name: "የኪነ-ጥበብ ክፍል", icon: "Palette" },
+    { key: "development", name: "የልማት ክፍል", icon: "Sprout" },
+  ],
+  defaultDivisions: ["ሕፃናት", "ታዳጊዎች", "ወጣቶች", "ጎልማሶች"],
+  levelLetters: ["ሀ", "ለ", "ሐ"],
+};
