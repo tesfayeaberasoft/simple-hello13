@@ -1008,4 +1008,54 @@ describe("student leader department announcement workspaces", () => {
     });
     expect(useDb.getState().users.find(user => user.id === pupil.id)?.role).toBe("student");
   });
+
+  it("excludes student-role announcements from department admin view while keeping them on student view and keeping leadership/sent items", () => {
+    const { school, pupil, department, unreadLeadership } = workspaceFixtures("communication");
+    const studentRoleAnnouncement: Announcement = {
+      ...unreadLeadership,
+      id: "student-role-only",
+      title: "የወርሃዊ መዋጮ ማስታወሻ",
+      targetType: "role",
+      targetIds: ["student"],
+    };
+    const leaderRoleAnnouncement: Announcement = {
+      ...unreadLeadership,
+      id: "communication-head-role",
+      title: "ለግንኙነት ኃላፊዎች መመሪያ",
+      targetType: "role",
+      targetIds: ["communication_head"],
+    };
+    const leaderSentToStudents: Announcement = {
+      ...unreadLeadership,
+      id: "leader-sent-student-role",
+      title: "ኃላፊው ለተማሪዎች የላከው",
+      targetType: "role",
+      targetIds: ["student"],
+      authorId: pupil.id,
+      authorName: pupil.fullName,
+      readBy: [pupil.id],
+    };
+    useDb.setState({
+      announcements: [studentRoleAnnouncement, leaderRoleAnnouncement, leaderSentToStudents, unreadLeadership],
+      phase3Records: [],
+    });
+    expect(school.id).toBeTruthy();
+
+    const studentView = render(<AnnouncementsPage />);
+    expect(screen.getByText(studentRoleAnnouncement.title)).toBeTruthy();
+    expect(screen.queryByText(leaderRoleAnnouncement.title)).toBeNull();
+    expect(screen.queryByText(unreadLeadership.title)).toBeNull();
+    expect(screen.queryByText(leaderSentToStudents.title)).toBeNull();
+    studentView.unmount();
+
+    render(<AnnouncementsPage departmentId={department.id} />);
+    expect(screen.queryByText(studentRoleAnnouncement.title)).toBeNull();
+    expect(screen.getByText(leaderRoleAnnouncement.title)).toBeTruthy();
+    expect(screen.getByText(unreadLeadership.title)).toBeTruthy();
+    expect(screen.queryByText(leaderSentToStudents.title)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /የላኳቸው/ }));
+    expect(screen.getByText(leaderSentToStudents.title)).toBeTruthy();
+    expect(screen.queryByText(studentRoleAnnouncement.title)).toBeNull();
+  });
 });
