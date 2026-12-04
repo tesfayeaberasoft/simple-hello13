@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyRecord, moduleForKind, moduleKinds, workspaceAllows, messagePublished, audienceIncludes, phase3Error, nextDocumentVersion, memberCardIdentity, pendingMeetingActions } from "@/lib/rules/phase3";
 import { navFor } from "@/components/layout/nav-config";
-import type { Student, User } from "@/types/models";
+import type { RoleHolder, Student, User } from "@/types/models";
 
 const T = "tenant-a";
 const u = (role: User["role"], extra: Partial<User> = {}) => ({ id: `u-${role}`, fullName: role, role, ...extra }) as User;
@@ -64,7 +64,9 @@ describe("Communication", () => {
     expect(audienceIncludes(rec("message", { targetType: "division", targetIds: ["d2"] }), stu, [student], [])).toBe(false);
     expect(audienceIncludes(rec("message", { targetType: "department", targetIds: ["dep1"] }), dep, [], [])).toBe(true);
     expect(audienceIncludes(rec("message", { targetType: "department", targetIds: ["dep1"] }), tea, [], [])).toBe(false);
-    expect(audienceIncludes(rec("message", { targetType: "responsibility" }), stu, [student], [{ studentId: "s1" } as never])).toBe(true);
+    const activeHolder: RoleHolder = { id: "holder-1", studentId: "s1", tenant_id: T, departmentId: "dep1", roleTitle: "ኃላፊ", meetingsHeld: 0, meetingsAttended: 0, status: "active", since: "2026-01-01" };
+    expect(audienceIncludes(rec("message", { targetType: "responsibility" }), stu, [student], [activeHolder])).toBe(true);
+    expect(audienceIncludes(rec("message", { targetType: "responsibility" }), stu, [student], [{ ...activeHolder, status: "completed" }])).toBe(false);
     expect(audienceIncludes(rec("message", { targetType: "responsibility" }), stu, [student], [])).toBe(false);
   });
 });

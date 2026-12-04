@@ -196,8 +196,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const shellSearch: Record<string, unknown> = useRouterState({ select: (s) => s.location.search });
   const chosenDept = typeof shellSearch["d"] === "string" ? shellSearch["d"] : undefined;
   const pathname = useRouterState({ select: s => s.location.pathname });
-  const inDepartment = pathname === scope('/department');
   const selectedAssignment = chosenDept ? assignments.find(h => h.departmentId === chosenDept) : assignments[0];
+  const inDepartment = pathname === scope('/department') || (pathname === scope('/announcements') && !!selectedAssignment);
   const departmentItems = leadershipNavFor(selectedAssignment, departments);
   const backToStudent: NavItem = { key: 'ld-back', to: '/dashboard', label: t.studentLeadership.backToStudent,
     short: t.nav.dashboard, icon: ArrowLeft, perm: 'dashboard.view', accent: 'brand', group: 'main' };

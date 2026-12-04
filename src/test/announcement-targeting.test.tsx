@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 
 vi.mock("@/hooks/use-scoped-path", () => ({ useScopedPath: () => (to: string) => to }));
 import { AnnouncementsPage } from "@/components/announcements/AnnouncementsPage";
+import { TasksPage } from "@/components/tasks/TasksPage";
 import { RecordEditor } from "@/components/phase3/RecordEditor";
 import { announcementVisibleToUser } from "@/lib/rules/announcements";
 import { announcementRecords, emptyRecord } from "@/lib/rules/phase3";
@@ -11,7 +12,7 @@ import { useAuth } from "@/stores/auth";
 import { migrateDbData, useDb } from "@/stores/db";
 import { migrateTenantState, useTenant } from "@/stores/tenant";
 import { useUi } from "@/stores/ui";
-import type { Announcement, SchoolClass, Student, User } from "@/types/models";
+import type { Announcement, SchoolClass, Student, Task, User } from "@/types/models";
 
 const classRow = (id: string, name: string): SchoolClass => ({
   id,
@@ -266,16 +267,19 @@ describe("targeted communication and department announcements", () => {
     ).toBe(false);
   });
 
-  it("keeps the communication head as an explicitly selected announcement recipient while offline", async () => {
-    const { school, actor } = setupTenant("communication_head");
+  it("searches and keeps the selected student as an announcement recipient while offline", async () => {
+    const { school, actor, pupil } = setupTenant("communication_head");
+    const pupilName = useDb.getState().students.find((student) => student.id === pupil.studentId)!.fullName;
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     render(<AnnouncementsPage />);
 
     fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
     fireEvent.change(screen.getByLabelText("ተቀባዮች"), { target: { value: "user" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: actor.fullName }));
-    fireEvent.change(screen.getByLabelText("ርዕስ"), { target: { value: "ለግንኙነት ኃላፊ የተመረጠ" } });
-    fireEvent.change(screen.getByLabelText("ዝርዝር መግለጫ"), { target: { value: "የተመረጠው ላኪም ተቀባይ ነው።" } });
+    expect(screen.queryByRole("option", { name: "ተጠቃሚ" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("ተማሪ በስም፣ በኮድ ወይም በመለያ ስም ይፈልጉ"), { target: { value: pupilName } });
+    fireEvent.click(screen.getByRole("checkbox", { name: pupilName }));
+    fireEvent.change(screen.getByLabelText("ርዕስ"), { target: { value: "ለተመረጠው ተማሪ" } });
+    fireEvent.change(screen.getByLabelText("ዝርዝር መግለጫ"), { target: { value: "የተመረጠው ተማሪ ተቀባይ ነው።" } });
     fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
 
     await waitFor(() => expect(useDb.getState().announcements).toHaveLength(1));
@@ -284,7 +288,7 @@ describe("targeted communication and department announcements", () => {
       tenant_id: school.id,
       schoolSlug: school.slug,
       targetType: "user",
-      targetIds: [actor.id],
+      targetIds: [pupil.studentId],
       authorId: actor.id,
     });
     expect(useSyncQueue.getState().items[0]).toMatchObject({
@@ -292,22 +296,24 @@ describe("targeted communication and department announcements", () => {
       school_slug: school.slug,
       payload: { kind: "announcement_save", data: { announcement } },
     });
-    expect(announcementVisibleToUser(announcement, actor, [], [], school.id, school.slug)).toBe(true);
+    expect(announcementVisibleToUser(announcement, pupil, useDb.getState().students, useDb.getState().classes, school.id, school.slug)).toBe(true);
 
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
     await act(async () => {
       expect(await useSyncQueue.getState().syncNow()).toEqual({ synced: 1, failed: 0 });
     });
     expect(useDb.getState().announcements).toContainEqual(announcement);
+    fireEvent.click(screen.getByRole("button", { name: /የላክኋቸው/ }));
     expect(screen.getByText(announcement.title)).toBeTruthy();
   });
 
   it("lets department heads choose individual recipients from their school only", async () => {
     const { actor, pupil, school } = setupTenant("mezmur_head");
+    const pupilName = useDb.getState().students.find((student) => student.id === pupil.studentId)!.fullName;
     render(<AnnouncementsPage />);
     fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
     fireEvent.change(screen.getByLabelText("ተቀባዮች"), { target: { value: "user" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: pupil.fullName }));
+    fireEvent.click(screen.getByRole("checkbox", { name: pupilName }));
     fireEvent.change(screen.getByLabelText("ርዕስ"), { target: { value: "ለተመረጠው ተቀባይ" } });
     fireEvent.change(screen.getByLabelText("ዝርዝር መግለጫ"), { target: { value: "የመምሪያ መልዕክት" } });
     fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
@@ -318,7 +324,7 @@ describe("targeted communication and department announcements", () => {
       tenant_id: school.id,
       schoolSlug: school.slug,
       targetType: "user",
-      targetIds: [pupil.id],
+      targetIds: [pupil.studentId],
       authorId: actor.id,
     });
     expect(announcementVisibleToUser(announcement, pupil, [], [], school.id, school.slug)).toBe(
@@ -392,6 +398,7 @@ describe("targeted communication and department announcements", () => {
 
   it("lets the development head publish to selected recipients within the active school", async () => {
     const { school, pupil } = setupTenant("mezmur_head");
+    const pupilName = useDb.getState().students.find((student) => student.id === pupil.studentId)!.fullName;
     const developmentHead = makeUser(school, "development-head", "development_head", {
       fullName: "የልማት ክፍል ኃላፊ",
       departmentId: "development",
@@ -424,7 +431,7 @@ describe("targeted communication and department announcements", () => {
     expect(screen.getByLabelText("ተቀባዮች")).toBeTruthy();
     expect(screen.queryByText(foreignUser.fullName)).toBeNull();
     fireEvent.change(screen.getByLabelText("ተቀባዮች"), { target: { value: "user" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: pupil.fullName }));
+    fireEvent.click(screen.getByRole("checkbox", { name: pupilName }));
     fireEvent.change(screen.getByLabelText("ርዕስ"), { target: { value: "የልማት ማስታወቂያ" } });
     fireEvent.change(screen.getByLabelText("ዝርዝር መግለጫ"), { target: { value: "ለተመረጠው ተቀባይ ብቻ" } });
     fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
@@ -435,7 +442,7 @@ describe("targeted communication and department announcements", () => {
       schoolSlug: school.slug,
       authorId: developmentHead.id,
       targetType: "user",
-      targetIds: [pupil.id],
+      targetIds: [pupil.studentId],
     });
   });
 
@@ -738,5 +745,267 @@ describe("arts event participant announcements", () => {
     expect(useDb.getState().phase3Records.some((record) => record.id === "offline-arts-event")).toBe(true);
     expect(useDb.getState().announcements[0]).toMatchObject({ tenant_id: school.id, schoolSlug: school.slug, targetType: "user", targetIds: [pupil.studentId] });
     expect(useSyncQueue.getState().items.map((item) => item.kind)).toEqual(["announcement_save", "phase3_save"]);
+  });
+});
+
+describe("active student leadership announcements and department tasks", () => {
+  const leadershipFixtures = () => {
+    const context = setupTenant("mezmur_head");
+    const { school, pupil } = context;
+    const chairperson = makeUser(school, "chairperson", "school_manager", { fullName: "ሰብሳቢ" });
+    const communication = {
+      ...useDb.getState().departments.find((department) => department.id === "communication")!,
+      standardKey: "communication",
+    };
+    const holder = {
+      id: "active-communication-leader",
+      tenant_id: school.id,
+      studentId: pupil.studentId!,
+      departmentId: communication.id,
+      roleTitle: "የግንኙነት ኃላፊ",
+      meetingsHeld: 0,
+      meetingsAttended: 0,
+      status: "active" as const,
+      since: "2026-01-01",
+    };
+    const announcement: Announcement = {
+      id: "leadership-department-announcement",
+      tenant_id: school.id,
+      schoolSlug: school.slug,
+      title: "ለግንኙነት ኃላፊ የደረሰ",
+      body: "የክፍሉ ስብሰባ ይካሄዳል።",
+      priority: "normal",
+      targetType: "department",
+      targetIds: [communication.id],
+      authorId: chairperson.id,
+      authorName: chairperson.fullName,
+      createdAt: "2026-12-01T10:00:00.000Z",
+      readBy: [],
+    };
+    const message = {
+      ...emptyRecord("message", school.id, "leadership-phase3-message", chairperson),
+      title: "የግንኙነት መልዕክት",
+      body: "ለንቁ ኃላፊዎች ብቻ።",
+      status: "published" as const,
+      targetType: "department" as const,
+      targetIds: [communication.id],
+    };
+    const task: Task = {
+      id: "chairperson-department-task",
+      title: "የግንኙነት ሪፖርት አዘጋጅ",
+      description: "ከሰብሳቢው የተመደበ ተግባር",
+      assigneeName: communication.name,
+      departmentId: communication.id,
+      dueDate: "2026-12-10",
+      status: "Pending",
+      priority: "normal",
+      createdAt: "2026-12-01",
+    };
+    useDb.setState({
+      users: [...useDb.getState().users, chairperson],
+      departments: [...useDb.getState().departments.filter((department) => department.id !== communication.id), communication],
+      roleHolders: [holder],
+      leadershipAssignments: [],
+      announcements: [announcement],
+      phase3Records: [message],
+      tasks: [task],
+    });
+    act(() => useAuth.getState().setSession(pupil.id, "leadership-student-session", school.slug));
+    return { ...context, communication, holder, announcement, message, task };
+  };
+
+  it("shows active leadership messages in department management and surfaces chairperson tasks", async () => {
+    const { school, pupil, communication, announcement, message, task } = leadershipFixtures();
+    const inbox = render(<AnnouncementsPage departmentId={communication.id} />);
+    expect(screen.getByText(announcement.title)).toBeTruthy();
+    expect(screen.getByText(message.title)).toBeTruthy();
+    expect(screen.getByTestId("announcement-publish")).toBeTruthy();
+
+    fireEvent.click(screen.getByText(announcement.title));
+    fireEvent.click(screen.getByRole("button", { name: "አንብቤያለሁ" }));
+    await waitFor(() => expect(useDb.getState().announcements.find((row) => row.id === announcement.id)?.readBy).toContain(pupil.id));
+
+    const draft: Announcement = {
+      ...announcement,
+      id: "student-leader-announcement",
+      authorId: pupil.id,
+      targetIds: [communication.id],
+    };
+    expect(useDb.getState().validateAnnouncement(draft).ok).toBe(true);
+    expect(useDb.getState().validateAnnouncement({ ...draft, targetIds: ["mezmur"] }).ok).toBe(false);
+    inbox.unmount();
+
+    render(<TasksPage />);
+    expect(screen.getByText(task.title)).toBeTruthy();
+    fireEvent.click(screen.getByText(task.title));
+    expect(screen.getByLabelText("ሁኔታ")).not.toBeDisabled();
+    expect(screen.getByText(task.description)).toBeTruthy();
+    expect(useDb.getState().users.find((user) => user.id === pupil.id)?.role).toBe("student");
+    expect(school.slug).toBe("target-test");
+  });
+
+  it("excludes ended canonical assignments from announcements, tasks, reading and sending", () => {
+    const { school, pupil, holder, announcement, task } = leadershipFixtures();
+    useDb.setState({
+      leadershipAssignments: [{
+        id: "ended-canonical-assignment",
+        tenant_id: school.id,
+        studentId: pupil.studentId!,
+        departmentId: holder.departmentId,
+        positionId: "communication-position",
+        startDate: holder.since,
+        endDate: "2026-11-30",
+        status: "completed",
+      }],
+    });
+    render(<AnnouncementsPage departmentId={holder.departmentId} />);
+    expect(screen.queryByText(announcement.title)).toBeNull();
+    expect(screen.queryByTestId("announcement-publish")).toBeNull();
+    expect(useDb.getState().markAnnouncementRead(announcement.id).ok).toBe(false);
+    expect(useDb.getState().validateAnnouncement({ ...announcement, id: "ended-leader-send", authorId: pupil.id }).ok).toBe(false);
+    cleanup();
+
+    render(<TasksPage />);
+    expect(screen.queryByText(task.title)).toBeNull();
+  });
+});
+
+describe("student leader department announcement workspaces", () => {
+  const workspaceFixtures = (key: "communication" | "arts" | "mezmur" | "development") => {
+    const context = setupTenant("mezmur_head");
+    const { school, pupil } = context;
+    const department = {
+      id: `department-${key}`,
+      standardKey: key,
+      tenant_id: school.id,
+      name: key,
+      description: "",
+      leaderName: pupil.fullName,
+      color: "brand",
+      icon: "megaphone",
+      active: true,
+    };
+    const holder = {
+      id: `active-${key}-leader`,
+      tenant_id: school.id,
+      studentId: pupil.studentId!,
+      departmentId: department.id,
+      roleTitle: "ኃላፊ",
+      meetingsHeld: 0,
+      meetingsAttended: 0,
+      status: "active" as const,
+      since: "2026-01-01",
+    };
+    const base: Announcement = {
+      id: "base",
+      tenant_id: school.id,
+      schoolSlug: school.slug,
+      title: "ማስታወቂያ",
+      body: "ዝርዝር",
+      priority: "normal",
+      targetType: "department",
+      targetIds: [department.id],
+      authorId: "chairperson",
+      authorName: "ሰብሳቢ",
+      createdAt: "2026-12-01T10:00:00.000Z",
+      readBy: [],
+    };
+    const studentMessage: Announcement = {
+      ...base,
+      id: `${key}-student-only`,
+      title: "ለተማሪው ብቻ",
+      targetType: "user",
+      targetIds: [pupil.studentId!],
+    };
+    const unreadLeadership: Announcement = { ...base, id: `${key}-leadership-unread`, title: "ያልተነበበ የክፍል መልዕክት" };
+    const readLeadership: Announcement = {
+      ...base,
+      id: `${key}-leadership-read`,
+      title: "የተነበበ የክፍል መልዕክት",
+      readBy: [pupil.id],
+    };
+    const sentMessage: Announcement = {
+      ...base,
+      id: `${key}-sent`,
+      title: "ኃላፊው የላከው",
+      targetType: "user",
+      targetIds: [pupil.studentId!],
+      authorId: pupil.id,
+      authorName: pupil.fullName,
+      readBy: [pupil.id],
+    };
+    useDb.setState({
+      departments: [department],
+      roleHolders: [holder],
+      leadershipAssignments: [],
+      leadershipPositions: [],
+      leadershipPolicies: [],
+      announcements: [studentMessage, unreadLeadership, readLeadership, sentMessage],
+      phase3Records: [],
+    });
+    act(() => useAuth.getState().setSession(pupil.id, `${key}-leader-session`, school.slug));
+    return { ...context, department, holder, studentMessage, unreadLeadership, readLeadership, sentMessage };
+  };
+
+  it.each(["communication", "arts", "mezmur", "development"] as const)("%s shows department tabs, read filters and publishing", key => {
+    const { department, studentMessage, unreadLeadership, readLeadership, sentMessage } = workspaceFixtures(key);
+    render(<AnnouncementsPage departmentId={department.id} />);
+    expect(screen.getByRole("button", { name: /የተላከልኝ/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /የላኳቸው/ })).toBeTruthy();
+    expect(screen.getByTestId("announcement-publish")).toHaveTextContent("አትም");
+    expect(screen.getByText(unreadLeadership.title)).toBeTruthy();
+    expect(screen.getByText(readLeadership.title)).toBeTruthy();
+    expect(screen.queryByText(studentMessage.title)).toBeNull();
+    expect(screen.queryByText(sentMessage.title)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "የተነበበ" }));
+    expect(screen.queryByText(unreadLeadership.title)).toBeNull();
+    expect(screen.getByText(readLeadership.title)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "ያልተነበበ" }));
+    expect(screen.getByText(unreadLeadership.title)).toBeTruthy();
+    expect(screen.queryByText(readLeadership.title)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "ሁሉም" }));
+    fireEvent.click(screen.getByRole("button", { name: /የላኳቸው/ }));
+    expect(screen.getByText(sentMessage.title)).toBeTruthy();
+    expect(screen.queryByText(unreadLeadership.title)).toBeNull();
+  });
+
+  it("keeps student messages on the student page and sent messages in department management", () => {
+    const { department, studentMessage, unreadLeadership, sentMessage } = workspaceFixtures("communication");
+    const studentInbox = render(<AnnouncementsPage />);
+    expect(screen.getByText(studentMessage.title)).toBeTruthy();
+    expect(screen.queryByText(unreadLeadership.title)).toBeNull();
+    expect(screen.queryByText(sentMessage.title)).toBeNull();
+    expect(screen.queryByTestId("announcement-publish")).toBeNull();
+    expect(screen.queryByTestId("announcement-primary-tabs")).toBeNull();
+    studentInbox.unmount();
+
+    render(<AnnouncementsPage departmentId={department.id} />);
+    expect(screen.queryByText(studentMessage.title)).toBeNull();
+    expect(screen.getByText(unreadLeadership.title)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /የላኳቸው/ }));
+    expect(screen.getByText(sentMessage.title)).toBeTruthy();
+  });
+
+  it("lets an active Development student leader publish within the tenant without changing identity", async () => {
+    const { school, pupil, outsidePupil, department } = workspaceFixtures("development");
+    const recipientName = useDb.getState().students.find(student => student.id === outsidePupil.studentId)!.fullName;
+    render(<AnnouncementsPage departmentId={department.id} />);
+    fireEvent.click(screen.getByTestId("announcement-publish"));
+    fireEvent.change(screen.getByLabelText("ተቀባዮች"), { target: { value: "user" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: recipientName }));
+    fireEvent.change(screen.getByLabelText("ርዕስ"), { target: { value: "የልማት ኃላፊ መልዕክት" } });
+    fireEvent.change(screen.getByLabelText("ዝርዝር መግለጫ"), { target: { value: "ለተመረጠው ተማሪ" } });
+    fireEvent.click(screen.getAllByRole("button", { name: "አትም" }).at(-1)!);
+
+    await waitFor(() => expect(useDb.getState().announcements.some(row => row.title === "የልማት ኃላፊ መልዕክት")).toBe(true));
+    expect(useDb.getState().announcements.find(row => row.title === "የልማት ኃላፊ መልዕክት")).toMatchObject({
+      tenant_id: school.id,
+      schoolSlug: school.slug,
+      authorId: pupil.id,
+      targetType: "user",
+      targetIds: [outsidePupil.studentId],
+    });
+    expect(useDb.getState().users.find(user => user.id === pupil.id)?.role).toBe("student");
   });
 });

@@ -1,5 +1,18 @@
 # SSMS final verification — 2026-12-03
 
+## Latest rerun — 11:20 UTC
+- Starting working tree was clean. The uploaded historical 49/52 result was not reproducible as that exact test group in this checkout.
+- First focused run: 43/44 passed. The remaining failure expected a privately targeted outgoing announcement on the default received tab. Updated the test to select the existing sent tab before checking the saved title; no application behavior or permissions changed.
+- Expanded focused rerun: **5 files, 54/54 passed**, including legacy-student migration, recipient selectors, leadership lifecycle and operational navigation.
+- Full Vitest rerun: **41 files, 327/327 passed**, zero failed tests. Existing React `act(...)` warnings remain in leadership, branding and teacher tests; this is not a warning-free run.
+- Automatic preview compilation: **build OK**, latest available entry 2026-12-03T11:19:58Z. Independent TypeScript and production builds were not run because this environment prohibits manual execution; their separate success remains unverified.
+- At **390×844** and **1440×1000**, signed in through the real manager form and checked dashboard, students, departments, leadership and announcements: no horizontal document/body overflow or uncaught browser errors.
+- Opened student registration, department creation, leadership assignment and announcement forms at both widths: dialogs fit the viewport, stay within 90% viewport height and have no horizontal internal overflow. Screenshots confirmed scrolling content and visible footer actions. Inspected labels and Ethiopian day/month/year pickers use Amharic with **ዓ.ም**; no claim of an exhaustive every-screen copy audit.
+- End-to-end at both widths: selected the existing student by name, published a private announcement offline, verified one tenant-owned pending IndexedDB queue item with a client UUID and one school data snapshot, reopened sent details, reloaded online and confirmed the message persisted. Then signed in through the student form and read the actual saved message in the inbox dialog. Navigation to another school's announcements rejected the mismatched session and redirected to that school's login without showing the private title.
+- Browser checks used isolated contexts; screenshots/scripts stay in `/tmp/browser/ssms-rerun/`, not the repository. Laravel remains disconnected: live authentication, tenant authorization, idempotency, CORS and persistence still require real-server integration and verification.
+
+The sections below describe an earlier verification pass, not the latest test totals.
+
 ## Changes
 - Starting Git tree was clean; there were no uncommitted application changes to recover.
 - Replaced a stale date-picker CSS assertion with a behavioral regression: cancelling an assignment end preserves its active status and does not enqueue a write.

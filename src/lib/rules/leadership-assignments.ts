@@ -16,9 +16,9 @@ export const DEPARTMENT_PERMISSIONS: Record<DepartmentKey, string[]> = {
   secretary: ["secretary.documents.manage", "department.reports.view"],
   finance: ["finance.view", "finance.transactions.manage", "department.reports.view"],
   assets: ["assets.manage", "department.reports.view"],
-  mezmur: ["mezmur.manage", "department.reports.view"],
-  arts: ["arts.manage", "department.reports.view"],
-  development: ["development.manage", "department.reports.view"],
+  mezmur: ["mezmur.manage", "communication.announcements.manage", "department.reports.view"],
+  arts: ["arts.manage", "communication.announcements.manage", "department.reports.view"],
+  development: ["development.manage", "communication.announcements.manage", "department.reports.view"],
 };
 
 export interface LeadershipPolicy { allowMultiple: boolean }

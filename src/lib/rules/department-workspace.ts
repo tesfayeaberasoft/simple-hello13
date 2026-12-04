@@ -50,3 +50,22 @@ export function departmentWorkspaceActor(
   if (!assignment || !key) return undefined;
   return { ...user, role: DEPARTMENT_ROLES[key], departmentId };
 }
+/** Departments and head roles a student currently represents through active assignments. */
+export interface LeadershipScope { departmentIds: string[]; roles: User['role'][] }
+export const EMPTY_LEADERSHIP_SCOPE: LeadershipScope = { departmentIds: [], roles: [] };
+
+export function leadershipScopeFor(
+  user: User | undefined, holders: readonly RoleHolder[], departments: readonly Department[],
+  tenantId: string, today: string, policies: readonly LeadershipPolicy[] = [],
+): LeadershipScope {
+  if (!user?.studentId || user.role !== 'student' || (user.tenantId && user.tenantId !== tenantId)) return EMPTY_LEADERSHIP_SCOPE;
+  const scope: LeadershipScope = { departmentIds: [], roles: [] };
+  for (const h of permittedWorkspaceAssignments(holders, user.studentId, tenantId, today, policies)) {
+    const dept = departments.find(d => d.id === h.departmentId && d.tenant_id === tenantId && d.active !== false);
+    const key = departmentKey(dept);
+    if (!dept || !key) continue;
+    scope.departmentIds.push(dept.id);
+    scope.roles.push(DEPARTMENT_ROLES[key]);
+  }
+  return scope;
+}

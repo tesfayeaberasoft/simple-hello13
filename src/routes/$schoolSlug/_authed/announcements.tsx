@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AnnouncementsPage } from "@/components/announcements/AnnouncementsPage";
 
 export const Route = createFileRoute("/$schoolSlug/_authed/announcements")({
+  validateSearch: (search: Record<string, unknown>): { d?: string } =>
+    typeof search["d"] === "string" ? { d: search["d"] } : {},
   head: () => ({
     meta: [
       { title: "ማስታወቂያዎች — ቅዱስ ሚካአል ሰንበት ትምህርት ቤት" },
@@ -12,5 +14,10 @@ export const Route = createFileRoute("/$schoolSlug/_authed/announcements")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: AnnouncementsPage,
+  component: Page,
 });
+
+function Page() {
+  const { d } = Route.useSearch();
+  return <AnnouncementsPage {...(d ? { departmentId: d } : {})} />;
+}

@@ -38,7 +38,11 @@ type AssignmentForm = {
 type TransferForm = Omit<AssignmentForm, "studentId" | "startDate"> & { id: string; transferDate: string; studentId: string };
 type LeaderAction = "status" | "password" | "edit" | "transfer" | "end";
 
-export function MembershipLifecycle({ mode = "membership" }: { mode?: "membership" | "leadership" }) {
+/**
+ * `departmentId` embeds the leadership list scoped to one department (used by ክፍሎች/መምሪያዎች),
+ * reusing the same assign modal and detail/end workflow so both pages share one record set.
+ */
+export function MembershipLifecycle({ mode = "membership", departmentId, addLabel }: { mode?: "membership" | "leadership"; departmentId?: string; addLabel?: string }) {
   const tenantId = useDb((state) => state.tenantId);
   const schoolName = useDb((state) => state.settings.schoolName);
   const students = useDb((state) => state.students);
@@ -83,7 +87,8 @@ export function MembershipLifecycle({ mode = "membership" }: { mode?: "membershi
   const scopedPositions = useMemo(() => positions.filter((row) => row.tenant_id === scopeId), [positions, scopeId]);
   const scopedAssignments = useMemo(() => assignments.filter((row) => row.tenant_id === scopeId), [assignments, scopeId]);
   const scopedPolicy = policies.find((row) => row.tenant_id === scopeId && row.isActive);
-  const activeLeaders = scopedAssignments.filter((row) => row.status === "active");
+  const inDepartment = (row: { departmentId: string }) => !departmentId || row.departmentId === departmentId;
+  const activeLeaders = scopedAssignments.filter((row) => row.status === "active" && inDepartment(row));
   const detailAssignment = scopedAssignments.find((row) => row.id === leaderDetailId);
   const detailStudent = detailAssignment && scopedStudents.find((student) => student.id === detailAssignment.studentId);
   const detailAccount = detailStudent && users.find((user) =>
@@ -317,7 +322,7 @@ export function MembershipLifecycle({ mode = "membership" }: { mode?: "membershi
 
   return (
     <section className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {!departmentId && <><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {mode === "membership" ? <>
           <StatCard label={ml.tabs.archived} value={scopedStudents.filter((student) => student.status === "archived").length} icon={Archive} />
           <StatCard label={ml.tabs.history} value={scopedEnrollments.length + scopedEvents.length} icon={ArrowRightLeft} />
@@ -334,7 +339,7 @@ export function MembershipLifecycle({ mode = "membership" }: { mode?: "membershi
             {key === "policies" ? ml.policies : key === "leaders" ? ml.tabs.leaders : ml.tabs[key]}
           </button>
         ))}
-      </nav>
+      </nav></>}
 
       {mode === "membership" && view === "archived" && (
         <div className="space-y-3">
@@ -380,9 +385,9 @@ export function MembershipLifecycle({ mode = "membership" }: { mode?: "membershi
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">{ml.eligibleStudent}</p>
             {canManageLeadership && <Button className="tap min-h-11" onClick={() => setLeader({
-              studentId: "", departmentId: activeDepartments[0]?.id ?? "", positionId: "",
+              studentId: "", departmentId: departmentId ?? activeDepartments[0]?.id ?? "", positionId: "",
               startDate: today(), expectedEndDate: "", appointmentMethod: "appointment", approvedBy: "", notes: "",
-            })}><Plus className="h-4 w-4" />{ml.assign}</Button>}
+            })}><Plus className="h-4 w-4" />{addLabel ?? ml.assign}</Button>}
           </div>
           <Records headers={[ml.student, ml.department, ml.position, ml.start, ml.expectedEndDate]}
             emptyTitle={t.phase2.membership.noRoles}
@@ -405,7 +410,7 @@ export function MembershipLifecycle({ mode = "membership" }: { mode?: "membershi
           <h3 className="pt-3 font-semibold text-navy">{ml.leadershipHistory}</h3>
           <Records headers={[ml.student, ml.department, ml.position, ml.start, ml.end, ml.status]}
             emptyTitle={ml.noHistory}
-            rows={scopedAssignments.filter((row) => row.status !== "active").map((row) => ({
+            rows={scopedAssignments.filter((row) => row.status !== "active" && inDepartment(row)).map((row) => ({
               id: `history-${row.id}`,
               cells: [nameOf(row.studentId), deptOf(row.departmentId), positionOf(row.positionId), displayDate(row.startDate), displayDate(row.endDate), assignmentStatus(row.status)],
             }))}

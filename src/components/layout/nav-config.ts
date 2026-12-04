@@ -23,7 +23,7 @@ import { t } from "@/i18n";
 import type { Accent } from "@/lib/accent";
 import { can, type Permission } from "@/lib/permissions";
 import type { Department, Role, RoleHolder } from "@/types/models";
-import { departmentKey, isAssignmentActive } from "@/lib/rules/leadership-assignments";
+import { assignmentPermissions, departmentKey, isAssignmentActive } from "@/lib/rules/leadership-assignments";
 import { DEPARTMENT_ROLES } from "@/lib/rules/department-workspace";
 import { todayIso } from "@/lib/ethiopian-calendar";
 import { presentationKey, type LegacyRole } from "@/lib/rules/roles";
@@ -214,6 +214,10 @@ export function leadershipNavFor(assignment: RoleHolder | undefined, departments
     short: index === 0 ? t.studentLeadership.nav.overview : item.label,
     ...(item.to === '/attendance' ? { tab: 'membership-attendance' } : {}),
   }));
-  return [...mapped, { key: 'ld-report', to: '/department', tab: 'department-report', dept,
+  const announcementItem: NavItem[] = assignmentPermissions(assignment, departments).includes('communication.announcements.manage') ? [{
+    key: 'ld-announcements', to: '/announcements', dept, label: t.nav.announcements, short: t.nav.announcementsShort,
+    icon: Megaphone, perm: 'announcements.create_department', accent: 'orange', group: 'department',
+  }] : [];
+  return [...mapped, ...announcementItem, { key: 'ld-report', to: '/department', tab: 'department-report', dept,
     label: t.nav.reports, short: t.nav.reports, icon: BarChart3, perm: 'reports.view', accent: 'teal', group: 'department' }];
 }

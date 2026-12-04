@@ -1,5 +1,23 @@
 # SSMS Roadmap
 
+## Current request: department-head announcement workspaces
+- [ ] Grant announcement publishing to active Communication, Arts, Mezmur and Development student leaders
+- [ ] Separate student-targeted messages from sent and leadership-scoped department messages
+- [ ] Add read/unread controls, preserve tenant isolation and ended-assignment revocation
+- [ ] Add regressions, run the full suite, verify 390px/1440px layouts and commit
+
+## Current request: rerun fixed tests and viewport verification
+- [x] Rerun focused legacy-student/selector regressions (54/54), fix remaining failure, then run full Vitest (327/327)
+- [x] Verify student, department, leadership and announcement pages/forms at 390px/1440px; complete offline recipient save/reload/student readback and mismatched-school rejection
+- [x] Inspect automatic compilation (build OK); record results and Laravel limitations; prepare intended changes for commit
+- [ ] Confirm independent TypeScript/production build results (platform checks only; manual commands prohibited)
+
+## Current request: leadership-aware announcements and department tasks
+- [ ] Wire tenant-scoped student recipient selection into the announcement composer
+- [ ] Include active leadership announcements/tasks and exclude ended assignments
+- [ ] Gate department announcement navigation/composer by active sending permission
+- [ ] Add regressions, run full checks, verify 390px/1440px layouts and dialogs, and commit
+
 ## Current request: department-specific sidebar and operational access
 - [ ] Replace generic leadership links with all assigned-department operational sections
 - [ ] Preserve student identity and enforce active assignment plus tenant scope

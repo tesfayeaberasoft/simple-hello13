@@ -17,7 +17,7 @@ const user: User = { id: 'student-operator', studentId: 's-1', role: 'student', 
   email: '', phone: '', failedLogins: 0, createdAt: today };
 const department = (key: DepartmentKey): Department => ({ id: `dept-${key}`, standardKey: key,
   tenant_id: tenant.id, name: key, description: '', leaderName: '', color: '', icon: '', active: true });
-const holder = (key: DepartmentKey): RoleHolder => ({ id: `assignment-${key}`, tenant_id: tenant.id,
+const holder = (key: DepartmentKey): RoleHolder & { departmentId: string } => ({ id: `assignment-${key}`, tenant_id: tenant.id,
   studentId: 's-1', departmentId: `dept-${key}`, status: 'active', since: '2026-01-01',
   roleTitle: 'ኃላፊ', meetingsHeld: 0, meetingsAttended: 0 });
 const cases: Array<[DepartmentKey, string[], Permission]> = [
@@ -25,10 +25,10 @@ const cases: Array<[DepartmentKey, string[], Permission]> = [
   ['education', ['', 'teachers', 'timetable', 'attendance', 'scores', 'department-report'], 'education.manage'],
   ['finance', ['overview', 'ledger', 'transfers', 'contributions', 'reconciliation', 'review', 'department-report'], 'finance.record'],
   ['assets', ['inventory', 'categories', 'issues', 'maintenance', 'allocations', 'history', 'department-report'], 'assets.manage'],
-  ['development', ['', '', 'department-report'], 'development.manage'],
-  ['mezmur', ['', 'songs', 'practices', 'media', 'department-report'], 'mezmur.manage'],
-  ['arts', ['', 'programs', 'rehearsals', 'completed', 'department-report'], 'arts.manage'],
-  ['communication', ['', 'announcements', 'scheduled', 'history', 'department-report'], 'communication.manage'],
+  ['development', ['', '', '', 'department-report'], 'development.manage'],
+  ['mezmur', ['', 'songs', 'practices', 'media', '', 'department-report'], 'mezmur.manage'],
+  ['arts', ['', 'programs', 'rehearsals', 'completed', '', 'department-report'], 'arts.manage'],
+  ['communication', ['', 'announcements', 'scheduled', 'history', '', 'department-report'], 'communication.manage'],
   ['secretary', ['', 'meetings', 'minutes', 'documents', 'members', 'department-report'], 'secretary.manage'],
 ];
 
@@ -37,13 +37,24 @@ describe('assigned department operational capabilities', () => {
     const dept = department(key), assignment = holder(key);
     const nav = leadershipNavFor(assignment, [dept], today);
     expect(nav.map(item => item.tab ?? '')).toEqual(tabs);
-    expect(nav.every(item => item.to === '/department' && item.dept === dept.id)).toBe(true);
+    expect(nav.filter(item => item.key !== 'ld-announcements').every(item => item.to === '/department' && item.dept === dept.id)).toBe(true);
     expect(nav.map(item => item.key)).not.toEqual(expect.arrayContaining(['ld-members','ld-tasks','ld-schedule','ld-reports','ld-history']));
     const actor = departmentWorkspaceActor(user, [assignment], [dept], tenant, today, dept.id);
     expect(actor?.role).toBe(DEPARTMENT_ROLES[key]);
     expect(can(actor?.role, permission)).toBe(true);
     expect(user.role).toBe('student');
     expect(actor?.studentId).toBe('s-1');
+  });
+  it.each(['communication', 'arts', 'mezmur', 'development'] as const)('adds announcements under department management for the %s head', key => {
+    const dept = department(key);
+    const item = leadershipNavFor(holder(key), [dept], today).find(nav => nav.key === 'ld-announcements');
+    expect(item).toMatchObject({ to: '/announcements', dept: dept.id, group: 'department', label: 'ማስታወቂያዎች' });
+  });
+  it('grants Development publishing while withholding announcements from unrelated departments', () => {
+    expect(can('development_head', 'announcements.create_department')).toBe(true);
+    expect(can('development', 'announcements.create_department')).toBe(true);
+    const membership = department('membership');
+    expect(leadershipNavFor(holder('membership'), [membership], today).some(nav => nav.key === 'ld-announcements')).toBe(false);
   });
   it('rejects ended assignments rather than offering another department', () => {
     const dept = department('communication'), assignment = { ...holder('communication'), status: 'completed' as const };
@@ -85,6 +96,8 @@ describe('student operational writes through the scoped queue', () => {
   it('saves an assigned communication announcement offline without changing the saved student role', async () => {
     const record = { ...emptyRecord('message', tenant.id, 'student-message'), title: 'የክፍል መልዕክት', body: 'መልዕክት' };
     expect(await submitOrQueue({ kind: 'phase3_save', data: { record } }, record.title)).toMatchObject({ ok: true, queued: true });
+    // Callers apply queued saves locally (RecordEditor/RecordDetail); mirror that here.
+    expect(useDb.getState().savePhase3(record).ok).toBe(true);
     expect(useDb.getState().phase3Records.find(r => r.id === record.id)?.tenant_id).toBe(tenant.id);
     expect(useSyncQueue.getState().items[0]).toMatchObject({ tenant_id: tenant.id, school_slug: tenant.slug, user_id: user.id });
     expect(useDb.getState().users.find(u => u.id === user.id)?.role).toBe('student');
