@@ -1,5 +1,5 @@
 import { cleanOrphanDepartmentHeads } from "@/lib/rules/department-head-cleanup";
-import { externalTeacherUsername, studentTeacherIdentity, studentTeachingActor } from "@/lib/rules/teacher-registration";
+import { externalTeacherUsername, resolveExternalTeacherUsername, studentTeacherIdentity, studentTeachingActor } from "@/lib/rules/teacher-registration";
 import type { Phase3Record } from "@/types/phase3";
 import type { MembershipEnrollment, MembershipEvent, StudentDocument } from "@/features/membership/types/membership.types";
 import type { LeadershipAssignment, LeadershipPolicy, LeadershipPosition } from "@/features/leadership/types/leadership.types";
@@ -1600,11 +1600,11 @@ export const useDb = create<DbState>()(
           const teacher: Teacher = { ...input, ...protectedStudentProfile, ...(linkedId ? { userId: linkedId } : {}), ...(studentId ? { studentId } : {}), id: existing?.id ?? uuid(), tenant_id: tid, code: existing?.code ?? `መም-${String(n).padStart(3, "0")}` };
           // External teachers receive one ready-to-use account; linked students retain their existing identity.
           let account: User | undefined;
-          const wantedName = !studentId && opts?.username ? normalizeUsername(opts.username) : "";
-          if (wantedName && !existing && !teacher.userId) {
-            if (!isValidUsername(wantedName)) return fail(t.errors.usernameInvalid);
-            if (s.users.some((u) => (!u.tenantId || u.tenantId === tid) && normalizeUsername(u.username) === wantedName)) return fail(t.errors.usernameTaken);
-          }
+          const resolvedName = !studentId && opts?.username !== undefined
+            ? resolveExternalTeacherUsername(opts.username, teacher.code, s.users, { id: tid, slug: s.tenantSlug ?? DEFAULT_TENANT_SLUG }, linked?.id)
+            : undefined;
+          if (resolvedName && !resolvedName.ok) return fail(t.errors[resolvedName.error]);
+          const wantedName = resolvedName?.ok ? resolvedName.username : "";
           if (!existing && !teacher.userId && !studentId) {
             account = {
               id: uuid(), username: wantedName || externalTeacherUsername(teacher.code, s.users, tid), password: generateTempPassword(), mustChangePassword: true,
@@ -1615,7 +1615,7 @@ export const useDb = create<DbState>()(
           }
           set((x) => ({
             teachers: existing ? x.teachers.map((m) => (m.id === teacher.id ? teacher : m)) : [...x.teachers, teacher],
-            users: account ? [...x.users, account] : x.users.map((u) => u.id === teacher.userId && u.role !== "student" ? { ...u, fullName: teacher.fullName.trim(), phone: teacher.phone, classIds: [...teacher.classIds], active: teacher.status === "active" } : u),
+            users: account ? [...x.users, account] : x.users.map((u) => u.id === teacher.userId && u.role !== "student" ? { ...u, ...(wantedName ? { username: wantedName } : {}), fullName: teacher.fullName.trim(), phone: teacher.phone, classIds: [...teacher.classIds], active: teacher.status === "active" } : u),
             classes: x.classes.map((c) => !teacher.userId ? c : { ...c, teacherIds: [...c.teacherIds.filter((id) => id !== teacher.userId), ...(teacher.classIds.includes(c.id) ? [teacher.userId] : [])] }),
           }));
           audit("ትምህርትና ሥልጠና", existing ? "ማሻሻል" : "መመዝገብ", "መምህር", teacher.id, teacher.fullName);

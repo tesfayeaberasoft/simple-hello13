@@ -1,5 +1,10 @@
 # SSMS Roadmap
 
+## Current request: editable external teacher username
+- [ ] Show the current external teacher login in the row editor and save sanitized, tenant-unique changes or generated blank replacements
+- [ ] Preserve student identities and appointment/menu rules; add regressions and run the full suite
+- [ ] Verify signed-in save/reload/login at 390/768/1440px, inspect automatic compilation and commit
+
 ## Current request: external teacher routes and appointment lifecycle
 - [ ] Authorize the full external-teacher workspace while hiding and blocking events and Mezmur
 - [ ] Add end/re-appointment actions for student and external teachers without deleting teaching history

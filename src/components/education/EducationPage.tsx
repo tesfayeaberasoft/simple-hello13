@@ -127,7 +127,7 @@ function Education() {
     if (!teacherEdit) return;
     const { source, query: _q, studentId, username, ...rest } = teacherEdit;
     if (source === "student" && !studentId) { toast.error(e.registrationErrors.invalid); return; }
-    const res = useDb.getState().saveTeacher({ ...rest, ...(source === "student" && studentId ? { studentId } : {}) }, source !== "student" && username?.trim() ? { username } : undefined);
+    const res = useDb.getState().saveTeacher({ ...rest, ...(source === "student" && studentId ? { studentId } : {}) }, source !== "student" ? { username: username ?? "" } : undefined);
     if (!res.ok) { toast.error(res.error); return; }
     if (!teacherEdit.id && source !== "student" && !res.value.studentId && res.value.userId) {
       const account = useDb.getState().users.find((candidate) => candidate.id === res.value.userId);
@@ -232,7 +232,7 @@ function Education() {
         <Records headers={[e.name, e.code, e.classes, e.status]} emptyTitle={e.noTeachers}
           rows={teachers.map((tc) => ({
             id: tc.id,
-            ...(assign ? { onOpen: () => setTeacherEdit({ id: tc.id, source: tc.studentId ? "student" : "external", ...(tc.studentId ? { studentId: tc.studentId } : {}), fullName: tc.fullName, phone: tc.phone, gender: tc.gender, status: tc.status, classIds: tc.classIds, ...(tc.levelKeys ? { levelKeys: tc.levelKeys } : {}), joinDate: tc.joinDate }) } : {}),
+            ...(assign ? { onOpen: () => setTeacherEdit({ id: tc.id, source: tc.studentId ? "student" : "external", ...(tc.studentId ? { studentId: tc.studentId } : { username: users.find(account => account.id === tc.userId)?.username ?? "" }), fullName: tc.fullName, phone: tc.phone, gender: tc.gender, status: tc.status, classIds: tc.classIds, ...(tc.levelKeys ? { levelKeys: tc.levelKeys } : {}), joinDate: tc.joinDate }) } : {}),
             cells: [tc.fullName, tc.code, tc.classIds.map(cName).join("፣ ") || "—", <StatusBadge label={e.statuses[tc.status]} tone={tc.status === "active" ? "success" : "muted"} />],
           }))} />
       )}
@@ -309,7 +309,7 @@ function Education() {
           ) : (
             <Text label={e.name} value={teacherEdit.fullName} onChange={(v) => setTeacherEdit({ ...teacherEdit, fullName: v })} required />
           )}
-          {!teacherEdit.id && teacherEdit.source === "external" && <Text label={e.usernameOptional} value={teacherEdit.username ?? ""} onChange={(v) => setTeacherEdit({ ...teacherEdit, username: v.replace(/\s+/g, "") })} />}
+          {teacherEdit.source === "external" && <Text label={e.usernameOptional} value={teacherEdit.username ?? ""} onChange={(v) => setTeacherEdit({ ...teacherEdit, username: v.replace(/\s+/g, "") })} />}
           {!teacherEdit.id && teacherEdit.source === "external" && <p className="text-xs text-muted-foreground">{e.autoCredentials}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             {teacherEdit.source !== "student" && <>

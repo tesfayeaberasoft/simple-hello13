@@ -60,6 +60,7 @@ use the editor.
 - Non-demo schools start with empty Phase 3 department records (no generic samples); store v10 strips untouched `${tenantId}-p3-*` samples, so new schools never show identical ግንኙነት/ኪነ-ጥበብ/መዝሙር/ጸሐፊ report rows.
 
 - Teacher assignments are canonical education records mirrored to class/account links; teacher, schedule, score, and credential mutations validate the active session scope before writing, so stale links or school switches cannot grant access.
+- External teacher login edits use the pure registration username resolver before the existing atomic teacher/account store update; omitted credentials preserve appointment-only edits and student-linked accounts remain untouched.
 
 - Dashboard dialog triggers accept the shared hero action classes, with wrapping labels and auto-height buttons, so personal actions remain inside the banner at narrow widths.
 

@@ -1,7 +1,7 @@
 import type { Student, Teacher, User } from '@/types/models';
 import { can, type Permission } from '@/lib/permissions';
 import { inTenant, type LoginTenant } from './login';
-import { uniqueUsername } from './student-username';
+import { isValidUsername, normalizeUsername, uniqueUsername } from './student-username';
 
 export type TeacherInput = Omit<Teacher, 'id' | 'tenant_id' | 'code'> & { id?: string };
 
@@ -11,6 +11,15 @@ export function externalTeacherUsername(code: string, users: readonly User[], te
   const base = `teacher${digits || '1'}`.slice(0, 32);
   const taken = users.filter(user => !user.tenantId || user.tenantId === tenantId).map(user => user.username);
   return uniqueUsername(base, taken);
+}
+
+/** Explicit blank edits regenerate a login; omitted edits preserve existing credentials. */
+export function resolveExternalTeacherUsername(value: string, code: string, users: readonly User[], tenant: LoginTenant, accountId?: string) {
+  const scoped = users.filter(user => user.id !== accountId && inTenant(user, tenant));
+  const username = normalizeUsername(value.replace(/\s+/g, '')) || externalTeacherUsername(code, scoped, tenant.id);
+  if (!isValidUsername(username)) return { ok: false, error: 'usernameInvalid' } as const;
+  if (scoped.some(user => normalizeUsername(user.username) === username)) return { ok: false, error: 'usernameTaken' } as const;
+  return { ok: true, username } as const;
 }
 
 /** Student selection never provisions or changes an account. */
