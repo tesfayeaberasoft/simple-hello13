@@ -158,14 +158,16 @@ export function assignedLessonsForTeacher(
 
 /** Mirrors the backend rule: teachers can score only their own class/year/subject and enrolled students. */
 export function teacherCanEnterScore(
-  user: Pick<User, "id" | "role" | "classIds">,
+  user: Pick<User, "id" | "role" | "classIds"> & Partial<Pick<User, "studentId" | "tenantId" | "schoolSlug" | "active">>,
   teachers: readonly Teacher[],
   classes: readonly SchoolClass[],
   students: readonly Student[],
   lessons: readonly LessonSchedule[],
   input: Pick<Assessment, "classId" | "studentId" | "academicYearId" | "subject" | "level_id">,
 ): boolean {
-  if (user.role !== "teacher" || !input.subject.trim()) return false;
+  const linked = teacherForUser(teachers, user);
+  if ((user.role !== "teacher" && !(user.role === "student" && user.studentId && linked?.studentId === user.studentId && linked.userId === user.id)) || !input.subject.trim() || user.active === false) return false;
+  if (linked && (linked.status !== 'active' || (user.tenantId && linked.tenant_id !== user.tenantId))) return false;
   if (!assignedClassesForTeacher(user, teachers, classes).some((schoolClass) => schoolClass.id === input.classId && schoolClass.academicYearId === input.academicYearId)) return false;
   const student = students.find((candidate) => candidate.id === input.studentId && candidate.status === "active");
   if (!student?.enrollments.some((enrollment) => enrollment.classId === input.classId && enrollment.academicYearId === input.academicYearId && enrollment.status === "enrolled")) return false;

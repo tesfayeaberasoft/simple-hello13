@@ -1,4 +1,6 @@
 import { workspaceAllows } from "@/lib/rules/phase3";
+import { TeachingWorkspaceBoundary } from '@/context/teaching-workspace';
+import { teacherWorkspaceAllows } from '@/lib/rules/teacher-registration';
 import { homeRouteForRole } from "@/lib/rules/tenant-routing";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTenantContext } from "@/context/tenant";
@@ -25,7 +27,7 @@ export function SuspendedNotice({ slug }: { slug: string }) {
     }
   }, [hydrated, school?.status, hasSession, currentUser, navigate, slug]);
 
-  useEffect(()=>{if(hydrated&&currentUser&&!workspaceAllows(currentUser.role,pathname)) void navigate({to:homeRouteForRole(currentUser.role),params:{schoolSlug:slug},replace:true});},[hydrated,currentUser,pathname,navigate,slug]);
+  useEffect(()=>{if(hydrated&&currentUser&&(!workspaceAllows(currentUser.role,pathname)||!teacherWorkspaceAllows(currentUser,pathname))) void navigate({to:currentUser.teacherOnly?'/$schoolSlug/education':homeRouteForRole(currentUser.role),params:{schoolSlug:slug},replace:true});},[hydrated,currentUser,pathname,navigate,slug]);
 
   if (!hydrated) {
     return (
@@ -61,6 +63,6 @@ export function SuspendedNotice({ slug }: { slug: string }) {
     );
   }
 
-  if(!workspaceAllows(currentUser.role,pathname)) return null;
-  return <AppShell><Outlet /></AppShell>;
+  if(!workspaceAllows(currentUser.role,pathname)||!teacherWorkspaceAllows(currentUser,pathname)) return null;
+  return <TeachingWorkspaceBoundary slug={slug}><AppShell><Outlet /></AppShell></TeachingWorkspaceBoundary>;
 }

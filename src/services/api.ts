@@ -1,3 +1,4 @@
+import type { TeacherInput } from "@/lib/rules/teacher-registration";
 import type { SchoolClass } from "@/types/models";
 import type { ScorePublication } from '@/lib/rules/score-publication';
 import type { Phase3Mutation } from "@/types/phase3";
@@ -315,6 +316,10 @@ route("POST", "/classes", (_, body) => {
   const r = useDb.getState().saveClass(body as SchoolClass);
   return r.ok ? okR(null) : errR(r.error, 403);
 });
+route("POST", "/education/teachers", (_, body) => {
+  const r = useDb.getState().saveTeacher(body as TeacherInput);
+  return r.ok ? okR(r.value, 201) : errR(r.error, 403);
+});
 route("POST", "/education/assessments", (_, body) => {
   const r = useDb.getState().saveAssessment(body as Omit<Assessment, "id" | "tenant_id">);
   return r.ok ? okR(r.value, 201) : errR(r.error, 403);
@@ -460,6 +465,7 @@ export const api = {
   },
   publications: { publish: (data: ScorePublication, key: string) => request('POST', '/education/publications', data, key) },
   classes: { save: (data: SchoolClass, key: string) => request("POST", "/classes", data, key) },
+  teachers: { save: (data: TeacherInput, key: string) => request("POST", "/education/teachers", data, key) },
   assessments: { save: (data: Omit<Assessment, "id" | "tenant_id">, key: string) => request("POST", "/education/assessments", data, key) },
   schedules: {
     save: (data: Omit<LessonSchedule, "id" | "tenant_id"> & { id?: string }, key: string) => request("POST", "/education/schedules", data, key),

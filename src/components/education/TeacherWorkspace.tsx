@@ -29,7 +29,9 @@ const fromAssessment = (a: Assessment): Pick<ScoreDraft, "mode" | "coursework" |
   ? { mode: "custom", coursework: "", exam: "", items: a.items.map((i) => ({ id: i.id, label: i.label, score: String(i.score), max: String(i.max) })) }
   : { mode: "standard", coursework: String(a.coursework), exam: String(a.exam), items: [newItem(1)] };
 
-export function TeacherWorkspace({ quick }: { quick?: Quick | undefined } = {}) {
+export function TeacherWorkspace({ quick, studentTeacher }: { quick?: Quick | undefined; studentTeacher?: boolean } = {}) {
+  // Student-teachers keep their student role; their active teaching record is the access check.
+  if (studentTeacher) return <TeacherScores quick={quick} />;
   return <RequirePerm perm="education.view"><TeacherScores quick={quick} /></RequirePerm>;
 }
 

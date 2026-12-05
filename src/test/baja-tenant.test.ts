@@ -75,7 +75,7 @@ describe("Baja sample data & strict tenant isolation", () => {
     expect(db.tenantSlug).toBe("baja");
     expect(db.tenantId).toBe("school-baja");
     expect(db.settings.schoolName).toBe("ባጃ ቅዱስ ሚካኤል ሰንበት ትምህርት ቤት");
-    expect(db.users).toHaveLength(seed.users.length);
+    expect(db.users).toHaveLength(seed.users.length - 2); // unlinked sample heads removed
     expect(db.users.every((u) => u.tenantId === "school-baja")).toBe(true);
     expect(db.students).toHaveLength(seed.students.length);
     expect(db.classes).toHaveLength(seed.classes.length);

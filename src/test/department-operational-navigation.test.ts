@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { leadershipNavFor } from '@/components/layout/nav-config';
+import { departmentNavActive, developmentView } from '@/lib/rules/department-navigation';
 import { departmentWorkspaceActor, workspaceAssignments, DEPARTMENT_ROLES } from '@/lib/rules/department-workspace';
 import { can, type Permission } from '@/lib/permissions';
 import { emptyRecord } from '@/lib/rules/phase3';
@@ -25,7 +26,7 @@ const cases: Array<[DepartmentKey, string[], Permission]> = [
   ['education', ['', 'teachers', 'timetable', 'attendance', 'scores', 'department-report'], 'education.manage'],
   ['finance', ['overview', 'ledger', 'transfers', 'contributions', 'reconciliation', 'review', 'department-report'], 'finance.record'],
   ['assets', ['inventory', 'categories', 'issues', 'maintenance', 'allocations', 'history', 'department-report'], 'assets.manage'],
-  ['development', ['', '', '', 'department-report'], 'development.manage'],
+  ['development', ['', 'projects', '', 'department-report'], 'development.manage'],
   ['mezmur', ['', 'songs', 'practices', 'media', '', 'department-report'], 'mezmur.manage'],
   ['arts', ['', 'programs', 'rehearsals', 'completed', '', 'department-report'], 'arts.manage'],
   ['communication', ['', 'announcements', 'scheduled', 'history', '', 'department-report'], 'communication.manage'],
@@ -33,6 +34,21 @@ const cases: Array<[DepartmentKey, string[], Permission]> = [
 ];
 
 describe('assigned department operational capabilities', () => {
+  it('selects only Development home and renders its dashboard with no tab', () => {
+    const nav = leadershipNavFor(holder('development'), [department('development')], today);
+    expect(nav.filter(item => item.to === '/department' && departmentNavActive(item.tab, undefined, item.dept, 'dept-development')).map(item => item.key)).toEqual(['ld-dashboard']);
+    expect(developmentView(undefined)).toBe('dashboard');
+  });
+  it('selects only Development projects and renders its operational view with manage access', () => {
+    const dept = department('development');
+    const nav = leadershipNavFor(holder('development'), [dept], today);
+    expect(nav.filter(item => item.to === '/department' && departmentNavActive(item.tab, 'projects', item.dept, dept.id)).map(item => item.key)).toEqual(['ld-development']);
+    expect(developmentView('projects')).toBe('projects');
+    expect(can(departmentWorkspaceActor(user, [holder('development')], [dept], tenant, today, dept.id)?.role, 'development.manage')).toBe(true);
+  });
+  it('never highlights a link belonging to a different selected department', () => {
+    expect(departmentNavActive('projects', 'projects', 'dept-development', 'dept-other')).toBe(false);
+  });
   it.each(cases)('%s exposes all its operational destinations under the selected department', (key, tabs, permission) => {
     const dept = department(key), assignment = holder(key);
     const nav = leadershipNavFor(assignment, [dept], today);

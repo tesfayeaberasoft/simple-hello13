@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/common/Field";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/common/AdaptiveDialog";
 import { DEFAULT_TENANT_ID } from "@/lib/rules/tenant-data";
+import { eligibleDepartmentHeads } from "@/lib/rules/organization";
 import { t } from "@/i18n";
 import type { Department } from "@/types/models";
 
@@ -19,7 +20,7 @@ export function DepartmentEditor({ department, onClose }: { department?: Departm
   const [description, setDescription] = useState(department?.description ?? "");
   const [head, setHead] = useState(department?.headUserId ?? "");
   const [active, setActive] = useState(department?.active ?? true);
-  const heads = db.users.filter(u => u.active && u.role !== "student" && u.role !== "system_admin" && (!u.tenantId || u.tenantId === tenantId));
+  const heads = eligibleDepartmentHeads(db.users, db.students, tenantId);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const base: Department = department ?? { id: crypto.randomUUID(), name: "", description: "", leaderName: "", color: "brand", icon: "Users" };

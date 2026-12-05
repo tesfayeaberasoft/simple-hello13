@@ -36,8 +36,10 @@ export interface User {
   schoolSlug?: string;
   /** On-device prototype credential; seeded sample accounts fall back to the demo password. */
   password?: string;
-  /** Account created for a newly registered teacher; the chairperson still has to set username and password. */
+  /** Legacy staff account awaiting its first username and password. */
   credentialsPending?: boolean;
+  /** External teachers registered through Education use only the teacher workspace. */
+  teacherOnly?: boolean;
   createdAt: string;
 }
 
@@ -430,7 +432,7 @@ export interface SystemSettings {
   acknowledgedExpenseIds: string[];
 }
 
-export type SyncKind = "attendance" | "attendance_correct" | "organization_save" | "task_update" | "asset_issue" | "asset_return" | "finance_payment" | "phase3_save" | "phase3_read" | "announcement_save" | "class_save" | "assessment_save" | "score_publish" | "schedule_save" | "schedule_remove" | "member_archive" | "member_reactivate" | "membership_document_upload" | "membership_document_archive" | "leadership_assign" | "leadership_transfer" | "leadership_end" | "leadership_policy_save" | "leadership_position_save" | "leadership_account_status" | "leadership_profile_update" | "leadership_password_reset";
+export type SyncKind = "teacher_save" | "attendance" | "attendance_correct" | "organization_save" | "task_update" | "asset_issue" | "asset_return" | "finance_payment" | "phase3_save" | "phase3_read" | "announcement_save" | "class_save" | "assessment_save" | "score_publish" | "schedule_save" | "schedule_remove" | "member_archive" | "member_reactivate" | "membership_document_upload" | "membership_document_archive" | "leadership_assign" | "leadership_transfer" | "leadership_end" | "leadership_policy_save" | "leadership_position_save" | "leadership_account_status" | "leadership_profile_update" | "leadership_password_reset";
 export type SyncStatus = "pending" | "syncing" | "error" | "conflict" | "synced";
 export interface SyncItem {
   clientUuid: string;
@@ -475,6 +477,8 @@ export interface Teacher {
   levelKeys?: string[];
   /** Linked sign-in account (users[].id), optional. */
   userId?: string;
+  studentId?: string;
+  clientUuid?: string;
   joinDate: string;
 }
 export interface LessonSchedule {

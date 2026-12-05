@@ -970,6 +970,27 @@ describe("student leader department announcement workspaces", () => {
     expect(screen.queryByText(unreadLeadership.title)).toBeNull();
   });
 
+  it.each(["communication", "arts", "mezmur", "development"] as const)("delivers a Chairperson announcement to the active %s student head", key => {
+    const { school, pupil, department } = workspaceFixtures(key);
+    const chairperson = makeUser(school, "chairperson-account", "school_manager");
+    useDb.setState({ users: [...useDb.getState().users, chairperson] });
+    act(() => useAuth.getState().setSession(chairperson.id, "chairperson-session", school.slug));
+    const published = useDb.getState().addAnnouncement({
+      tenant_id: school.id,
+      schoolSlug: school.slug,
+      title: `ከሰብሳቢው ለ${key}`,
+      body: "የክፍሉ ኃላፊ ይህን ማስታወቂያ ያይ",
+      priority: "normal",
+      targetType: "department",
+      targetIds: [department.id],
+      departmentId: department.id,
+    });
+    expect(published.ok).toBe(true);
+    act(() => useAuth.getState().setSession(pupil.id, `${key}-recipient-session`, school.slug));
+    render(<AnnouncementsPage departmentId={department.id} />);
+    expect(screen.getByText(`ከሰብሳቢው ለ${key}`)).toBeTruthy();
+  });
+
   it("keeps student messages on the student page and sent messages in department management", () => {
     const { department, studentMessage, unreadLeadership, sentMessage } = workspaceFixtures("communication");
     const studentInbox = render(<AnnouncementsPage />);

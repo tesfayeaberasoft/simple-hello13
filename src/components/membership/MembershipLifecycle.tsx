@@ -537,10 +537,10 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
       }}>
         <SafeDialogContent
           data-testid="leader-detail-dialog"
-          className="mx-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden p-0 sm:max-w-lg"
-          sheetClassName="mx-auto max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg"
+          className="mx-auto flex max-h-[90vh] w-[calc(100%-2rem)] max-w-lg flex-col overflow-hidden p-0 sm:max-w-3xl"
+          sheetClassName="mx-auto max-h-[90vh] w-[calc(100%-1.5rem)] max-w-3xl"
         >
-          <DialogHeader className={safeDialog.header}>
+          <DialogHeader className={`${safeDialog.header} py-6 sm:px-8`}>
             <div className="flex min-w-0 items-center gap-4">
               <UserAvatar user={detailStudent} className="h-20 w-20 sm:h-24 sm:w-24" />
               <div className="min-w-0">
@@ -549,8 +549,8 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
               </div>
             </div>
           </DialogHeader>
-          <DialogBody className="space-y-4">
-            <dl className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+          <DialogBody className="space-y-6 py-6 sm:px-8">
+            <dl className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <Summary label={ml.department} value={deptOf(detailAssignment.departmentId)} />
               <Summary label={ml.position} value={positionOf(detailAssignment.positionId)} />
               <Summary label={ml.startDate} value={displayDate(detailAssignment.startDate)} />
@@ -559,10 +559,10 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
               <Summary label={t.phase2.membership.studentId} value={detailStudent.code} />
             </dl>
 
-            {canManageLeadership && detailAssignment.status === "active" && <section className="space-y-3 border-t pt-4">
-              <h3 className="font-semibold text-navy">{t.admin.accountActions}</h3>
-              <div className="grid min-w-0 grid-cols-2 gap-2">
-                <Button type="button" variant="outline" className="tap h-12 min-h-12 w-full justify-start gap-2 rounded-xl px-3 text-left whitespace-normal" disabled={!detailAccount}
+            {canManageLeadership && detailAssignment.status === "active" && <section className="space-y-4 border-t pt-6">
+              <h3 className="font-semibold leading-relaxed text-navy">{t.admin.accountActions}</h3>
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Button type="button" variant="outline" className="tap h-auto min-h-12 w-full justify-start gap-2 rounded-xl px-4 py-3 text-left text-sm leading-relaxed whitespace-normal" disabled={!detailAccount}
                   onClick={() => {
                     if (!detailAccount) return;
                     setAccountAction({ studentId: detailStudent.id, active: !detailAccount.active, reason: "" });
@@ -570,7 +570,7 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
                   }}>
                   <Shield className="h-4 w-4 shrink-0" />{detailAccount?.active ? t.admin.deactivate : t.admin.activate}
                 </Button>
-                <Button type="button" variant="outline" className="tap h-12 min-h-12 w-full justify-start gap-2 rounded-xl px-3 text-left whitespace-normal"
+                <Button type="button" variant="outline" className="tap h-auto min-h-12 w-full justify-start gap-2 rounded-xl px-4 py-3 text-left text-sm leading-relaxed whitespace-normal"
                   disabled={!detailAccount} onClick={() => {
                     if (!detailAccount) return;
                     setResetPassword(null);
@@ -578,14 +578,14 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
                   }}>
                   <KeyRound className="h-4 w-4 shrink-0" />{t.admin.resetPassword}
                 </Button>
-                <Button type="button" variant="outline" className="tap h-12 min-h-12 w-full justify-start gap-2 rounded-xl px-3 text-left whitespace-normal"
+                <Button type="button" variant="outline" className="tap h-auto min-h-12 w-full justify-start gap-2 rounded-xl px-4 py-3 text-left text-sm leading-relaxed whitespace-normal"
                   onClick={() => {
                     setLeaderEdit({ studentId: detailStudent.id, fullName: detailStudent.fullName, phone: detailStudent.phone, email: detailAccount?.email ?? "" });
                     setLeaderAction("edit");
                   }}>
                   <Pencil className="h-4 w-4 shrink-0" />{t.admin.editUser}
                 </Button>
-                <Button type="button" variant="outline" className="tap h-12 min-h-12 w-full justify-start gap-2 rounded-xl px-3 text-left whitespace-normal" onClick={() => {
+                <Button type="button" variant="outline" className="tap h-auto min-h-12 w-full justify-start gap-2 rounded-xl px-4 py-3 text-left text-sm leading-relaxed whitespace-normal" onClick={() => {
                   setTransfer({
                     id: detailAssignment.id, studentId: detailStudent.id,
                     departmentId: activeDepartments[0]?.id ?? "", positionId: "", transferDate: today(),
@@ -596,7 +596,7 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
                 }}>
                   <ArrowRightLeft className="h-4 w-4 shrink-0" />{ml.transfer}
                 </Button>
-                <Button type="button" variant="outline" className="tap col-span-2 h-12 min-h-12 w-full justify-start gap-2 rounded-xl px-3 text-left whitespace-normal" onClick={() => {
+                <Button type="button" variant="outline" className="tap h-auto min-h-12 w-full justify-start gap-2 rounded-xl px-4 py-3 text-left text-sm leading-relaxed whitespace-normal sm:col-span-2 lg:col-span-1" onClick={() => {
                   setEnding({ id: detailAssignment.id, endDate: today(), status: "completed", reason: "", approvedBy: "", notes: "" });
                   setTransfer(null);
                   setLeaderAction("end");
@@ -607,8 +607,8 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
               {!detailAccount && <p className="text-sm text-muted-foreground">{ml.accountMissing}</p>}
             </section>}
           </DialogBody>
-          <DialogFooter className={safeDialog.footer}>
-            <Button type="button" variant="outline" className="tap" onClick={() => setLeaderDetailId(null)}>{t.actions.close}</Button>
+          <DialogFooter className={`${safeDialog.footer} sm:px-8`}>
+            <Button type="button" variant="outline" className="tap min-h-11 px-6" onClick={() => setLeaderDetailId(null)}>{t.actions.close}</Button>
           </DialogFooter>
         </SafeDialogContent>
         <Dialog open={leaderAction !== null} onOpenChange={(open) => {
@@ -623,11 +623,11 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
         }}>
           {leaderAction && <SafeDialogContent
             data-testid="leader-action-dialog"
-            className="z-[61] mx-auto max-h-[90vh] w-full max-w-lg sm:max-w-lg"
+            className="z-[61] mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg sm:max-w-2xl"
             overlayClassName="z-[60]"
-            sheetClassName="z-[61] mx-auto max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg"
+            sheetClassName="z-[61] mx-auto max-h-[90vh] w-[calc(100%-1.5rem)] max-w-2xl"
           >
-            <DialogHeader className={safeDialog.header}>
+            <DialogHeader className={`${safeDialog.header} py-6 sm:px-8`}>
               <DialogTitle>
                 {leaderAction === "status" ? (accountAction?.active ? t.admin.activate : t.admin.deactivate)
                   : leaderAction === "password" ? t.admin.resetPassword
@@ -641,7 +641,7 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
                       : leaderAction === "transfer" ? ml.transfer : t.admin.editUser}
               </DialogDescription>
             </DialogHeader>
-            <DialogBody className="space-y-3">
+            <DialogBody className="space-y-5 py-6 sm:px-8 [&_input]:min-h-12 [&_select]:min-h-12 [&_textarea]:min-h-28 [&_textarea]:leading-relaxed">
               {leaderAction === "status" && accountAction?.studentId === detailStudent.id && <>
                 <Field label={ml.reason}>
                   <Textarea aria-label={ml.reason} value={accountAction.reason} onChange={(event) => setAccountAction({ ...accountAction, reason: event.target.value })} />
@@ -678,7 +678,7 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
                 <Text label={ml.notes} value={ending.notes} onChange={(notes) => setEnding({ ...ending, notes })} />
               </>}
             </DialogBody>
-            <DialogFooter className={safeDialog.footer}>
+            <DialogFooter className={`${safeDialog.footer} gap-3 sm:px-8 [&_button]:min-h-11 [&_button]:px-5`}>
               <Button type="button" variant="outline" className="tap" onClick={() => {
                 setLeaderAction(null);
                 setAccountAction(null);
@@ -717,5 +717,5 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
 }
 
 function Summary({ label, value }: { label: string; value: string }) {
-  return <div className="min-w-0 rounded-xl bg-muted/50 p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-words font-medium text-navy">{value}</dd></div>;
+  return <div className="min-w-0 rounded-xl bg-muted/50 p-4"><dt className="text-xs leading-relaxed text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-sm font-medium leading-relaxed text-navy">{value}</dd></div>;
 }

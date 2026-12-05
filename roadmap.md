@@ -1,5 +1,54 @@
 # SSMS Roadmap
 
+## Current request: external teacher routes and appointment lifecycle
+- [ ] Authorize the full external-teacher workspace while hiding and blocking events and Mezmur
+- [ ] Add end/re-appointment actions for student and external teachers without deleting teaching history
+- [ ] Add route, menu, login and history regressions; run the full Vitest suite and inspect typecheck/build
+- [ ] Verify signed-in flows and overflow at 390/768/1440px, then commit
+
+## Current request: complete live login and workflow verification
+- [ ] Verify external teacher create/login/reset/edit/suspend/reactivate and student-teacher navigation from fresh login
+- [ ] Verify targeted department announcement delivery, offline reload and school isolation
+- [ ] Inspect populated pages and dialogs at 390/768/1440px; run full tests and inspect automatic compilation
+- [ ] Record exact verification results and limitations, then create a clean commit
+
+## Current request: student teaching access, external teachers and department announcements
+- [ ] Show የመምህርነቴ ገጽ for active student-teachers and open the scoped teaching workspace
+- [ ] Auto-provision unique external teacher credentials; add reset, edit and suspend while protecting student-linked profiles
+- [ ] Add Chairperson-to-department-head delivery and teacher regressions
+- [ ] Run full Vitest/typecheck/build, verify 390/768/1440px flows and overflow, inspect automatic checks and commit
+
+## Current request: spacious leadership row dialogs
+- [ ] Widen the leader detail and follow-up action dialogs and refine spacing without changing workflows
+- [ ] Update leadership dialog regressions and run the full Vitest suite
+- [ ] Verify signed-in leader detail/edit dialogs at 390/768/1440px with no overflow, inspect automatic checks, and commit
+
+## Current request: no category groupings on the desktop sidebar
+- [x] Render the desktop sidebar as one flat menu without category headers or divisions
+- [x] Leave the phone and tablet categorized layouts untouched
+- [x] Add regressions, run typecheck and the full suite, verify 390/768/1440px and commit
+
+## Current request: shared cards, headers, buttons, dialogs and filters polish
+- [ ] Refine shared presentation only, retaining Amharic/calendar, permissions, school scope and offline workflows
+- [ ] Verify populated signed-in views and dialogs at 390/768/1440px; run full Vitest and inspect automatic compilation
+- [ ] Record verification limits and commit focused presentation changes
+
+## Current request: student chart, readable reports and dual teacher registration
+- [ ] Remove the student attendance trend without changing other dashboards
+- [ ] Fix shared report filter sizing and verify 390/768/1440px views
+- [ ] Link existing students to teacher responsibilities without duplicate accounts; limit external teachers to their workspace
+- [ ] Run regressions and full tests, inspect automatic checks, verify signed-in flows and commit
+
+## Current request: hide department menus in student view
+- [ ] Show only student navigation until an active leader explicitly opens the department dashboard
+- [ ] Restore department navigation in department mode and hide it again after returning to the student dashboard
+- [ ] Add regressions, run the full suite, verify signed-in 390px/1440px navigation and overflow, and commit
+
+## Current request: separate Development dashboard and projects selection
+- [ ] Give Development projects a distinct URL tab and exclusive navigation selection
+- [ ] Render the existing Development dashboard at department home, retaining scoped operational actions
+- [ ] Run regressions and full tests, inspect automatic checks, verify signed-in 390px/1440px navigation and commit
+
 ## Current request: department-head announcement workspaces
 - [ ] Grant announcement publishing to active Communication, Arts, Mezmur and Development student leaders
 - [ ] Separate student-targeted messages from sent and leadership-scoped department messages
@@ -156,8 +205,19 @@
 - [x] Verify in-place creation/detail dialogs at desktop, 375px and 320px
 - [x] Run full regression suite and inspect automatic build/typecheck results
 
+## Current request: full student-teacher experience
+- [ ] Reuse full teacher dashboard, classes, attendance, score entry and shared menus without changing student identity
+- [ ] Revalidate active school/assignment, revoke ended access and provide a clean return to student dashboard
+- [ ] Add regressions, run full tests, inspect automatic checks and verify signed-in 390px/1440px flows
+
 ## Current request: shared navigation and role-menu alignment
 - [x] Separate the shared Mezmur reading library from department management
 - [x] Add Mezmur, Announcements, Events and Tasks to every school role and workspace guard
 - [x] Remove the four standalone department management links from the Chairperson menu
 - [x] Run navigation regressions, full Vitest, automatic typecheck/build and signed-in browser checks
+
+## Current request: clean non-student department heads
+- [x] Remove unlinked sample heads, reassign their tasks/announcements to the chairperson, drop their activity rows
+- [x] Store v15 migration preserving scores, finance, assets and teachers
+- [x] Department editor accepts only registered students as head
+- [x] Tests (360 pass), build OK, 390/1440px login checks; signed-in editor not browser-checked

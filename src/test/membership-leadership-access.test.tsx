@@ -319,6 +319,25 @@ describe("leadership access separation", () => {
     expect(screen.queryByRole("button", { name: t.admin.users })).not.toBeInTheDocument();
   });
 
+  it("shows የመምህርነቴ ገጽ on an assigned student's dashboard and opens teaching mode", async () => {
+    const student = useDb.getState().users.find((row) => row.id === "access-student-account")!;
+    useDb.setState({
+      teachers: [{
+        id: "dashboard-student-teacher", tenant_id: schoolId, code: "መም-001", fullName: student.fullName,
+        phone: student.phone, gender: "M", status: "active", classIds: [], userId: student.id,
+        studentId: student.studentId!, joinDate: "2026-01-01",
+      }],
+    });
+    signIn(student);
+    const root = createRootRoute();
+    const route = createRoute({ getParentRoute: () => root, path: "/", component: DashboardPage });
+    const router = createRouter({ routeTree: root.addChildren([route]), history: createMemoryHistory({ initialEntries: ["/"] }) });
+    render(<RouterProvider router={router} />);
+    const action = await screen.findByTestId("dashboard-teacher-page");
+    expect(action).toHaveTextContent("የመምህርነቴ ገጽ");
+    expect(action).toHaveAttribute("href", "/education?mode=teacher");
+  });
+
   it("requires a reason and confirmation before suspending a leader account, then queues the tenant-scoped change", async () => {
     signIn(chair);
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
@@ -416,7 +435,7 @@ describe("leadership access separation", () => {
     const activeRow = screen.getAllByRole("row").find((row) => row.textContent?.includes(activeStudentName ?? ""));
     if (!activeRow) throw new Error("Missing active leader row");
     fireEvent.click(activeRow);
-    expect(screen.getByTestId("leader-detail-dialog")).toHaveClass("max-h-[90vh]", "w-full", "max-w-lg", "sm:max-w-lg", "overflow-hidden");
+    expect(screen.getByTestId("leader-detail-dialog")).toHaveClass("max-h-[90vh]", "w-[calc(100%-2rem)]", "max-w-lg", "sm:max-w-3xl", "overflow-hidden");
 
     const actions = [
       t.admin.deactivate,
@@ -429,7 +448,7 @@ describe("leadership access separation", () => {
       const parent = within(screen.getByTestId("leader-detail-dialog"));
       fireEvent.click(parent.getByRole("button", { name: label }));
       const child = within(screen.getByTestId("leader-action-dialog"));
-      expect(screen.getByTestId("leader-action-dialog")).toHaveClass("max-h-[90vh]", "w-full", "max-w-lg", "sm:max-w-lg", "overflow-hidden", "z-[61]");
+      expect(screen.getByTestId("leader-action-dialog")).toHaveClass("max-h-[90vh]", "w-[calc(100%-2rem)]", "max-w-lg", "sm:max-w-2xl", "overflow-hidden", "z-[61]");
       expect(screen.getByTestId("leader-detail-dialog")).toHaveTextContent(activeStudentName);
       if (label === t.admin.deactivate) {
         fireEvent.keyDown(screen.getByTestId("leader-action-dialog"), { key: "Escape" });

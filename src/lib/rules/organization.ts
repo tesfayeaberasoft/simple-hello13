@@ -1,6 +1,11 @@
 import { t } from "@/i18n";
 import type { DbData } from "@/stores/db";
-import type { Department, EducationalDivision, EducationalLevel, OrganizationChange, SchoolClass } from "@/types/models";
+import type { Department, EducationalDivision, EducationalLevel, OrganizationChange, SchoolClass, Student, User } from "@/types/models";
+
+/** Department heads must be active student accounts linked to an active registered student of the same school. */
+export function eligibleDepartmentHeads(users: User[], students: Student[], tenantId: string): User[] {
+  return users.filter(u => u.active && u.role === "student" && (!u.tenantId || u.tenantId === tenantId) && students.some(s => s.id === u.studentId && s.status === "active" && (!s.tenantId || s.tenantId === tenantId)));
+}
 
 export function defaultOrganization(tenant_id: string) {
   const departments: Department[] = t.organization.standardDepartments.map(d => ({ id: `org-${d.key}`, standardKey: d.key, tenant_id, name: d.name, description: "", leaderName: "", color: "brand", icon: d.icon, active: true }));
@@ -47,14 +52,14 @@ export function selectableLevel(divisions: EducationalDivision[], levels: Educat
     && (!levelId || levels.some(l => l.id === levelId && l.division_id === divisionId && l.tenant_id === tenantId && l.active && !l.archived));
 }
 
-export function organizationError(data: Pick<DbData, "departments" | "divisions" | "levels" | "users">, change: OrganizationChange, tenantId: string): string | null {
+export function organizationError(data: Pick<DbData, "departments" | "divisions" | "levels" | "users"> & Partial<Pick<DbData, "students">>, change: OrganizationChange, tenantId: string): string | null {
   const r = change.record;
   if (r.tenant_id !== tenantId || !r.name.trim()) return t.organization.invalidLink;
   const list = change.entity === "department" ? data.departments : change.entity === "division" ? data.divisions : data.levels;
   if (list.some(x => x.id !== r.id && x.name.trim() === r.name.trim() && (change.entity !== "level" || ("division_id" in x && x.division_id === change.record.division_id)))) return t.organization.duplicate;
   if (change.entity === "department") {
     const head = change.record.headUserId;
-    if (head && !data.users.some(u => u.id === head && u.active && u.role !== "student" && u.role !== "system_admin" && (!u.tenantId || u.tenantId === tenantId))) return t.organization.invalidLink;
+    if (head && !eligibleDepartmentHeads(data.users, data.students ?? [], tenantId).some(u => u.id === head)) return t.organization.invalidLink;
   } else {
     if (!Number.isInteger(change.record.order) || change.record.order < 0) return t.validation.invalid;
     if (change.entity === "level") {

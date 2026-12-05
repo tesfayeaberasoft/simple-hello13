@@ -13,7 +13,8 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { Field } from '@/components/common/Field';
 import { RequirePerm } from '@/components/common/RequirePerm';
 import { FilterBar } from '@/components/common/FilterBar';
-import { Records, selectClass } from '@/components/finance/ModuleUi';
+import { Records } from '@/components/finance/ModuleUi';
+import { ReadableSelect } from '@/components/common/ReadableSelect';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatEthiopianDateShort } from '@/lib/ethiopian-calendar';
@@ -34,7 +35,7 @@ function Reports({department}:{department?:ReportDepartment}) {
   const classApplicable=['students','scores','membershipAttendance','teacherAttendance','card','message'].includes(filter.kind);
   const statusOptions: Record<string,string>=filter.kind==='students'||filter.kind==='scores'?t.phase2.membership.statuses:filter.kind.endsWith('Attendance')?{present:t.attendance.present,absent:t.attendance.absent,late:t.attendance.late}:filter.kind==='transactions'?t.finance.statuses:filter.kind==='inventory'?t.assets.conditions:filter.kind==='issues'?t.assets.issueStatuses:filter.kind==='maintenance'?{in_progress:t.assets.inProgress,completed:t.assets.completed}:filter.kind==='projects'||filter.kind==='progressReports'?{planned:t.community.planned,active:t.community.active,completed:t.community.completed,on_hold:t.community.on_hold}:t.phase3.statuses;
   const changeDepartment=(d:ReportDepartment)=>setF({...f,department:d,kind:REPORT_KINDS[d][0]??'students',status:'',classId:'',levelId:''});
-  const selector=(label:string,value:string,options:[string,string][],change:(value:string)=>void)=><Field label={label}><select aria-label={label} className={selectClass} value={value} onChange={e=>change(e.target.value)}>{options.map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></Field>;
+  const selector=(label:string,value:string,options:[string,string][],change:(value:string)=>void)=><ReadableSelect label={label} value={value} options={options.map(([id,name])=>({id,name}))} onChange={change}/>;
   const ready=!!report?.rows.length;
   const clear=()=>setF(defaultReportFilter(useDb.getState(),filter.department,filter.kind,new Date().toISOString(),'ethiopian'));
   const canRestore=isDemoTenant(tenant?.slug)&&!!user?.active&&user.tenantId===tenant?.school?.id&&(user.role==='manager'||user.role==='school_manager');
@@ -42,7 +43,7 @@ function Reports({department}:{department?:ReportDepartment}) {
   const excel=()=>{if(!report||!ready)return;try{void deliverReport(reportBlob(report),`${tenant?.slug??''}-${filter.kind}-${formatEthiopianDateShort(report.from).replace(/\//g,'-').replace(/\s/g,'')}-${formatEthiopianDateShort(report.to).replace(/\//g,'-').replace(/\s/g,'')}.xlsx`).then(()=>toast.success(r.exported)).catch(()=>toast.error(r.error));}catch{toast.error(r.error);}};
   return <div className="min-w-0 space-y-5 pb-24 md:pb-6"><PageHeader title={r.title} icon={BarChart3} actions={<><Button className="tap h-auto min-h-11 whitespace-normal" disabled={!ready} onClick={()=>{if(report&&ready){toast.info(r.printHint);setPrinting(report);}}}><Printer className="h-4 w-4 shrink-0"/>{r.pdf}</Button><Button className="tap h-auto min-h-11 whitespace-normal" variant="outline" disabled={!ready} onClick={excel}><FileSpreadsheet className="h-4 w-4 shrink-0"/>{r.excel}</Button></>}/>
     {!selected?<p role="alert">{r.noAccess}</p>:<>
-      <FilterBar><div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <FilterBar><div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         {selector(r.department,filter.department,allowed.map(d=>[d,r.departments[d]]),v=>changeDepartment(v as ReportDepartment))}
         {selector(r.category,filter.kind,REPORT_KINDS[filter.department].map(k=>[k,r.kinds[k]]),v=>setF({...f,kind:v as ReportKind,status:'',classId:'',levelId:''}))}
         {selector(r.period,f.period,Object.entries(r.periods),v=>setF({...f,period:v as ReportPeriod,segment:1}))}

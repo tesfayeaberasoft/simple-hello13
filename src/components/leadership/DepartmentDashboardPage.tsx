@@ -17,6 +17,8 @@ import { EducationPage } from "@/components/education/EducationPage";
 import { FinancePage } from "@/components/finance/FinancePage";
 import { AssetsPage } from "@/components/assets/AssetsPage";
 import { DevelopmentPage } from "@/components/development/DevelopmentPage";
+import { DashboardPage } from '@/routes/_authenticated/dashboard';
+import { developmentView } from '@/lib/rules/department-navigation';
 import { AttendancePage } from "@/components/attendance/AttendancePage";
 import { useMyLeadership } from "./use-my-leadership";
 
@@ -45,7 +47,7 @@ export function DepartmentDashboardPage() {
     : key === "education" ? <EducationPage />
     : key === "finance" ? <FinancePage />
     : key === "assets" ? <AssetsPage />
-    : key === "development" ? <DevelopmentPage />
+    : key === "development" ? (developmentView(search['tab']) === 'projects' ? <DevelopmentPage /> : <DashboardPage />)
     : <DepartmentPage module={key} />;
 
   return <div className="min-w-0 space-y-5">

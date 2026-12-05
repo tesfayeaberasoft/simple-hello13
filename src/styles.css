@@ -80,7 +80,7 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.5rem;
 
   /* Obsidian surfaces (navy tokens kept as names for compatibility) */
   --navy: oklch(0.21 0.032 264.7);
@@ -177,7 +177,9 @@
   h1, h2, h3 {
     font-family: var(--font-display);
     color: var(--navy);
-    line-height: 1.3;
+    line-height: 1.6;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
   }
 }
 
@@ -340,7 +342,7 @@ thead tr th:last-child { border-top-right-radius: 0.625rem; }
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
-  &:hover { transform: translateY(-2px); border-color: var(--border-warm); box-shadow: var(--shadow-lift); }
+  &:hover { border-color: var(--border-warm); box-shadow: var(--shadow-lift); }
 }
 @utility shadow-fab {
   box-shadow: var(--shadow-fab);

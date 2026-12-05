@@ -40,9 +40,9 @@ export function DateField({
 
   return (
     <div id={id} role="group" className="flex min-w-0 flex-wrap items-center gap-2" aria-label={t.labels.date}>
-      <div className="grid min-w-0 flex-1 grid-cols-[minmax(3.5rem,0.65fr)_minmax(0,1.4fr)_minmax(4.5rem,0.9fr)] gap-2">
+      <div className="grid w-full min-w-0 flex-[1_0_100%] grid-cols-[minmax(4rem,0.65fr)_minmax(0,1.4fr)_minmax(5rem,0.9fr)] gap-2">
       <Select value={value ? String(eth.day) : ''} onValueChange={(v) => set({ day: Number(v) })}>
-        <SelectTrigger className="h-11 w-full min-w-0 rounded-xl" aria-label={t.labels.date}>
+        <SelectTrigger className="h-auto min-h-11 w-full min-w-0 gap-1 rounded-md px-2" aria-label={t.labels.date}>
           <SelectValue placeholder={t.labels.date} />
         </SelectTrigger>
         <SelectContent className="max-h-64">
@@ -54,7 +54,7 @@ export function DateField({
         </SelectContent>
       </Select>
       <Select value={value ? String(eth.month) : ''} onValueChange={(v) => set({ month: Number(v) })}>
-        <SelectTrigger className="h-11 w-full min-w-0 rounded-xl" aria-label={t.labels.month}>
+        <SelectTrigger className="h-auto min-h-11 w-full min-w-0 gap-1 rounded-md px-2" aria-label={t.labels.month}>
           <SelectValue placeholder={t.labels.month} />
         </SelectTrigger>
         <SelectContent className="max-h-64">
@@ -66,7 +66,7 @@ export function DateField({
         </SelectContent>
       </Select>
       <Select value={value ? String(eth.year) : ''} onValueChange={(v) => set({ year: Number(v) })}>
-        <SelectTrigger className="h-11 w-full min-w-0 rounded-xl" aria-label={t.labels.year}>
+        <SelectTrigger className="h-auto min-h-11 w-full min-w-0 gap-1 rounded-md px-2" aria-label={t.labels.year}>
           <SelectValue placeholder={t.labels.year} />
         </SelectTrigger>
         <SelectContent className="max-h-64">

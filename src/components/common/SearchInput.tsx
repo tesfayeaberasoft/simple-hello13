@@ -1,5 +1,6 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -16,24 +17,26 @@ export function SearchInput({
   className?: string;
 }) {
   return (
-    <div className={cn("relative w-full sm:max-w-xs", className)}>
+    <div className={cn("relative w-full min-w-0 sm:max-w-sm", className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={t.actions.search}
-        className="h-11 rounded-xl bg-card pl-9 pr-9"
+        className="h-12 rounded-md bg-card pl-10 pr-11"
       />
       {value && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => onChange("")}
           aria-label={t.actions.clear}
-          className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+          className="absolute right-1 top-1/2 h-10 w-10 -translate-y-1/2 rounded-md text-muted-foreground hover:bg-muted"
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
       )}
     </div>
   );

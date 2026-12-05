@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   activeAssignments, assignmentFor, assignmentHistory, assignmentPermissions, departmentRecords, departmentSections, endAssignment,
 } from "@/lib/rules/leadership-assignments";
-import { leadershipNavFor, navFor } from "@/components/layout/nav-config";
+import { leadershipNavFor, navFor, workspaceNavFor, workspacePrimaryNavFor } from "@/components/layout/nav-config";
 import { homeRouteForRole, legacyAuthedRedirectTarget } from "@/lib/rules/tenant-routing";
 import { t } from "@/i18n";
 import type { Announcement, Department, DepartmentMember, RoleHolder, Task } from "@/types/models";
@@ -81,5 +81,31 @@ describe("student and department dashboards", () => {
     expect(legacyAuthedRedirectTarget("/department", session, () => true).target).toEqual({ to: "/$schoolSlug/department", params: { schoolSlug: "alpha" } });
     expect(departmentSections(["membership.view"])).not.toContain("reports");
     expect(departmentSections([])).toEqual([]);
+  });
+
+  it("keeps every department management menu hidden in the student view before the dashboard is opened", () => {
+    const assignment = hold("a1", "d-member");
+    const items = workspaceNavFor("student", false, assignment, DEPTS, TODAY);
+    const primary = workspacePrimaryNavFor("student", false, assignment, DEPTS, TODAY);
+
+    expect(items).toEqual(navFor("student"));
+    expect(items.some((item) => item.group === "department" || item.label === t.studentLeadership.nav.overview)).toBe(false);
+    expect(primary.some((item) => item.group === "department" || item.key.startsWith("ld-"))).toBe(false);
+    expect(items.map((item) => item.label)).toContain(t.nav.dashboard);
+  });
+
+  it("shows department menus after opening the department dashboard and hides them again on return", () => {
+    const assignment = hold("a1", "d-member");
+    const departmentItems = workspaceNavFor("student", true, assignment, DEPTS, TODAY);
+    const departmentPrimary = workspacePrimaryNavFor("student", true, assignment, DEPTS, TODAY);
+
+    expect(departmentItems.some((item) => item.group === "department")).toBe(true);
+    expect(departmentItems.map((item) => item.label)).toContain(t.studentLeadership.backToStudent);
+    expect(departmentPrimary.map((item) => item.label)).toContain(t.studentLeadership.backToStudent);
+    expect(departmentItems.some((item) => item.key === "attendance" && item.group !== "department")).toBe(false);
+
+    const returnedItems = workspaceNavFor("student", false, assignment, DEPTS, TODAY);
+    expect(returnedItems).toEqual(navFor("student"));
+    expect(returnedItems.some((item) => item.group === "department" || item.key.startsWith("ld-"))).toBe(false);
   });
 });

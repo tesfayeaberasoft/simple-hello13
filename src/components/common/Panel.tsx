@@ -22,17 +22,17 @@ export function Panel({
   onOpen?: () => void;
 }) {
   return (
-    <section {...(onOpen ? rowOpen(onOpen) : {})} className={cn("card-orange animate-fade-up min-w-0 rounded-2xl bg-card text-card-foreground shadow-card", onOpen && "row-click hover:shadow-lift", className)}>
+    <section {...(onOpen ? rowOpen(onOpen) : {})} className={cn("card-orange animate-fade-up min-w-0 rounded-lg bg-card text-card-foreground shadow-card", onOpen && "row-click hover:shadow-lift", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3.5">
+        <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            {title && <h2 className="text-base font-semibold text-navy">{title}</h2>}
-            {description && <p className="text-xs text-muted-foreground">{description}</p>}
+            {title && <h2 className="break-words text-base font-semibold leading-relaxed text-navy">{title}</h2>}
+            {description && <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">{description}</p>}
           </div>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn("p-4", bodyClassName)}>{children}</div>
+      <div className={cn("min-w-0 p-4 sm:p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }

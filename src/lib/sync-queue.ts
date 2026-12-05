@@ -1,3 +1,4 @@
+import type { TeacherInput } from "@/lib/rules/teacher-registration";
 import type { Assessment, LessonSchedule, SchoolClass } from "@/types/models";
 import type { ScorePublication } from '@/lib/rules/score-publication';
 import type { Phase3Mutation } from "@/types/phase3";
@@ -32,6 +33,7 @@ export function currentScope(): SyncScope {
 }
 
 export type SyncPayload =
+  | { kind: "teacher_save"; data: TeacherInput }
   | { kind: 'score_publish'; data: ScorePublication }
   | { kind: "attendance"; data: AttendanceInput }
   | { kind: "attendance_correct"; data: AttendanceCorrectionInput }
@@ -62,6 +64,7 @@ export type SyncPayload =
 
 function send(p: SyncPayload, clientUuid: string): Promise<ApiResult<unknown>> {
   switch (p.kind) {
+    case "teacher_save": return api.teachers.save(p.data, clientUuid);
     case 'score_publish': return api.publications.publish(p.data, clientUuid);
     case "organization_save": return api.organization.save(p.data, clientUuid);
     case "attendance_correct": return api.attendance.correct(p.data, clientUuid);
@@ -293,6 +296,7 @@ export async function submitOrQueue(payload: SyncPayload, label: string): Promis
       const db = useDb.getState();
       const result = payload.kind === "attendance" ? db.submitAttendance({ ...payload.data, clientUuid: item.clientUuid })
         : payload.kind === "organization_save" ? db.applyOrganizationChange(payload.data)
+        : payload.kind === "teacher_save" ? db.saveTeacher(payload.data)
         : payload.kind === "class_save" ? db.saveClass(payload.data)
         : payload.kind === "assessment_save" ? db.saveAssessment(payload.data)
         : payload.kind === 'score_publish' ? db.publishScores(payload.data)

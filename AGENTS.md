@@ -68,3 +68,9 @@ use the editor.
 - Student workspaces derive capabilities from canonical leadership lifecycle records (legacy responsibility fallback only before canonical history exists); scoped operations independently revalidate the session and assignment, while the department provider never changes the saved student role. Expected end dates remain advisory; an explicit end/status change revokes access.
 
 - Student department navigation derives operational sections from the department head menus and uses `/department?d=&tab=`; finance and assets mirror tabs in the URL so sidebar deep links open the selected view without changing student identity.
+
+- Development leadership home reuses the role-aware DashboardPage under the existing workspace provider; projects use `tab=projects`, and shared tab/department matching keeps all navigation surfaces mutually exclusive.
+- Student teaching mode uses `?mode=teacher` across existing teacher pages under TeachingWorkspaceBoundary; its live tenant-scoped presentation actor never changes the saved identity, and attendance writes independently revalidate canonical teaching assignments so revocation also blocks offline replay.
+- Department heads must be active student accounts of a registered student in the same school (`eligibleDepartmentHeads`); legacy unlinked sample heads are stripped by `cleanOrphanDepartmentHeads` (seed + store v15), handing their tasks/announcements to the chairperson so nothing is orphaned.
+
+- Cross-module visual refinements belong in shared UI/common primitives and semantic CSS tokens; preserve their event handlers and domain adapters so presentation changes cannot alter scoped workflows.
