@@ -221,8 +221,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const shellTenantId = useDb((s) => s.tenantId);
   const teaching = useTeachingWorkspace();
   const inTeaching = !!teaching;
-  const items = inTeaching ? teachingNavFor(teaching.student, teachersList, shellTenantId, tenantSlug, [], true) : workspaceNavFor(user?.role, inDepartment, selectedAssignment, departments);
-  const primary = inTeaching ? [...items.filter(item => item.key !== 'ld-back').slice(0, 3), ...items.filter(item => item.key === 'ld-back')] : workspacePrimaryNavFor(user?.role, inDepartment, selectedAssignment, departments);
+  const items = inTeaching ? teachingNavFor(teaching.student, teachersList, shellTenantId, tenantSlug, [], true) : workspaceNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
+  const primary = inTeaching ? [...items.filter(item => item.key !== 'ld-back').slice(0, 3), ...items.filter(item => item.key === 'ld-back')] : workspacePrimaryNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
   const signOut = useAskLogout();
   const wide = !collapsed;
 

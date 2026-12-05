@@ -56,6 +56,11 @@ export function studentTeachingActor(user: User | undefined, teachers: readonly 
   return { ...user, role: 'teacher', classIds: [...teaching.classIds], teacherOnly: false };
 }
 
-export function teachingPageAllowed(pathname: string): boolean {
-  return ['dashboard', 'education', 'classes', 'attendance', 'events', 'tasks', 'announcements', 'mezmur-library'].includes(pathname.split('/').filter(Boolean).at(-1) ?? '');
+const TEACHING_PAGES = ['dashboard', 'education', 'classes', 'attendance', 'events', 'tasks', 'announcements', 'mezmur-library'] as const;
+const EXTERNAL_DENIED_PAGES = new Set(['events', 'mezmur-library']);
+
+export function teachingPageAllowed(pathname: string, external = false): boolean {
+  const segment = pathname.split('/').filter(Boolean).at(-1) ?? '';
+  if (external && EXTERNAL_DENIED_PAGES.has(segment)) return false;
+  return (TEACHING_PAGES as readonly string[]).includes(segment);
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { am } from '@/i18n/am';
-import { externalTeacherUsername, studentTeacherIdentity, teacherWorkspaceAllows } from '@/lib/rules/teacher-registration';
+import { navFor, workspaceNavFor } from '@/components/layout/nav-config';
+import { externalTeacherUsername, studentTeacherIdentity, teacherWorkspaceAllows, teachingPageAllowed } from '@/lib/rules/teacher-registration';
 import type { Student, User } from '@/types/models';
 
 const tenant = { id: 't1', slug: 's1' };
@@ -29,5 +30,14 @@ describe('dual teacher registration', () => {
   it('lets an external teacher open every allowed teacher menu, not only score entry', () => {
     for (const page of ['education', 'dashboard', 'attendance', 'announcements', 'classes']) expect(teacherWorkspaceAllows({ role: 'teacher', teacherOnly: true }, `/s1/${page}`)).toBe(true);
     expect(teacherWorkspaceAllows({ role: 'teacher', teacherOnly: true }, '/s1/students')).toBe(false);
+    expect(teacherWorkspaceAllows({ role: 'teacher', teacherOnly: true }, '/s1/events')).toBe(false);
+    expect(teacherWorkspaceAllows({ role: 'teacher', teacherOnly: true }, '/s1/mezmur-library')).toBe(false);
+    expect(teachingPageAllowed('/s1/events')).toBe(true);
+    expect(teachingPageAllowed('/s1/events', true)).toBe(false);
+    const externalMenu = workspaceNavFor('teacher', false, undefined, [], undefined, true).map(i => i.key);
+    expect(externalMenu).not.toContain('events');
+    expect(externalMenu).not.toContain('mezmur');
+    expect(externalMenu).toEqual(expect.arrayContaining(['dashboard', 't-scores', 'classes', 'attendance', 'announcements', 'tasks']));
+    expect(navFor('teacher').map(i => i.key)).toEqual(expect.arrayContaining(['events', 'mezmur']));
   });
 });

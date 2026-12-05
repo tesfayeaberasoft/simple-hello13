@@ -102,8 +102,8 @@ export const navLinkCanBeActive = (key?: string) => key !== 'ld-back';
 
 export const SHARED_NAV_KEYS = ["mezmur", "announcements", "events", "tasks"] as const;
 
-function sharedNavFor(role: Role): NavItem[] {
-  return NAV.filter((item) => (SHARED_NAV_KEYS as readonly string[]).includes(item.key) && can(role, item.perm) && !(role === 'teacher' && EXTERNAL_TEACHER_HIDDEN_NAV.includes(item.key)));
+function sharedNavFor(role: Role, externalTeacher = false): NavItem[] {
+  return NAV.filter((item) => (SHARED_NAV_KEYS as readonly string[]).includes(item.key) && can(role, item.perm) && !(externalTeacher && role === 'teacher' && EXTERNAL_TEACHER_HIDDEN_NAV.includes(item.key)));
 }
 
 const dm = t.phase2.deptNav.membership;
@@ -143,7 +143,7 @@ export const TEACHER_NAV: NavItem[] = [
 /** Account-aware menus preserve student identity and restrict newly registered external teachers. */
 export function teachingNavFor(user: User | undefined, teachers: readonly Teacher[], tenantId: string | null, slug: string | null, base: NavItem[], inTeaching = false): NavItem[] {
   const teacherItem: NavItem = { key: 't-workspace', to: '/education', label: t.phase2.education.teacherWorkspace, short: t.phase2.education.teachers, icon: NotebookPen, perm: 'education.view', accent: 'teal', group: 'academic' };
-  if (user?.teacherOnly && user.role === 'teacher') return base;
+  if (user?.teacherOnly && user.role === 'teacher') return base.filter((item) => !EXTERNAL_TEACHER_HIDDEN_NAV.includes(item.key));
   if (user?.role !== 'student' || !hasTeachingResponsibility(user, teachers, tenantId, slug)) return base;
   if (inTeaching) return [backToStudentNav(), ...navFor('teacher').filter((item) => !STUDENT_ONLY_IN_TEACHING.includes(item.key)).map((item): NavItem => ({ ...item, mode: 'teacher' }))];
   return [...base, teacherItem];
@@ -175,7 +175,7 @@ const deptSections: Array<[Role, NavPath, Permission, Array<[string,string]>]> =
 ];
 for (const [role,to,perm,sections] of deptSections) PHASE3_NAV[role]=sections.map(([tab,label],i)=>({key:`${role}-${i}`,to,perm,label:i===0?t.nav.dashboard:label,short:i===0?t.nav.dashboard:label,icon:i===0?LayoutDashboard:i===2?CalendarDays:NotebookPen,accent:'brand',group:i===0?'main':'community',...(tab?{tab}:{})}));
 PHASE3_NAV.mezmur=PHASE3_NAV.mezmur_head??[];
-export function navFor(role: Role | undefined): NavItem[] {
+export function navFor(role: Role | undefined, externalTeacher = false): NavItem[] {
   if (role && PHASE3_NAV[role]) {
     return [...(PHASE3_NAV[role] ?? []).filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
   }
@@ -186,7 +186,7 @@ export function navFor(role: Role | undefined): NavItem[] {
     return [...EDUCATION_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
   }
   if (role === "teacher") {
-    return [...TEACHER_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
+    return [...TEACHER_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role, externalTeacher)];
   }
   if (role === "development_head" || role === "development") {
     return [...DEVELOPMENT_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
@@ -195,10 +195,10 @@ export function navFor(role: Role | undefined): NavItem[] {
   return NAV.filter((n) => can(role, n.perm) && !hidden.includes(n.key));
 }
 
-export function primaryNavFor(role: Role | undefined): NavItem[] {
+export function primaryNavFor(role: Role | undefined, externalTeacher = false): NavItem[] {
   if (!role) return [];
   if(PHASE3_NAV[role]) return navFor(role).slice(0,4);
-  if (role === "membership_head" || role === "education_head" || role === "teacher") return navFor(role).slice(0, 4);
+  if (role === "membership_head" || role === "education_head" || role === "teacher") return navFor(role, externalTeacher).slice(0, 4);
   return PRIMARY[presentationKey(role)].map((k) => NAV.find((n) => n.key === k)).filter((n): n is NavItem => !!n && can(role, n.perm));
 }
 
@@ -248,13 +248,13 @@ function backToStudentNav(): NavItem {
 }
 
 /** Student leaders see management links only after explicitly entering their department workspace. */
-export function workspaceNavFor(role: Role | undefined, inDepartment: boolean, assignment: RoleHolder | undefined, departments: readonly Department[], today = todayIso()): NavItem[] {
-  if (role !== 'student' || !inDepartment) return navFor(role);
+export function workspaceNavFor(role: Role | undefined, inDepartment: boolean, assignment: RoleHolder | undefined, departments: readonly Department[], today = todayIso(), externalTeacher = false): NavItem[] {
+  if (role !== 'student' || !inDepartment) return navFor(role, externalTeacher);
   return [...leadershipNavFor(assignment, departments, today), backToStudentNav()];
 }
 
 /** The phone shortcuts follow the same explicit student/department workspace switch. */
-export function workspacePrimaryNavFor(role: Role | undefined, inDepartment: boolean, assignment: RoleHolder | undefined, departments: readonly Department[], today = todayIso()): NavItem[] {
-  if (role !== 'student' || !inDepartment) return primaryNavFor(role);
+export function workspacePrimaryNavFor(role: Role | undefined, inDepartment: boolean, assignment: RoleHolder | undefined, departments: readonly Department[], today = todayIso(), externalTeacher = false): NavItem[] {
+  if (role !== 'student' || !inDepartment) return primaryNavFor(role, externalTeacher);
   return [...leadershipNavFor(assignment, departments, today).slice(0, 3), backToStudentNav()];
 }
