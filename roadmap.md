@@ -1,5 +1,12 @@
 # SSMS Roadmap
 
+## Current request: finish Historical Data Part 4 — 2026-12-07
+- [x] Identify and fix the HistoricalReport School.schoolName compilation error
+- [ ] Audit and complete scoped timeline, period reports, print/PDF and genuine XLSX export
+- [ ] Complete tenant/user-scoped offline, cached-record, pending-change and last-sync status
+- [ ] Add Part 4 permission, tenant-isolation, calendar, report/export and sync regressions; run full tests
+- [ ] Verify all four history formats at 390/768/1440px, inspect automatic compilation and commit
+
 ## Current request: finish Historical Data Part 3 — 2026-12-07
 - [x] Fix reported compilation errors; automatic compilation reports build OK
 - [ ] Complete tenant year/audit routes, independently dated periods and controlled closing/reopening

@@ -6,8 +6,8 @@ import { ReadableSelect } from "@/components/common/ReadableSelect";
 import { Button } from "@/components/ui/button";
 import { HistoricalWorkspace } from "./HistoricalWorkspace";
 import { HistoricalFilters } from "./HistoricalFilters";
-import { buildTimeline, type TimelineKind } from "../rules/timelineRules";
-import { filterDataset, formatHistoryDate } from "../rules/historicalRules";
+import { buildTimeline, filterTimeline, type TimelineKind } from "../rules/timelineRules";
+import { formatHistoryDate } from "../rules/historicalRules";
 import type { HistoricalFilterState } from "../types/historicalData";
 
 const tl = t.history.timeline;
@@ -18,7 +18,7 @@ export function HistoryTimeline() {
   const [kind, setKind] = useState<TimelineKind | "">("");
   const [limit, setLimit] = useState(PAGE);
   return <HistoricalWorkspace active="timeline" filters={filters} setFilters={setFilters}>{({ data, calendar }) => {
-    const events = buildTimeline(filterDataset(data, filters)).filter((e) => (!kind || e.kind === kind) && (!filters.from || e.date >= filters.from) && (!filters.to || e.date.slice(0, 10) <= filters.to));
+    const events = filterTimeline(buildTimeline(data), filters, kind);
     return <>
       <HistoricalFilters value={filters} onChange={setFilters} calendar={calendar} years={data.academicYears.map((y) => y.year)} fields={["academicYear", "dates"]} />
       <div className="max-w-xs"><ReadableSelect label={tl.kind} value={kind} options={[{ id: "", name: t.history.filters.all }, ...(Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => setKind(v as TimelineKind | "")} /></div>

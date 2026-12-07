@@ -28,9 +28,9 @@ export function HistoricalReport() {
   const [f, setF] = useState<HistoryReportFilter>(() => ({ period: "annual", year: isoToEth(new Date().toISOString().slice(0, 10)).year, segment: 1 }));
   const [printing, setPrinting] = useState<ReportPayload | null>(null);
   const done = useCallback(() => setPrinting(null), []);
-  const school = useTenantContext()?.school?.name ?? "";
+  const school = useTenantContext()?.school?.schoolName ?? "";
   return <HistoricalWorkspace active="report" filters={filters} setFilters={setFilters}>{({ data, calendar }) => {
-    const report = buildHistoryReport(buildTimeline(data), f, school, new Date().toISOString());
+    const report = buildHistoryReport(buildTimeline(data), f, school, new Date().toISOString(), calendar);
     const ready = !!report?.rows.length;
     const excel = async () => {
       if (!report) return;
@@ -42,10 +42,10 @@ export function HistoricalReport() {
       <FilterBar>
         <ReadableSelect label={r.period} value={f.period} options={periods.map((p) => ({ id: p, name: p === "custom" ? r.custom : t.reports.periods[p] }))} onChange={(v) => setF({ ...f, period: v as HistoryReportPeriod, segment: 1 })} />
         {f.period === "custom" ? <>
-          <Field label={t.history.filters.from}><DateField value={f.from ?? ""} onChange={(v) => setF({ ...f, from: v })} optional /></Field>
-          <Field label={t.history.filters.to}><DateField value={f.to ?? ""} onChange={(v) => setF({ ...f, to: v })} optional /></Field>
+          <Field label={t.history.filters.from}>{calendar === "ethiopian" ? <DateField value={f.from ?? ""} onChange={(v) => setF({ ...f, from: v })} optional /> : <Input aria-label={t.history.filters.from} type="date" value={f.from ?? ""} onChange={(e) => setF({ ...f, from: e.target.value })} />}</Field>
+          <Field label={t.history.filters.to}>{calendar === "ethiopian" ? <DateField value={f.to ?? ""} onChange={(v) => setF({ ...f, to: v })} optional /> : <Input aria-label={t.history.filters.to} type="date" value={f.to ?? ""} onChange={(e) => setF({ ...f, to: e.target.value })} />}</Field>
         </> : <>
-          <Field label={r.year}><Input type="number" inputMode="numeric" value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })} /></Field>
+          <Field label={r.year}><Input aria-label={r.year} type="number" inputMode="numeric" min={1900} max={9990} value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })} /></Field>
           {SEGMENTS[f.period] > 1 && <ReadableSelect label={r.segment} value={String(f.segment)} options={Array.from({ length: SEGMENTS[f.period] }, (_, i) => ({ id: String(i + 1), name: String(i + 1) }))} onChange={(v) => setF({ ...f, segment: Number(v) })} />}
         </>}
         <ReadableSelect label={tl.kind} value={f.kind ?? ""} options={[{ id: "", name: t.history.filters.all }, ...(Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => { const { kind: _k, ...rest } = f; setF(v ? { ...rest, kind: v as TimelineKind } : rest); }} />
@@ -61,7 +61,7 @@ export function HistoricalReport() {
           <dl className="mb-4 grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4">{report.summary.map((s) => <div key={s.label} className="min-w-0 rounded-xl border bg-muted/30 p-3"><dt className="break-words text-xs text-muted-foreground">{s.label}</dt><dd className="mt-1 text-lg font-semibold text-navy">{s.value.toLocaleString("am-ET")}</dd></div>)}</dl>
           {!ready ? <EmptyState title={t.reports.empty} /> : <div className="min-w-0 overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[36rem] text-sm"><thead className="bg-muted/50 text-start"><tr>{report.headers.map((hd) => <th key={hd} className="px-3 py-2 text-start font-semibold">{hd}</th>)}</tr></thead>
-              <tbody>{report.rows.map((row, i) => <tr key={i} className="border-t">{row.map((c, j) => <td key={j} className="break-words px-3 py-2 align-top">{formatReportCell(c)}</td>)}</tr>)}</tbody></table>
+              <tbody>{report.rows.map((row, i) => <tr key={i} className="border-t">{row.map((c, j) => <td key={j} className="break-words px-3 py-2 align-top">{formatReportCell(c, calendar)}</td>)}</tr>)}</tbody></table>
           </div>}
         </>}
       </Panel>

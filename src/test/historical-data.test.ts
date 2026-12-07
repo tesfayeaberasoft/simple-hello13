@@ -10,17 +10,17 @@ const context = (role: Role) => ({ tenantId: "school-baja", schoolSlug: "baja", 
 
 describe("historical data access", () => {
   it.each(["manager", "school_manager"] as Role[])("%s receives every category", (role) => {
-    expect(historicalAccess(role)).toEqual({ categories: ["students", "education", "leadership", "departments", "finance", "attendance", "assets", "documents"], departments: null });
+    expect(historicalAccess(role)).toEqual({ categories: ["students", "education", "leadership", "departments", "finance", "attendance", "assets", "documents", "closing", "audit"], departments: null });
   });
 
   it("keeps financial history out of the secretary workspace", () => {
-    expect(historicalAccess("secretary")).toEqual({ categories: ["students", "education", "leadership", "departments", "attendance", "assets", "documents"], departments: null });
+    expect(historicalAccess("secretary")).toEqual({ categories: ["students", "education", "leadership", "departments", "attendance", "assets", "documents", "closing"], departments: null });
   });
 
   it("membership and education heads receive only their specified student/class access", () => {
     expect(historicalAccess("membership_head").categories).toEqual(["students", "leadership", "departments", "attendance", "documents"]);
     expect(historicalAccess("education_head").categories).toEqual(["students", "education", "leadership", "departments", "attendance", "documents"]);
-    expect(historicalAccess("finance_head").categories).toEqual(["leadership", "departments", "finance", "attendance", "documents"]);
+    expect(historicalAccess("finance_head").categories).toEqual(["leadership", "departments", "finance", "attendance", "documents", "closing"]);
   });
 
   it.each(["student", "teacher", "department_member", undefined] as const)("denies %s", (role) => {

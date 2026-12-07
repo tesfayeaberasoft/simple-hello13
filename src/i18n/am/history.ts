@@ -94,7 +94,7 @@ export const history = {
     title: "የታሪክ ሪፖርት", hint: "ለህትመት የሚዘጋጅ ማጠቃለያ፤ በPDF ወይም በExcel (.xlsx) ያውርዱ",
     period: "የሪፖርት ጊዜ", custom: "ብጁ የቀን ክልል", year: "ዓመት (ዓ.ም)", segment: "ወር / የዓመቱ ክፍል",
     headers: { date: "ቀን", kind: "ዓይነት", subject: "ስም / ርዕስ", detail: "ዝርዝር" },
-    dateBasis: "ቀኖች በኢትዮጵያ ዓ.ም ይታያሉ፤ በጎርጎርዮሳዊ ቀን ይቀመጣሉ።", total: "ጠቅላላ ለውጦች", invalid: "የቀን ክልሉ ትክክል አይደለም።",
+    dateBasis: "ቀኖች በኢትዮጵያ ዓ.ም ይታያሉ፤ በጎርጎርዮሳዊ ቀን ይቀመጣሉ።", dateBasisGregorian: "ቀኖች በጎርጎርዮሳዊ እ.ኤ.አ ይታያሉ፤ በጎርጎርዮሳዊ ቀንም ይቀመጣሉ።", total: "ጠቅላላ ለውጦች", invalid: "የቀን ክልሉ ትክክል አይደለም።",
   },
   sync: {
     title: "የማመሳሰል ሁኔታ", online: "በመስመር ላይ", offline: "ከመስመር ውጪ", lastSync: "የመጨረሻ ማመሳሰል", never: "ገና አልተመሳሰለም",

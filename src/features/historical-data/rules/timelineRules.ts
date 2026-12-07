@@ -4,8 +4,8 @@
  */
 import { t } from "@/i18n";
 import { academicYearDates } from "@/lib/ethiopian-calendar";
-import { reportWindow, type ReportPeriod, type ReportPayload } from "@/lib/rules/reports";
-import type { HistoricalDataset } from "../types/historicalData";
+import { normalizeReportDate, reportWindow, type ReportCalendar, type ReportPeriod, type ReportPayload } from "@/lib/rules/reports";
+import type { HistoricalDataset, HistoricalFilterState } from "../types/historicalData";
 
 export type TimelineKind = keyof typeof t.history.timeline.kinds;
 export interface TimelineEvent { id: string; date: string; kind: TimelineKind; subject: string; detail: string }
@@ -35,30 +35,50 @@ export function buildTimeline(data: HistoricalDataset): TimelineEvent[] {
   }
   for (const d of data.departments)
     out.push({ id: `${d.id}:dep`, date: d.date, kind: "department", subject: d.title, detail: `${t.history.department.names[d.department]} · ${d.summary}` });
-  return out.filter((e) => /^\d{4}-\d{2}-\d{2}/.test(e.date)).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return out.filter((e) => normalizeReportDate(e.date) !== null).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
 
-/** Inclusive Gregorian window; custom ranges must be ordered ISO dates. */
+/** Filter events themselves: a student's old registration must not hide a newer status change. */
+export function filterTimeline(events: TimelineEvent[], filters: HistoricalFilterState, kind: TimelineKind | "" = ""): TimelineEvent[] {
+  const year = filters.academicYear ? academicYearDates(filters.academicYear) : null;
+  const query = filters.query?.trim().toLocaleLowerCase() ?? "";
+  return events.filter((event) => {
+    const date = normalizeReportDate(event.date);
+    if (!date || (kind && event.kind !== kind)) return false;
+    if (year && (date < year.startDate || date > year.calendarEndDate)) return false;
+    if (filters.from && date < filters.from) return false;
+    if (filters.to && date > filters.to) return false;
+    return !query || `${event.subject} ${event.detail}`.toLocaleLowerCase().includes(query);
+  });
+}
+
+/** Inclusive Gregorian window; custom ranges must be valid, ordered ISO dates. */
 export function historyReportWindow(f: HistoryReportFilter): { from: string; to: string; label: string } | null {
   if (f.period === "custom") {
-    const iso = /^\d{4}-\d{2}-\d{2}$/;
-    if (!f.from || !f.to || !iso.test(f.from) || !iso.test(f.to) || f.from > f.to) return null;
-    return { from: f.from, to: f.to, label: t.history.report.custom };
+    const from = f.from ? normalizeReportDate(f.from) : null;
+    const to = f.to ? normalizeReportDate(f.to) : null;
+    if (!from || !to || from !== f.from || to !== f.to || from > to) return null;
+    return { from, to, label: t.history.report.custom };
   }
   return reportWindow(f.period, f.year, f.segment, "ethiopian");
 }
 
-export function buildHistoryReport(events: TimelineEvent[], f: HistoryReportFilter, school: string, generated: string): ReportPayload | null {
+export function buildHistoryReport(events: TimelineEvent[], f: HistoryReportFilter, school: string, generated: string, calendar: ReportCalendar = "ethiopian"): ReportPayload | null {
   const w = historyReportWindow(f);
   if (!w) return null;
-  const rows = events.filter((e) => e.date.slice(0, 10) >= w.from && e.date.slice(0, 10) <= w.to && (!f.kind || e.kind === f.kind));
+  const rows = events.filter((e) => {
+    const date = normalizeReportDate(e.date);
+    return date !== null && date >= w.from && date <= w.to && (!f.kind || e.kind === f.kind);
+  });
   const hd = t.history.report.headers;
   const counts = (Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ label: tl.kinds[k], value: rows.filter((r) => r.kind === k).length })).filter((c) => c.value > 0);
   return {
     title: t.history.report.title, school, period: w.label, from: w.from, to: w.to, generated: generated.slice(0, 10),
-    filters: f.kind ? tl.kinds[f.kind] : t.history.filters.all, dateBasis: t.history.report.dateBasis,
+    filters: f.kind ? tl.kinds[f.kind] : t.history.filters.all,
+    dateBasis: calendar === "ethiopian" ? t.history.report.dateBasis : t.history.report.dateBasisGregorian,
+    calendar,
     headers: [hd.date, hd.kind, hd.subject, hd.detail],
-    rows: [...rows].reverse().map((r) => [r.date.slice(0, 10), tl.kinds[r.kind], r.subject, r.detail]),
+    rows: [...rows].reverse().map((r) => [normalizeReportDate(r.date) ?? r.date.slice(0, 10), tl.kinds[r.kind], r.subject, r.detail]),
     summary: [{ label: t.history.report.total, value: rows.length }, ...counts],
   };
 }

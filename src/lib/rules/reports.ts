@@ -38,7 +38,7 @@ export function reportWindow(period: ReportPeriod, year: number, segment: number
   return { from:start.toISOString().slice(0,10), to:end.toISOString().slice(0,10), label:t.reports.periods[period] };
 }
 export interface ReportFilter { department: ReportDepartment; kind: ReportKind; period: ReportPeriod; year: number; segment: number; classId: string; levelId: string; status: string; calendar?: ReportCalendar; }
-export interface ReportPayload { title: string; school: string; period: string; from: string; to: string; generated: string; filters: string; dateBasis: string; headers: string[]; rows: (string|number)[][]; summary: { label:string; value:number }[]; }
+export interface ReportPayload { title: string; school: string; period: string; from: string; to: string; generated: string; filters: string; dateBasis: string; headers: string[]; rows: (string|number)[][]; summary: { label:string; value:number }[]; calendar?: ReportCalendar; }
 export type ReportData = DbData & { tenantId: string | null; tenantSlug: string | null };
 /** Gregorian storage dates, including ISO timestamps and unpadded dates, compare without timezone drift. */
 export function normalizeReportDate(value: string): string | null {
