@@ -1,0 +1,15 @@
+import { ethToIso, academicYearDates } from "@/lib/ethiopian-calendar";
+import type { HistoricalDataset } from "../types/historicalData";
+import type { AssetEvent, AssetHistoryRecord, AttendanceHistoryRecord, ArchiveDocument, FinanceHistoryRecord } from "../types/part2";
+
+export function buildMockPart2(tenantId: string, schoolSlug: string): Partial<HistoricalDataset> {
+  const base={tenantId,schoolSlug,isSample:true};
+  const years=[2014,2015,2016,2017,2018];
+  const day=(year:number,month:number,d:number)=>ethToIso({year,month,day:d});
+  const finance: FinanceHistoryRecord[]=years.flatMap(year=>Array.from({length:12},(_,i)=>({ ...base,id:`${tenantId}-hf-${year}-${i}`,financialYear:year,date:day(year,i+1,12),type:i%2?"expense":"income",category:i%2?"የትምህርት መሣሪያ":"የአባላት መዋጮ",amount:1000+i*150,reference:`${year}/${i+1}`,description:i%2?"የመጻሕፍት ግዢ":"ወርሃዊ መዋጮ",status:"posted",approvedBy:"የፋይናንስ ኃላፊ",approvedAt:day(year,i+1,13),supportingReference:`ደረሰኝ ${year}/${i+1}`})));
+  const attendance: AttendanceHistoryRecord[]=years.flatMap(year=>Array.from({length:18},(_,i)=>({ ...base,id:`${tenantId}-ha-${year}-${i}`,academicYear:year,date:day(year,2+i%3,5+i%4*7),personId:`${tenantId}-person-${i%6}`,personName:["ሚካኤል አበበ","ሔዋን ኃይሉ","ዳዊት ገብሩ","ማርታ ተስፋዬ","መምህር ፍቅሩ","ሩት በቀለ"][i%6]??"",personType:i%6===4?"teacher":i%6===5?"member":"student",division:"ወጣቶች",level:"ደረጃ 5",className:"ደረጃ 5 — ሀ",department:i%6===5?"mezmur":"education",status:i%6===2?"absent":i%6===3?"late":"present",memberStatus:i%6===5?"inactive":"active"})));
+  const events: AssetEvent[]=["registered","purchase","assignment","issue","return","damaged","lost","condition","transfer","disposal"];
+  const assets: AssetHistoryRecord[]=events.map((event,i)=>({ ...base,id:`${tenantId}-has-${i}`,assetId:`${tenantId}-book`,assetName:"መጽሐፈ ቅዱስ",category:"መጻሕፍት",date:day(2017,1+i,10),event,quantity:event==="registered"?20:2,department:"assets",holder:"የቤተ መጻሕፍት አባል",condition:event==="lost"?"lost":event==="disposal"?"disposed":event==="damaged"?"damaged":"good",from:"የንብረት መጋዘን",to:"የትምህርት ክፍል",note:"በመዝገብ የተረጋገጠ የንብረት እንቅስቃሴ",reference:`ንብ/${i+1}`}));
+  const documents: ArchiveDocument[]=years.flatMap(year=>(["secretary","finance","education","communication"] as const).map((department,i)=>({ ...base,id:`${tenantId}-hd-${year}-${department}`,title:department==="finance"?"የዓመቱ የፋይናንስ ሪፖርት":i===0?"የሥራ አመራር ቃለ ጉባኤ":"ዓመታዊ የክፍል ደብዳቤ",date:day(year,10,20),type:department==="finance"?"report":i===0?"minutes":"letter",department,confidential:department==="finance"||department==="secretary",status:year===2018?"active":"archived",versions:[{number:1,date:day(year,10,20),authorId:"የክፍል ኃላፊ",note:"የመጀመሪያ ሰነድ",body:"የዓመቱ እንቅስቃሴዎች፣ ውሳኔዎችና ቀጣይ ተግባራት ተመዝግበዋል።",fileKey:"",fileName:""}]})));
+  return {financialYears:years.map(year=>{const dates=academicYearDates(year);return {...base,id:`${tenantId}-fy-${year}`,year,startDate:dates.startDate,endDate:dates.calendarEndDate,status:year===2018?"active":"closed"};}),finance,corrections:[],attendance,assets,documents};
+}

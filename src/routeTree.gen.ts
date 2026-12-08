@@ -31,6 +31,7 @@ import { Route as AuthenticatedDivisionsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedEducationRouteImport } from './routes/_authenticated/education'
 import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
 import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated/finance'
+import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedLeadershipRouteImport } from './routes/_authenticated/leadership'
 import { Route as AuthenticatedMembershipRouteImport } from './routes/_authenticated/membership'
 import { Route as AuthenticatedMezmurRouteImport } from './routes/_authenticated/mezmur'
@@ -58,6 +59,7 @@ import { Route as SchoolSlugAuthedDivisionsRouteImport } from './routes/$schoolS
 import { Route as SchoolSlugAuthedEducationRouteImport } from './routes/$schoolSlug/_authed/education'
 import { Route as SchoolSlugAuthedEventsRouteImport } from './routes/$schoolSlug/_authed/events'
 import { Route as SchoolSlugAuthedFinanceRouteImport } from './routes/$schoolSlug/_authed/finance'
+import { Route as SchoolSlugAuthedHistoryRouteImport } from './routes/$schoolSlug/_authed/history'
 import { Route as SchoolSlugAuthedLeadershipRouteImport } from './routes/$schoolSlug/_authed/leadership'
 import { Route as SchoolSlugAuthedMembershipRouteImport } from './routes/$schoolSlug/_authed/membership'
 import { Route as SchoolSlugAuthedMezmurRouteImport } from './routes/$schoolSlug/_authed/mezmur'
@@ -67,10 +69,36 @@ import { Route as SchoolSlugAuthedProfileRouteImport } from './routes/$schoolSlu
 import { Route as SchoolSlugAuthedReportsRouteImport } from './routes/$schoolSlug/_authed/reports'
 import { Route as SchoolSlugAuthedSecretaryRouteImport } from './routes/$schoolSlug/_authed/secretary'
 import { Route as SchoolSlugAuthedTasksRouteImport } from './routes/$schoolSlug/_authed/tasks'
+import { Route as AuthenticatedHistoryIndexRouteImport } from './routes/_authenticated/history.index'
+import { Route as AuthenticatedHistoryAssetsRouteImport } from './routes/_authenticated/history.assets'
+import { Route as AuthenticatedHistoryAttendanceRouteImport } from './routes/_authenticated/history.attendance'
+import { Route as AuthenticatedHistoryAuditRouteImport } from './routes/_authenticated/history.audit'
+import { Route as AuthenticatedHistoryClosingRouteImport } from './routes/_authenticated/history.closing'
+import { Route as AuthenticatedHistoryDepartmentsRouteImport } from './routes/_authenticated/history.departments'
+import { Route as AuthenticatedHistoryDocumentsRouteImport } from './routes/_authenticated/history.documents'
+import { Route as AuthenticatedHistoryEducationRouteImport } from './routes/_authenticated/history.education'
+import { Route as AuthenticatedHistoryFinanceRouteImport } from './routes/_authenticated/history.finance'
+import { Route as AuthenticatedHistoryLeadershipRouteImport } from './routes/_authenticated/history.leadership'
+import { Route as AuthenticatedHistoryReportRouteImport } from './routes/_authenticated/history.report'
+import { Route as AuthenticatedHistoryStudentsRouteImport } from './routes/_authenticated/history.students'
+import { Route as AuthenticatedHistoryTimelineRouteImport } from './routes/_authenticated/history.timeline'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students/index'
 import { Route as AuthenticatedStudentsIdRouteImport } from './routes/_authenticated/students/$id'
 import { Route as SystemAdminConsoleDashboardRouteImport } from './routes/system-admin/_console/dashboard'
 import { Route as SystemAdminConsoleSchoolsRouteImport } from './routes/system-admin/_console/schools'
+import { Route as SchoolSlugAuthedHistoryIndexRouteImport } from './routes/$schoolSlug/_authed/history.index'
+import { Route as SchoolSlugAuthedHistoryAssetsRouteImport } from './routes/$schoolSlug/_authed/history.assets'
+import { Route as SchoolSlugAuthedHistoryAttendanceRouteImport } from './routes/$schoolSlug/_authed/history.attendance'
+import { Route as SchoolSlugAuthedHistoryAuditRouteImport } from './routes/$schoolSlug/_authed/history.audit'
+import { Route as SchoolSlugAuthedHistoryClosingRouteImport } from './routes/$schoolSlug/_authed/history.closing'
+import { Route as SchoolSlugAuthedHistoryDepartmentsRouteImport } from './routes/$schoolSlug/_authed/history.departments'
+import { Route as SchoolSlugAuthedHistoryDocumentsRouteImport } from './routes/$schoolSlug/_authed/history.documents'
+import { Route as SchoolSlugAuthedHistoryEducationRouteImport } from './routes/$schoolSlug/_authed/history.education'
+import { Route as SchoolSlugAuthedHistoryFinanceRouteImport } from './routes/$schoolSlug/_authed/history.finance'
+import { Route as SchoolSlugAuthedHistoryLeadershipRouteImport } from './routes/$schoolSlug/_authed/history.leadership'
+import { Route as SchoolSlugAuthedHistoryReportRouteImport } from './routes/$schoolSlug/_authed/history.report'
+import { Route as SchoolSlugAuthedHistoryStudentsRouteImport } from './routes/$schoolSlug/_authed/history.students'
+import { Route as SchoolSlugAuthedHistoryTimelineRouteImport } from './routes/$schoolSlug/_authed/history.timeline'
 import { Route as SchoolSlugAuthedStudentsIndexRouteImport } from './routes/$schoolSlug/_authed/students/index'
 import { Route as SchoolSlugAuthedStudentsIdRouteImport } from './routes/$schoolSlug/_authed/students/$id'
 
@@ -184,6 +212,11 @@ const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
 const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLeadershipRoute = AuthenticatedLeadershipRouteImport.update({
@@ -332,6 +365,11 @@ const SchoolSlugAuthedFinanceRoute = SchoolSlugAuthedFinanceRouteImport.update({
   path: '/finance',
   getParentRoute: () => SchoolSlugAuthedRoute,
 } as any)
+const SchoolSlugAuthedHistoryRoute = SchoolSlugAuthedHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => SchoolSlugAuthedRoute,
+} as any)
 const SchoolSlugAuthedLeadershipRoute =
   SchoolSlugAuthedLeadershipRouteImport.update({
     id: '/leadership',
@@ -382,6 +420,84 @@ const SchoolSlugAuthedTasksRoute = SchoolSlugAuthedTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => SchoolSlugAuthedRoute,
 } as any)
+const AuthenticatedHistoryIndexRoute =
+  AuthenticatedHistoryIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryAssetsRoute =
+  AuthenticatedHistoryAssetsRouteImport.update({
+    id: '/assets',
+    path: '/assets',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryAttendanceRoute =
+  AuthenticatedHistoryAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryAuditRoute =
+  AuthenticatedHistoryAuditRouteImport.update({
+    id: '/audit',
+    path: '/audit',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryClosingRoute =
+  AuthenticatedHistoryClosingRouteImport.update({
+    id: '/closing',
+    path: '/closing',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryDepartmentsRoute =
+  AuthenticatedHistoryDepartmentsRouteImport.update({
+    id: '/departments',
+    path: '/departments',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryDocumentsRoute =
+  AuthenticatedHistoryDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryEducationRoute =
+  AuthenticatedHistoryEducationRouteImport.update({
+    id: '/education',
+    path: '/education',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryFinanceRoute =
+  AuthenticatedHistoryFinanceRouteImport.update({
+    id: '/finance',
+    path: '/finance',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryLeadershipRoute =
+  AuthenticatedHistoryLeadershipRouteImport.update({
+    id: '/leadership',
+    path: '/leadership',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryReportRoute =
+  AuthenticatedHistoryReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryStudentsRoute =
+  AuthenticatedHistoryStudentsRouteImport.update({
+    id: '/students',
+    path: '/students',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
+const AuthenticatedHistoryTimelineRoute =
+  AuthenticatedHistoryTimelineRouteImport.update({
+    id: '/timeline',
+    path: '/timeline',
+    getParentRoute: () => AuthenticatedHistoryRoute,
+  } as any)
 const AuthenticatedStudentsIndexRoute =
   AuthenticatedStudentsIndexRouteImport.update({
     id: '/students/',
@@ -404,6 +520,84 @@ const SystemAdminConsoleSchoolsRoute =
     id: '/schools',
     path: '/schools',
     getParentRoute: () => SystemAdminConsoleRoute,
+  } as any)
+const SchoolSlugAuthedHistoryIndexRoute =
+  SchoolSlugAuthedHistoryIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryAssetsRoute =
+  SchoolSlugAuthedHistoryAssetsRouteImport.update({
+    id: '/assets',
+    path: '/assets',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryAttendanceRoute =
+  SchoolSlugAuthedHistoryAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryAuditRoute =
+  SchoolSlugAuthedHistoryAuditRouteImport.update({
+    id: '/audit',
+    path: '/audit',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryClosingRoute =
+  SchoolSlugAuthedHistoryClosingRouteImport.update({
+    id: '/closing',
+    path: '/closing',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryDepartmentsRoute =
+  SchoolSlugAuthedHistoryDepartmentsRouteImport.update({
+    id: '/departments',
+    path: '/departments',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryDocumentsRoute =
+  SchoolSlugAuthedHistoryDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryEducationRoute =
+  SchoolSlugAuthedHistoryEducationRouteImport.update({
+    id: '/education',
+    path: '/education',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryFinanceRoute =
+  SchoolSlugAuthedHistoryFinanceRouteImport.update({
+    id: '/finance',
+    path: '/finance',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryLeadershipRoute =
+  SchoolSlugAuthedHistoryLeadershipRouteImport.update({
+    id: '/leadership',
+    path: '/leadership',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryReportRoute =
+  SchoolSlugAuthedHistoryReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryStudentsRoute =
+  SchoolSlugAuthedHistoryStudentsRouteImport.update({
+    id: '/students',
+    path: '/students',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
+  } as any)
+const SchoolSlugAuthedHistoryTimelineRoute =
+  SchoolSlugAuthedHistoryTimelineRouteImport.update({
+    id: '/timeline',
+    path: '/timeline',
+    getParentRoute: () => SchoolSlugAuthedHistoryRoute,
   } as any)
 const SchoolSlugAuthedStudentsIndexRoute =
   SchoolSlugAuthedStudentsIndexRouteImport.update({
@@ -438,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/education': typeof AuthenticatedEducationRoute
   '/events': typeof AuthenticatedEventsRoute
   '/finance': typeof AuthenticatedFinanceRoute
+  '/history': typeof AuthenticatedHistoryRouteWithChildren
   '/leadership': typeof AuthenticatedLeadershipRoute
   '/membership': typeof AuthenticatedMembershipRoute
   '/mezmur': typeof AuthenticatedMezmurRoute
@@ -466,6 +661,7 @@ export interface FileRoutesByFullPath {
   '/$schoolSlug/education': typeof SchoolSlugAuthedEducationRoute
   '/$schoolSlug/events': typeof SchoolSlugAuthedEventsRoute
   '/$schoolSlug/finance': typeof SchoolSlugAuthedFinanceRoute
+  '/$schoolSlug/history': typeof SchoolSlugAuthedHistoryRouteWithChildren
   '/$schoolSlug/leadership': typeof SchoolSlugAuthedLeadershipRoute
   '/$schoolSlug/membership': typeof SchoolSlugAuthedMembershipRoute
   '/$schoolSlug/mezmur': typeof SchoolSlugAuthedMezmurRoute
@@ -475,11 +671,37 @@ export interface FileRoutesByFullPath {
   '/$schoolSlug/reports': typeof SchoolSlugAuthedReportsRoute
   '/$schoolSlug/secretary': typeof SchoolSlugAuthedSecretaryRoute
   '/$schoolSlug/tasks': typeof SchoolSlugAuthedTasksRoute
+  '/history/assets': typeof AuthenticatedHistoryAssetsRoute
+  '/history/attendance': typeof AuthenticatedHistoryAttendanceRoute
+  '/history/audit': typeof AuthenticatedHistoryAuditRoute
+  '/history/closing': typeof AuthenticatedHistoryClosingRoute
+  '/history/departments': typeof AuthenticatedHistoryDepartmentsRoute
+  '/history/documents': typeof AuthenticatedHistoryDocumentsRoute
+  '/history/education': typeof AuthenticatedHistoryEducationRoute
+  '/history/finance': typeof AuthenticatedHistoryFinanceRoute
+  '/history/leadership': typeof AuthenticatedHistoryLeadershipRoute
+  '/history/report': typeof AuthenticatedHistoryReportRoute
+  '/history/students': typeof AuthenticatedHistoryStudentsRoute
+  '/history/timeline': typeof AuthenticatedHistoryTimelineRoute
   '/students/$id': typeof AuthenticatedStudentsIdRoute
   '/system-admin/dashboard': typeof SystemAdminConsoleDashboardRoute
   '/system-admin/schools': typeof SystemAdminConsoleSchoolsRoute
+  '/history/': typeof AuthenticatedHistoryIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/$schoolSlug/history/assets': typeof SchoolSlugAuthedHistoryAssetsRoute
+  '/$schoolSlug/history/attendance': typeof SchoolSlugAuthedHistoryAttendanceRoute
+  '/$schoolSlug/history/audit': typeof SchoolSlugAuthedHistoryAuditRoute
+  '/$schoolSlug/history/closing': typeof SchoolSlugAuthedHistoryClosingRoute
+  '/$schoolSlug/history/departments': typeof SchoolSlugAuthedHistoryDepartmentsRoute
+  '/$schoolSlug/history/documents': typeof SchoolSlugAuthedHistoryDocumentsRoute
+  '/$schoolSlug/history/education': typeof SchoolSlugAuthedHistoryEducationRoute
+  '/$schoolSlug/history/finance': typeof SchoolSlugAuthedHistoryFinanceRoute
+  '/$schoolSlug/history/leadership': typeof SchoolSlugAuthedHistoryLeadershipRoute
+  '/$schoolSlug/history/report': typeof SchoolSlugAuthedHistoryReportRoute
+  '/$schoolSlug/history/students': typeof SchoolSlugAuthedHistoryStudentsRoute
+  '/$schoolSlug/history/timeline': typeof SchoolSlugAuthedHistoryTimelineRoute
   '/$schoolSlug/students/$id': typeof SchoolSlugAuthedStudentsIdRoute
+  '/$schoolSlug/history/': typeof SchoolSlugAuthedHistoryIndexRoute
   '/$schoolSlug/students/': typeof SchoolSlugAuthedStudentsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -537,11 +759,37 @@ export interface FileRoutesByTo {
   '/$schoolSlug/reports': typeof SchoolSlugAuthedReportsRoute
   '/$schoolSlug/secretary': typeof SchoolSlugAuthedSecretaryRoute
   '/$schoolSlug/tasks': typeof SchoolSlugAuthedTasksRoute
+  '/history/assets': typeof AuthenticatedHistoryAssetsRoute
+  '/history/attendance': typeof AuthenticatedHistoryAttendanceRoute
+  '/history/audit': typeof AuthenticatedHistoryAuditRoute
+  '/history/closing': typeof AuthenticatedHistoryClosingRoute
+  '/history/departments': typeof AuthenticatedHistoryDepartmentsRoute
+  '/history/documents': typeof AuthenticatedHistoryDocumentsRoute
+  '/history/education': typeof AuthenticatedHistoryEducationRoute
+  '/history/finance': typeof AuthenticatedHistoryFinanceRoute
+  '/history/leadership': typeof AuthenticatedHistoryLeadershipRoute
+  '/history/report': typeof AuthenticatedHistoryReportRoute
+  '/history/students': typeof AuthenticatedHistoryStudentsRoute
+  '/history/timeline': typeof AuthenticatedHistoryTimelineRoute
   '/students/$id': typeof AuthenticatedStudentsIdRoute
   '/system-admin/dashboard': typeof SystemAdminConsoleDashboardRoute
   '/system-admin/schools': typeof SystemAdminConsoleSchoolsRoute
+  '/history': typeof AuthenticatedHistoryIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/$schoolSlug/history/assets': typeof SchoolSlugAuthedHistoryAssetsRoute
+  '/$schoolSlug/history/attendance': typeof SchoolSlugAuthedHistoryAttendanceRoute
+  '/$schoolSlug/history/audit': typeof SchoolSlugAuthedHistoryAuditRoute
+  '/$schoolSlug/history/closing': typeof SchoolSlugAuthedHistoryClosingRoute
+  '/$schoolSlug/history/departments': typeof SchoolSlugAuthedHistoryDepartmentsRoute
+  '/$schoolSlug/history/documents': typeof SchoolSlugAuthedHistoryDocumentsRoute
+  '/$schoolSlug/history/education': typeof SchoolSlugAuthedHistoryEducationRoute
+  '/$schoolSlug/history/finance': typeof SchoolSlugAuthedHistoryFinanceRoute
+  '/$schoolSlug/history/leadership': typeof SchoolSlugAuthedHistoryLeadershipRoute
+  '/$schoolSlug/history/report': typeof SchoolSlugAuthedHistoryReportRoute
+  '/$schoolSlug/history/students': typeof SchoolSlugAuthedHistoryStudentsRoute
+  '/$schoolSlug/history/timeline': typeof SchoolSlugAuthedHistoryTimelineRoute
   '/$schoolSlug/students/$id': typeof SchoolSlugAuthedStudentsIdRoute
+  '/$schoolSlug/history': typeof SchoolSlugAuthedHistoryIndexRoute
   '/$schoolSlug/students': typeof SchoolSlugAuthedStudentsIndexRoute
 }
 export interface FileRoutesById {
@@ -567,6 +815,7 @@ export interface FileRoutesById {
   '/_authenticated/education': typeof AuthenticatedEducationRoute
   '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/_authenticated/finance': typeof AuthenticatedFinanceRoute
+  '/_authenticated/history': typeof AuthenticatedHistoryRouteWithChildren
   '/_authenticated/leadership': typeof AuthenticatedLeadershipRoute
   '/_authenticated/membership': typeof AuthenticatedMembershipRoute
   '/_authenticated/mezmur': typeof AuthenticatedMezmurRoute
@@ -595,6 +844,7 @@ export interface FileRoutesById {
   '/$schoolSlug/_authed/education': typeof SchoolSlugAuthedEducationRoute
   '/$schoolSlug/_authed/events': typeof SchoolSlugAuthedEventsRoute
   '/$schoolSlug/_authed/finance': typeof SchoolSlugAuthedFinanceRoute
+  '/$schoolSlug/_authed/history': typeof SchoolSlugAuthedHistoryRouteWithChildren
   '/$schoolSlug/_authed/leadership': typeof SchoolSlugAuthedLeadershipRoute
   '/$schoolSlug/_authed/membership': typeof SchoolSlugAuthedMembershipRoute
   '/$schoolSlug/_authed/mezmur': typeof SchoolSlugAuthedMezmurRoute
@@ -604,11 +854,37 @@ export interface FileRoutesById {
   '/$schoolSlug/_authed/reports': typeof SchoolSlugAuthedReportsRoute
   '/$schoolSlug/_authed/secretary': typeof SchoolSlugAuthedSecretaryRoute
   '/$schoolSlug/_authed/tasks': typeof SchoolSlugAuthedTasksRoute
+  '/_authenticated/history/assets': typeof AuthenticatedHistoryAssetsRoute
+  '/_authenticated/history/attendance': typeof AuthenticatedHistoryAttendanceRoute
+  '/_authenticated/history/audit': typeof AuthenticatedHistoryAuditRoute
+  '/_authenticated/history/closing': typeof AuthenticatedHistoryClosingRoute
+  '/_authenticated/history/departments': typeof AuthenticatedHistoryDepartmentsRoute
+  '/_authenticated/history/documents': typeof AuthenticatedHistoryDocumentsRoute
+  '/_authenticated/history/education': typeof AuthenticatedHistoryEducationRoute
+  '/_authenticated/history/finance': typeof AuthenticatedHistoryFinanceRoute
+  '/_authenticated/history/leadership': typeof AuthenticatedHistoryLeadershipRoute
+  '/_authenticated/history/report': typeof AuthenticatedHistoryReportRoute
+  '/_authenticated/history/students': typeof AuthenticatedHistoryStudentsRoute
+  '/_authenticated/history/timeline': typeof AuthenticatedHistoryTimelineRoute
   '/_authenticated/students/$id': typeof AuthenticatedStudentsIdRoute
   '/system-admin/_console/dashboard': typeof SystemAdminConsoleDashboardRoute
   '/system-admin/_console/schools': typeof SystemAdminConsoleSchoolsRoute
+  '/_authenticated/history/': typeof AuthenticatedHistoryIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/$schoolSlug/_authed/history/assets': typeof SchoolSlugAuthedHistoryAssetsRoute
+  '/$schoolSlug/_authed/history/attendance': typeof SchoolSlugAuthedHistoryAttendanceRoute
+  '/$schoolSlug/_authed/history/audit': typeof SchoolSlugAuthedHistoryAuditRoute
+  '/$schoolSlug/_authed/history/closing': typeof SchoolSlugAuthedHistoryClosingRoute
+  '/$schoolSlug/_authed/history/departments': typeof SchoolSlugAuthedHistoryDepartmentsRoute
+  '/$schoolSlug/_authed/history/documents': typeof SchoolSlugAuthedHistoryDocumentsRoute
+  '/$schoolSlug/_authed/history/education': typeof SchoolSlugAuthedHistoryEducationRoute
+  '/$schoolSlug/_authed/history/finance': typeof SchoolSlugAuthedHistoryFinanceRoute
+  '/$schoolSlug/_authed/history/leadership': typeof SchoolSlugAuthedHistoryLeadershipRoute
+  '/$schoolSlug/_authed/history/report': typeof SchoolSlugAuthedHistoryReportRoute
+  '/$schoolSlug/_authed/history/students': typeof SchoolSlugAuthedHistoryStudentsRoute
+  '/$schoolSlug/_authed/history/timeline': typeof SchoolSlugAuthedHistoryTimelineRoute
   '/$schoolSlug/_authed/students/$id': typeof SchoolSlugAuthedStudentsIdRoute
+  '/$schoolSlug/_authed/history/': typeof SchoolSlugAuthedHistoryIndexRoute
   '/$schoolSlug/_authed/students/': typeof SchoolSlugAuthedStudentsIndexRoute
 }
 export interface FileRouteTypes {
@@ -633,6 +909,7 @@ export interface FileRouteTypes {
     | '/education'
     | '/events'
     | '/finance'
+    | '/history'
     | '/leadership'
     | '/membership'
     | '/mezmur'
@@ -661,6 +938,7 @@ export interface FileRouteTypes {
     | '/$schoolSlug/education'
     | '/$schoolSlug/events'
     | '/$schoolSlug/finance'
+    | '/$schoolSlug/history'
     | '/$schoolSlug/leadership'
     | '/$schoolSlug/membership'
     | '/$schoolSlug/mezmur'
@@ -670,11 +948,37 @@ export interface FileRouteTypes {
     | '/$schoolSlug/reports'
     | '/$schoolSlug/secretary'
     | '/$schoolSlug/tasks'
+    | '/history/assets'
+    | '/history/attendance'
+    | '/history/audit'
+    | '/history/closing'
+    | '/history/departments'
+    | '/history/documents'
+    | '/history/education'
+    | '/history/finance'
+    | '/history/leadership'
+    | '/history/report'
+    | '/history/students'
+    | '/history/timeline'
     | '/students/$id'
     | '/system-admin/dashboard'
     | '/system-admin/schools'
+    | '/history/'
     | '/students/'
+    | '/$schoolSlug/history/assets'
+    | '/$schoolSlug/history/attendance'
+    | '/$schoolSlug/history/audit'
+    | '/$schoolSlug/history/closing'
+    | '/$schoolSlug/history/departments'
+    | '/$schoolSlug/history/documents'
+    | '/$schoolSlug/history/education'
+    | '/$schoolSlug/history/finance'
+    | '/$schoolSlug/history/leadership'
+    | '/$schoolSlug/history/report'
+    | '/$schoolSlug/history/students'
+    | '/$schoolSlug/history/timeline'
     | '/$schoolSlug/students/$id'
+    | '/$schoolSlug/history/'
     | '/$schoolSlug/students/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -732,11 +1036,37 @@ export interface FileRouteTypes {
     | '/$schoolSlug/reports'
     | '/$schoolSlug/secretary'
     | '/$schoolSlug/tasks'
+    | '/history/assets'
+    | '/history/attendance'
+    | '/history/audit'
+    | '/history/closing'
+    | '/history/departments'
+    | '/history/documents'
+    | '/history/education'
+    | '/history/finance'
+    | '/history/leadership'
+    | '/history/report'
+    | '/history/students'
+    | '/history/timeline'
     | '/students/$id'
     | '/system-admin/dashboard'
     | '/system-admin/schools'
+    | '/history'
     | '/students'
+    | '/$schoolSlug/history/assets'
+    | '/$schoolSlug/history/attendance'
+    | '/$schoolSlug/history/audit'
+    | '/$schoolSlug/history/closing'
+    | '/$schoolSlug/history/departments'
+    | '/$schoolSlug/history/documents'
+    | '/$schoolSlug/history/education'
+    | '/$schoolSlug/history/finance'
+    | '/$schoolSlug/history/leadership'
+    | '/$schoolSlug/history/report'
+    | '/$schoolSlug/history/students'
+    | '/$schoolSlug/history/timeline'
     | '/$schoolSlug/students/$id'
+    | '/$schoolSlug/history'
     | '/$schoolSlug/students'
   id:
     | '__root__'
@@ -761,6 +1091,7 @@ export interface FileRouteTypes {
     | '/_authenticated/education'
     | '/_authenticated/events'
     | '/_authenticated/finance'
+    | '/_authenticated/history'
     | '/_authenticated/leadership'
     | '/_authenticated/membership'
     | '/_authenticated/mezmur'
@@ -789,6 +1120,7 @@ export interface FileRouteTypes {
     | '/$schoolSlug/_authed/education'
     | '/$schoolSlug/_authed/events'
     | '/$schoolSlug/_authed/finance'
+    | '/$schoolSlug/_authed/history'
     | '/$schoolSlug/_authed/leadership'
     | '/$schoolSlug/_authed/membership'
     | '/$schoolSlug/_authed/mezmur'
@@ -798,11 +1130,37 @@ export interface FileRouteTypes {
     | '/$schoolSlug/_authed/reports'
     | '/$schoolSlug/_authed/secretary'
     | '/$schoolSlug/_authed/tasks'
+    | '/_authenticated/history/assets'
+    | '/_authenticated/history/attendance'
+    | '/_authenticated/history/audit'
+    | '/_authenticated/history/closing'
+    | '/_authenticated/history/departments'
+    | '/_authenticated/history/documents'
+    | '/_authenticated/history/education'
+    | '/_authenticated/history/finance'
+    | '/_authenticated/history/leadership'
+    | '/_authenticated/history/report'
+    | '/_authenticated/history/students'
+    | '/_authenticated/history/timeline'
     | '/_authenticated/students/$id'
     | '/system-admin/_console/dashboard'
     | '/system-admin/_console/schools'
+    | '/_authenticated/history/'
     | '/_authenticated/students/'
+    | '/$schoolSlug/_authed/history/assets'
+    | '/$schoolSlug/_authed/history/attendance'
+    | '/$schoolSlug/_authed/history/audit'
+    | '/$schoolSlug/_authed/history/closing'
+    | '/$schoolSlug/_authed/history/departments'
+    | '/$schoolSlug/_authed/history/documents'
+    | '/$schoolSlug/_authed/history/education'
+    | '/$schoolSlug/_authed/history/finance'
+    | '/$schoolSlug/_authed/history/leadership'
+    | '/$schoolSlug/_authed/history/report'
+    | '/$schoolSlug/_authed/history/students'
+    | '/$schoolSlug/_authed/history/timeline'
     | '/$schoolSlug/_authed/students/$id'
+    | '/$schoolSlug/_authed/history/'
     | '/$schoolSlug/_authed/students/'
   fileRoutesById: FileRoutesById
 }
@@ -970,6 +1328,13 @@ declare module '@tanstack/react-router' {
       path: '/finance'
       fullPath: '/finance'
       preLoaderRoute: typeof AuthenticatedFinanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/history': {
+      id: '/_authenticated/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AuthenticatedHistoryRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/leadership': {
@@ -1161,6 +1526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolSlugAuthedFinanceRouteImport
       parentRoute: typeof SchoolSlugAuthedRoute
     }
+    '/$schoolSlug/_authed/history': {
+      id: '/$schoolSlug/_authed/history'
+      path: '/history'
+      fullPath: '/$schoolSlug/history'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryRouteImport
+      parentRoute: typeof SchoolSlugAuthedRoute
+    }
     '/$schoolSlug/_authed/leadership': {
       id: '/$schoolSlug/_authed/leadership'
       path: '/leadership'
@@ -1224,6 +1596,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolSlugAuthedTasksRouteImport
       parentRoute: typeof SchoolSlugAuthedRoute
     }
+    '/_authenticated/history/': {
+      id: '/_authenticated/history/'
+      path: '/'
+      fullPath: '/history/'
+      preLoaderRoute: typeof AuthenticatedHistoryIndexRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/assets': {
+      id: '/_authenticated/history/assets'
+      path: '/assets'
+      fullPath: '/history/assets'
+      preLoaderRoute: typeof AuthenticatedHistoryAssetsRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/attendance': {
+      id: '/_authenticated/history/attendance'
+      path: '/attendance'
+      fullPath: '/history/attendance'
+      preLoaderRoute: typeof AuthenticatedHistoryAttendanceRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/audit': {
+      id: '/_authenticated/history/audit'
+      path: '/audit'
+      fullPath: '/history/audit'
+      preLoaderRoute: typeof AuthenticatedHistoryAuditRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/closing': {
+      id: '/_authenticated/history/closing'
+      path: '/closing'
+      fullPath: '/history/closing'
+      preLoaderRoute: typeof AuthenticatedHistoryClosingRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/departments': {
+      id: '/_authenticated/history/departments'
+      path: '/departments'
+      fullPath: '/history/departments'
+      preLoaderRoute: typeof AuthenticatedHistoryDepartmentsRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/documents': {
+      id: '/_authenticated/history/documents'
+      path: '/documents'
+      fullPath: '/history/documents'
+      preLoaderRoute: typeof AuthenticatedHistoryDocumentsRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/education': {
+      id: '/_authenticated/history/education'
+      path: '/education'
+      fullPath: '/history/education'
+      preLoaderRoute: typeof AuthenticatedHistoryEducationRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/finance': {
+      id: '/_authenticated/history/finance'
+      path: '/finance'
+      fullPath: '/history/finance'
+      preLoaderRoute: typeof AuthenticatedHistoryFinanceRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/leadership': {
+      id: '/_authenticated/history/leadership'
+      path: '/leadership'
+      fullPath: '/history/leadership'
+      preLoaderRoute: typeof AuthenticatedHistoryLeadershipRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/report': {
+      id: '/_authenticated/history/report'
+      path: '/report'
+      fullPath: '/history/report'
+      preLoaderRoute: typeof AuthenticatedHistoryReportRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/students': {
+      id: '/_authenticated/history/students'
+      path: '/students'
+      fullPath: '/history/students'
+      preLoaderRoute: typeof AuthenticatedHistoryStudentsRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
+    '/_authenticated/history/timeline': {
+      id: '/_authenticated/history/timeline'
+      path: '/timeline'
+      fullPath: '/history/timeline'
+      preLoaderRoute: typeof AuthenticatedHistoryTimelineRouteImport
+      parentRoute: typeof AuthenticatedHistoryRoute
+    }
     '/_authenticated/students/': {
       id: '/_authenticated/students/'
       path: '/students'
@@ -1252,6 +1715,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SystemAdminConsoleSchoolsRouteImport
       parentRoute: typeof SystemAdminConsoleRoute
     }
+    '/$schoolSlug/_authed/history/': {
+      id: '/$schoolSlug/_authed/history/'
+      path: '/'
+      fullPath: '/$schoolSlug/history/'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryIndexRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/assets': {
+      id: '/$schoolSlug/_authed/history/assets'
+      path: '/assets'
+      fullPath: '/$schoolSlug/history/assets'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryAssetsRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/attendance': {
+      id: '/$schoolSlug/_authed/history/attendance'
+      path: '/attendance'
+      fullPath: '/$schoolSlug/history/attendance'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryAttendanceRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/audit': {
+      id: '/$schoolSlug/_authed/history/audit'
+      path: '/audit'
+      fullPath: '/$schoolSlug/history/audit'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryAuditRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/closing': {
+      id: '/$schoolSlug/_authed/history/closing'
+      path: '/closing'
+      fullPath: '/$schoolSlug/history/closing'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryClosingRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/departments': {
+      id: '/$schoolSlug/_authed/history/departments'
+      path: '/departments'
+      fullPath: '/$schoolSlug/history/departments'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryDepartmentsRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/documents': {
+      id: '/$schoolSlug/_authed/history/documents'
+      path: '/documents'
+      fullPath: '/$schoolSlug/history/documents'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryDocumentsRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/education': {
+      id: '/$schoolSlug/_authed/history/education'
+      path: '/education'
+      fullPath: '/$schoolSlug/history/education'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryEducationRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/finance': {
+      id: '/$schoolSlug/_authed/history/finance'
+      path: '/finance'
+      fullPath: '/$schoolSlug/history/finance'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryFinanceRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/leadership': {
+      id: '/$schoolSlug/_authed/history/leadership'
+      path: '/leadership'
+      fullPath: '/$schoolSlug/history/leadership'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryLeadershipRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/report': {
+      id: '/$schoolSlug/_authed/history/report'
+      path: '/report'
+      fullPath: '/$schoolSlug/history/report'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryReportRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/students': {
+      id: '/$schoolSlug/_authed/history/students'
+      path: '/students'
+      fullPath: '/$schoolSlug/history/students'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryStudentsRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
+    '/$schoolSlug/_authed/history/timeline': {
+      id: '/$schoolSlug/_authed/history/timeline'
+      path: '/timeline'
+      fullPath: '/$schoolSlug/history/timeline'
+      preLoaderRoute: typeof SchoolSlugAuthedHistoryTimelineRouteImport
+      parentRoute: typeof SchoolSlugAuthedHistoryRoute
+    }
     '/$schoolSlug/_authed/students/': {
       id: '/$schoolSlug/_authed/students/'
       path: '/students'
@@ -1269,6 +1823,49 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SchoolSlugAuthedHistoryRouteChildren {
+  SchoolSlugAuthedHistoryAssetsRoute: typeof SchoolSlugAuthedHistoryAssetsRoute
+  SchoolSlugAuthedHistoryAttendanceRoute: typeof SchoolSlugAuthedHistoryAttendanceRoute
+  SchoolSlugAuthedHistoryAuditRoute: typeof SchoolSlugAuthedHistoryAuditRoute
+  SchoolSlugAuthedHistoryClosingRoute: typeof SchoolSlugAuthedHistoryClosingRoute
+  SchoolSlugAuthedHistoryDepartmentsRoute: typeof SchoolSlugAuthedHistoryDepartmentsRoute
+  SchoolSlugAuthedHistoryDocumentsRoute: typeof SchoolSlugAuthedHistoryDocumentsRoute
+  SchoolSlugAuthedHistoryEducationRoute: typeof SchoolSlugAuthedHistoryEducationRoute
+  SchoolSlugAuthedHistoryFinanceRoute: typeof SchoolSlugAuthedHistoryFinanceRoute
+  SchoolSlugAuthedHistoryLeadershipRoute: typeof SchoolSlugAuthedHistoryLeadershipRoute
+  SchoolSlugAuthedHistoryReportRoute: typeof SchoolSlugAuthedHistoryReportRoute
+  SchoolSlugAuthedHistoryStudentsRoute: typeof SchoolSlugAuthedHistoryStudentsRoute
+  SchoolSlugAuthedHistoryTimelineRoute: typeof SchoolSlugAuthedHistoryTimelineRoute
+  SchoolSlugAuthedHistoryIndexRoute: typeof SchoolSlugAuthedHistoryIndexRoute
+}
+
+const SchoolSlugAuthedHistoryRouteChildren: SchoolSlugAuthedHistoryRouteChildren =
+  {
+    SchoolSlugAuthedHistoryAssetsRoute: SchoolSlugAuthedHistoryAssetsRoute,
+    SchoolSlugAuthedHistoryAttendanceRoute:
+      SchoolSlugAuthedHistoryAttendanceRoute,
+    SchoolSlugAuthedHistoryAuditRoute: SchoolSlugAuthedHistoryAuditRoute,
+    SchoolSlugAuthedHistoryClosingRoute: SchoolSlugAuthedHistoryClosingRoute,
+    SchoolSlugAuthedHistoryDepartmentsRoute:
+      SchoolSlugAuthedHistoryDepartmentsRoute,
+    SchoolSlugAuthedHistoryDocumentsRoute:
+      SchoolSlugAuthedHistoryDocumentsRoute,
+    SchoolSlugAuthedHistoryEducationRoute:
+      SchoolSlugAuthedHistoryEducationRoute,
+    SchoolSlugAuthedHistoryFinanceRoute: SchoolSlugAuthedHistoryFinanceRoute,
+    SchoolSlugAuthedHistoryLeadershipRoute:
+      SchoolSlugAuthedHistoryLeadershipRoute,
+    SchoolSlugAuthedHistoryReportRoute: SchoolSlugAuthedHistoryReportRoute,
+    SchoolSlugAuthedHistoryStudentsRoute: SchoolSlugAuthedHistoryStudentsRoute,
+    SchoolSlugAuthedHistoryTimelineRoute: SchoolSlugAuthedHistoryTimelineRoute,
+    SchoolSlugAuthedHistoryIndexRoute: SchoolSlugAuthedHistoryIndexRoute,
+  }
+
+const SchoolSlugAuthedHistoryRouteWithChildren =
+  SchoolSlugAuthedHistoryRoute._addFileChildren(
+    SchoolSlugAuthedHistoryRouteChildren,
+  )
+
 interface SchoolSlugAuthedRouteChildren {
   SchoolSlugAuthedAdminRoute: typeof SchoolSlugAuthedAdminRoute
   SchoolSlugAuthedAnnouncementsRoute: typeof SchoolSlugAuthedAnnouncementsRoute
@@ -1285,6 +1882,7 @@ interface SchoolSlugAuthedRouteChildren {
   SchoolSlugAuthedEducationRoute: typeof SchoolSlugAuthedEducationRoute
   SchoolSlugAuthedEventsRoute: typeof SchoolSlugAuthedEventsRoute
   SchoolSlugAuthedFinanceRoute: typeof SchoolSlugAuthedFinanceRoute
+  SchoolSlugAuthedHistoryRoute: typeof SchoolSlugAuthedHistoryRouteWithChildren
   SchoolSlugAuthedLeadershipRoute: typeof SchoolSlugAuthedLeadershipRoute
   SchoolSlugAuthedMembershipRoute: typeof SchoolSlugAuthedMembershipRoute
   SchoolSlugAuthedMezmurRoute: typeof SchoolSlugAuthedMezmurRoute
@@ -1314,6 +1912,7 @@ const SchoolSlugAuthedRouteChildren: SchoolSlugAuthedRouteChildren = {
   SchoolSlugAuthedEducationRoute: SchoolSlugAuthedEducationRoute,
   SchoolSlugAuthedEventsRoute: SchoolSlugAuthedEventsRoute,
   SchoolSlugAuthedFinanceRoute: SchoolSlugAuthedFinanceRoute,
+  SchoolSlugAuthedHistoryRoute: SchoolSlugAuthedHistoryRouteWithChildren,
   SchoolSlugAuthedLeadershipRoute: SchoolSlugAuthedLeadershipRoute,
   SchoolSlugAuthedMembershipRoute: SchoolSlugAuthedMembershipRoute,
   SchoolSlugAuthedMezmurRoute: SchoolSlugAuthedMezmurRoute,
@@ -1346,6 +1945,41 @@ const SchoolSlugRouteWithChildren = SchoolSlugRoute._addFileChildren(
   SchoolSlugRouteChildren,
 )
 
+interface AuthenticatedHistoryRouteChildren {
+  AuthenticatedHistoryAssetsRoute: typeof AuthenticatedHistoryAssetsRoute
+  AuthenticatedHistoryAttendanceRoute: typeof AuthenticatedHistoryAttendanceRoute
+  AuthenticatedHistoryAuditRoute: typeof AuthenticatedHistoryAuditRoute
+  AuthenticatedHistoryClosingRoute: typeof AuthenticatedHistoryClosingRoute
+  AuthenticatedHistoryDepartmentsRoute: typeof AuthenticatedHistoryDepartmentsRoute
+  AuthenticatedHistoryDocumentsRoute: typeof AuthenticatedHistoryDocumentsRoute
+  AuthenticatedHistoryEducationRoute: typeof AuthenticatedHistoryEducationRoute
+  AuthenticatedHistoryFinanceRoute: typeof AuthenticatedHistoryFinanceRoute
+  AuthenticatedHistoryLeadershipRoute: typeof AuthenticatedHistoryLeadershipRoute
+  AuthenticatedHistoryReportRoute: typeof AuthenticatedHistoryReportRoute
+  AuthenticatedHistoryStudentsRoute: typeof AuthenticatedHistoryStudentsRoute
+  AuthenticatedHistoryTimelineRoute: typeof AuthenticatedHistoryTimelineRoute
+  AuthenticatedHistoryIndexRoute: typeof AuthenticatedHistoryIndexRoute
+}
+
+const AuthenticatedHistoryRouteChildren: AuthenticatedHistoryRouteChildren = {
+  AuthenticatedHistoryAssetsRoute: AuthenticatedHistoryAssetsRoute,
+  AuthenticatedHistoryAttendanceRoute: AuthenticatedHistoryAttendanceRoute,
+  AuthenticatedHistoryAuditRoute: AuthenticatedHistoryAuditRoute,
+  AuthenticatedHistoryClosingRoute: AuthenticatedHistoryClosingRoute,
+  AuthenticatedHistoryDepartmentsRoute: AuthenticatedHistoryDepartmentsRoute,
+  AuthenticatedHistoryDocumentsRoute: AuthenticatedHistoryDocumentsRoute,
+  AuthenticatedHistoryEducationRoute: AuthenticatedHistoryEducationRoute,
+  AuthenticatedHistoryFinanceRoute: AuthenticatedHistoryFinanceRoute,
+  AuthenticatedHistoryLeadershipRoute: AuthenticatedHistoryLeadershipRoute,
+  AuthenticatedHistoryReportRoute: AuthenticatedHistoryReportRoute,
+  AuthenticatedHistoryStudentsRoute: AuthenticatedHistoryStudentsRoute,
+  AuthenticatedHistoryTimelineRoute: AuthenticatedHistoryTimelineRoute,
+  AuthenticatedHistoryIndexRoute: AuthenticatedHistoryIndexRoute,
+}
+
+const AuthenticatedHistoryRouteWithChildren =
+  AuthenticatedHistoryRoute._addFileChildren(AuthenticatedHistoryRouteChildren)
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAnnouncementsRoute: typeof AuthenticatedAnnouncementsRoute
@@ -1362,6 +1996,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEducationRoute: typeof AuthenticatedEducationRoute
   AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
+  AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRouteWithChildren
   AuthenticatedLeadershipRoute: typeof AuthenticatedLeadershipRoute
   AuthenticatedMembershipRoute: typeof AuthenticatedMembershipRoute
   AuthenticatedMezmurRoute: typeof AuthenticatedMezmurRoute
@@ -1391,6 +2026,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEducationRoute: AuthenticatedEducationRoute,
   AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
+  AuthenticatedHistoryRoute: AuthenticatedHistoryRouteWithChildren,
   AuthenticatedLeadershipRoute: AuthenticatedLeadershipRoute,
   AuthenticatedMembershipRoute: AuthenticatedMembershipRoute,
   AuthenticatedMezmurRoute: AuthenticatedMezmurRoute,

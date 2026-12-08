@@ -1,4 +1,5 @@
 import type { Role } from "@/types/models";
+import { canViewHistory } from "@/features/historical-data/rules/historicalRules";
 
 export type Permission =
   | "dashboard.view"
@@ -41,6 +42,7 @@ export type Permission =
   | "announcements.create_all"
   | "announcements.create_department"
   | "reports.view"
+  | "history.view"
   | "export_reports"
   | "membership.view"
   | "membership.manage"
@@ -143,6 +145,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
 export function can(role: Role | undefined, perm: Permission): boolean {
   if (!role) return false;
+  if (perm === 'history.view') return canViewHistory(role);
   if (perm === 'reports.view' || perm === 'export_reports') return ['school_manager','manager','membership_head','education_head','finance_head','finance','asset_head','asset','mezmur_head','mezmur','arts_head','communication_head','secretary','development_head','development'].includes(role);
   return ROLE_PERMISSIONS[role]?.includes(perm) ?? false;
 }

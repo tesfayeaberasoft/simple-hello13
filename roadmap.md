@@ -1,5 +1,26 @@
 # SSMS Roadmap
 
+## Current request: finish Historical Data Part 3 — 2026-12-07
+- [x] Fix reported compilation errors; automatic compilation reports build OK
+- [ ] Complete tenant year/audit routes, independently dated periods and controlled closing/reopening
+- [ ] Enforce closed-year locks at operational write boundaries and local/offline replay
+- [ ] Add Part 3 permissions, lock, calendar, audit and tenant-isolation regressions; run full tests
+- [ ] Verify signed-in closing/reopening/readback at 390/768/1440px, inspect automatic compilation and commit
+
+## Current request: Historical Data verification — 2026-12-07
+- [ ] Add Part 2 correction/archive/access/isolation/calendar regressions and pass the full suite
+- [ ] Inspect automatic TypeScript and production compilation results; fix any errors
+- [ ] Verify signed-in history pages and mutation dialogs at 390/768/1440px, offline persistence and school isolation
+- [ ] Record exact results, remaining year-closing/report/timeline scope, and commit
+
+## Current request: complete Historical Data Part 1
+- [x] Fix HistoryDetail close translation and verify shared filters/calendar behavior
+- [x] Build the dashboard and student, education, leadership and department history pages with scoped detail views
+- [x] Wire tenant/legacy routes, role-aware navigation and direct-route guards without changing existing role rules
+- [x] Add rule/navigation/component regressions and run full Vitest (421/421); automatic compilation is build OK
+- [x] Independent typecheck and production build both succeeded (2026-12-05)
+- [x] Signed-in views verified at 390/768/1440px with zero horizontal overflow; committed
+
 ## Current request: editable external teacher username
 - [ ] Show the current external teacher login in the row editor and save sanitized, tenant-unique changes or generated blank replacements
 - [ ] Preserve student identities and appointment/menu rules; add regressions and run the full suite
@@ -226,3 +247,9 @@
 - [x] Store v15 migration preserving scores, finance, assets and teachers
 - [x] Department editor accepts only registered students as head
 - [x] Tests (360 pass), build OK, 390/1440px login checks; signed-in editor not browser-checked
+
+## Current request: Historical Data Part 2
+- [ ] Add scoped financial, attendance, asset and document history contracts, samples, rules and pages
+- [ ] Protect posted finance with append-only correction requests; persist local archives and versions through the offline pipeline
+- [ ] Wire category routes and guards without changing desktop/mobile navigation rules
+- [ ] Run regression suite, inspect automatic checks, verify signed-in 390/768/1440px flows and commit

@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Period locks and audit projections follow `src/features/historical-data/AGENTS.md` to protect history.
+
 - Score publication stores immutable tenant/class/year/level batches through the REST/IndexedDB pipeline; student dialogs select only the signed-in student's published snapshot, so later draft edits stay private until republished.
 
 - School entry redirects run in a browser-only index route with tenant-matched session checks; tenant consumers subscribe to school records through the parent context so persisted registrations and edits stay reactive.

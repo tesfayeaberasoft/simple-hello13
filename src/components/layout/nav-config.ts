@@ -3,6 +3,7 @@ import {
   ArrowRightLeft,
   BarChart3,
   Building2,
+  History,
   Contact,
   NotebookPen,
   UsersRound,
@@ -51,6 +52,17 @@ export type NavPath =
   | "/tasks"
   | "/announcements"
   | "/reports"
+  | "/history"
+  | "/history/students"
+  | "/history/education"
+  | "/history/leadership"
+  | "/history/departments"
+  | "/history/finance"
+  | "/history/attendance"
+  | "/history/assets"
+  | "/history/documents"
+  | "/history/timeline"
+  | "/history/report"
   | "/admin"
   | "/department";
 
@@ -90,6 +102,7 @@ export const NAV: NavItem[] = [
   { key: "secretary", to: "/secretary", label:t.phase3.secretary, short:t.phase3.secretary, icon:NotebookPen, perm:"secretary.view", accent:"teal",group:"community" },
   { key: "announcements", to: "/announcements", label: t.nav.announcements, short: t.nav.announcementsShort, icon: Megaphone, perm: "announcements.view", accent: "orange", group: "community" },
   { key: "reports", to: "/reports", label: t.nav.reports, short: t.nav.reports, icon: BarChart3, perm: "reports.view", accent: "teal", group: "system" },
+  { key: "history", to: "/history", label: t.history.title, short: t.history.short, icon: History, perm: "history.view", accent: "gold", group: "system" },
   { key: "admin", to: "/admin", label: t.nav.settings, short: t.nav.settingsShort, icon: Settings, perm: "admin.users", accent: "navy", group: "system" },
 ];
 
@@ -103,7 +116,7 @@ export const navLinkCanBeActive = (key?: string) => key !== 'ld-back';
 export const SHARED_NAV_KEYS = ["mezmur", "announcements", "events", "tasks"] as const;
 
 function sharedNavFor(role: Role, externalTeacher = false): NavItem[] {
-  return NAV.filter((item) => (SHARED_NAV_KEYS as readonly string[]).includes(item.key) && can(role, item.perm) && !(externalTeacher && role === 'teacher' && EXTERNAL_TEACHER_HIDDEN_NAV.includes(item.key)));
+  return NAV.filter((item) => ((SHARED_NAV_KEYS as readonly string[]).includes(item.key) || item.key === 'history') && can(role, item.perm) && !(externalTeacher && role === 'teacher' && EXTERNAL_TEACHER_HIDDEN_NAV.includes(item.key)));
 }
 
 const dm = t.phase2.deptNav.membership;
@@ -218,7 +231,7 @@ export function leadershipNavFor(assignment: RoleHolder | undefined, departments
   const key = departmentKey(department);
   if (!key) return [];
   const role = DEPARTMENT_ROLES[key];
-  const own = navFor(role).filter(item => !(SHARED_NAV_KEYS as readonly string[]).includes(item.key) && item.key !== 'reports');
+  const own = navFor(role).filter(item => !(SHARED_NAV_KEYS as readonly string[]).includes(item.key) && item.key !== 'reports' && item.key !== 'history');
   const tabs = key === 'finance' ? ['overview','ledger','transfers','contributions','reconciliation','review'] as const
     : key === 'assets' ? ['inventory','categories','issues','maintenance','allocations','history'] as const : null;
   const operational: NavItem[] = tabs ? tabs.map(tab => ({

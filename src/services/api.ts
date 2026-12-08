@@ -1,3 +1,4 @@
+import type { HistoryMutation } from "@/features/historical-data/types/part2";
 import type { TeacherInput } from "@/lib/rules/teacher-registration";
 import type { SchoolClass } from "@/types/models";
 import type { ScorePublication } from '@/lib/rules/score-publication';
@@ -303,6 +304,11 @@ route("POST", "/phase3/records/:id/read", (params) => {
   const result=useDb.getState().markPhase3Read(params["id"]??"");
   return result.ok?okR(null):errR(result.error,403);
 });
+route("POST", "/tenants/:school/history/mutations", (params, body) => {
+  if (!isActiveSchoolRequest(params["school"])) return errR(t.toast.noPermission, 403);
+  const result = useDb.getState().saveHistoryMutation(body as HistoryMutation);
+  return result.ok ? okR(null, 201) : errR(result.error, 422);
+});
 route("POST", "/auth/logout", () => okR(null));
 
 route("POST", "/attendance/sessions", (_, body) => {
@@ -418,6 +424,7 @@ export interface AttendanceCorrectionInput { id: string; records: AttendanceReco
 export type AssetIssueInput = Omit<AssetIssue, "id" | "returnedQuantity" | "damagedOnReturn" | "missingOnReturn" | "status">;
 
 export const api = {
+  history: { save: (data: HistoryMutation, key: string) => request("POST", schoolPath("/history/mutations"), data, key) },
   membership: {
     list: () => request<Student[]>("GET", schoolPath("/students")),
     profile: (id: string) => request<Student>("GET", schoolPath(`/students/${encodeURIComponent(id)}`)),

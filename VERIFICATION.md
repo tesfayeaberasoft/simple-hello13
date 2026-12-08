@@ -1,4 +1,15 @@
-# SSMS final verification — 2026-12-03
+# SSMS final verification
+
+## Historical Data Part 1 sign-off — 2026-12-05
+- Full Vitest run after the Gregorian display adjustment: **48 files, 421/421 passed**.
+- Independent typecheck (`oj typecheck -b --noEmit`): zero errors. Production build (`vite build`): succeeded.
+- Signed in as the Baja chairperson at **390×844**, **768×1024**, **1440×1000** and opened the history dashboard plus the student, education, leadership and department history pages: document/body width equals the viewport on every page, no Latin-script words in the page content, no uncaught browser errors.
+- On each category page switched the calendar to Gregorian (እ.ኤ.አ) and opened the first row: the detail dialog stays inside the viewport, at most 90% of its height, with no internal horizontal overflow (bottom sheet at 390px, centered 672px dialog at 768/1440px).
+- Offline: with the network disabled, moving between already-opened history pages, listing rows and opening a detail work from on-device data; after reconnecting and reloading, the session and rows persist.
+- Limitation: the app registers no service worker, so a reload, or a page not yet opened in the current session, does not load while offline. Laravel remains disconnected.
+- Browser artifacts stayed in `/tmp/browser/history-part1/`.
+
+# Earlier verification — 2026-12-03
 
 ## Latest rerun — 11:20 UTC
 - Starting working tree was clean. The uploaded historical 49/52 result was not reproducible as that exact test group in this checkout.
