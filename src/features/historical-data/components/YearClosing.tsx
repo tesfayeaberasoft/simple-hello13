@@ -25,12 +25,12 @@ const h = t.history, c = h.closing;
 const NEXT_ACTION: Record<PeriodRecord["status"], PeriodAction> = { open: "initiated", reopened: "initiated", closing: "reviewed", reviewed: "closed", closed: "reopened" };
 
 /** Guided academic / financial year closing with authorized reopening. */
-export function YearClosing() {
+export function YearClosing({ embedded = false }: { embedded?: boolean } = {}) {
   const [filters, setFilters] = useState<HistoricalFilterState>({ calendar: "ethiopian" });
   const [kind, setKind] = useState<PeriodKind | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
-  return <HistoricalWorkspace active="closing" filters={filters} setFilters={setFilters}>{({ data, calendar, context }) => {
+  return <HistoricalWorkspace active="closing" embedded={embedded} filters={filters} setFilters={setFilters}>{({ data, calendar, context }) => {
     const kinds = (["academic", "financial"] as const).filter(k => canSeePeriod(k, context.role));
     const active = kind && kinds.includes(kind) ? kind : kinds[0];
     if (!active) return null;

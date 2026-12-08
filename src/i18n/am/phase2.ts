@@ -111,6 +111,7 @@ export const phase2 = {
       invalid: "ከዚህ ትምህርት ቤት ንቁ ተማሪ ይምረጡ።",
       missingAccount: "ተማሪው የመግቢያ መለያ የለውም።",
       duplicate: "ተማሪው በመምህርነት ተመዝግቧል።",
+      multipleAppointments: "ከአንድ በላይ ሹመት አይፈቀድም",
     },
     editTeacher: "መረጃ አስተካክል",
     teacherCredentialsTitle: "የመምህሩ መግቢያ መረጃ ተዘጋጅቷል",

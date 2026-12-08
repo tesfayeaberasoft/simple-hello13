@@ -1,5 +1,6 @@
 import type { HistoryMutation } from "@/features/historical-data/types/part2";
 import type { TeacherInput } from "@/lib/rules/teacher-registration";
+import type { TaskInput } from '@/lib/rules/tasks';
 import type { Assessment, LessonSchedule, SchoolClass } from "@/types/models";
 import type { ScorePublication } from '@/lib/rules/score-publication';
 import type { Phase3Mutation } from "@/types/phase3";
@@ -41,6 +42,7 @@ export type SyncPayload =
   | { kind: "attendance_correct"; data: AttendanceCorrectionInput }
   | { kind: "organization_save"; data: OrganizationChange }
   | { kind: "task_update"; data: { id: string; status: TaskStatus } }
+  | { kind: "task_create"; data: TaskInput }
   | { kind: "asset_issue"; data: AssetIssueInput }
   | { kind: "asset_return"; data: { issueId: string; input: ReturnInput } }
   | { kind: "finance_payment"; data: FinancePaymentInput }
@@ -82,6 +84,7 @@ function send(p: SyncPayload, clientUuid: string): Promise<ApiResult<unknown>> {
       return api.attendance.submit({ ...p.data, clientUuid });
     case "task_update":
       return api.tasks.updateStatus(p.data.id, p.data.status, clientUuid);
+    case 'task_create': return api.tasks.create(p.data, clientUuid);
     case "asset_issue":
       return api.assets.issue(p.data, clientUuid);
     case "asset_return":
@@ -312,7 +315,9 @@ export async function submitOrQueue(payload: SyncPayload, label: string): Promis
       const result = payload.kind === "attendance" ? db.submitAttendance({ ...payload.data, clientUuid: item.clientUuid })
         : payload.kind === "history_save" ? db.saveHistoryMutation(payload.data)
         : payload.kind === "organization_save" ? db.applyOrganizationChange(payload.data)
-        : payload.kind === "teacher_save" ? db.saveTeacher(payload.data)
+        : payload.kind === "teacher_save" ? db.saveTeacher({ ...payload.data, clientUuid: item.clientUuid })
+        : payload.kind === 'task_create' ? db.addTask({ ...payload.data, clientUuid: item.clientUuid })
+        : payload.kind === 'task_update' ? db.updateTaskStatus(payload.data.id, payload.data.status)
         : payload.kind === "class_save" ? db.saveClass(payload.data)
         : payload.kind === "assessment_save" ? db.saveAssessment(payload.data)
         : payload.kind === 'score_publish' ? db.publishScores(payload.data)

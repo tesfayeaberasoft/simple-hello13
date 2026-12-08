@@ -18,7 +18,8 @@ import { FinancePage } from "@/components/finance/FinancePage";
 import { AssetsPage } from "@/components/assets/AssetsPage";
 import { DevelopmentPage } from "@/components/development/DevelopmentPage";
 import { DashboardPage } from '@/routes/_authenticated/dashboard';
-import { developmentView } from '@/lib/rules/department-navigation';
+import { assetDepartmentView, developmentView, financeDepartmentView } from '@/lib/rules/department-navigation';
+import { TasksPage } from '@/components/tasks/TasksPage';
 import { AttendancePage } from "@/components/attendance/AttendancePage";
 import { useMyLeadership } from "./use-my-leadership";
 
@@ -44,9 +45,9 @@ export function DepartmentDashboardPage() {
 
   const content = search["tab"] === "department-report" ? <ReportsPage department={key} />
     : key === "membership" ? (search["tab"] === "membership-attendance" ? <AttendancePage /> : <MembershipPage />)
-    : key === "education" ? <EducationPage />
-    : key === "finance" ? <FinancePage />
-    : key === "assets" ? <AssetsPage />
+    : key === "education" ? (search['tab'] === 'department-tasks' ? <TasksPage /> : <EducationPage />)
+    : key === "finance" ? (financeDepartmentView(search['tab']) === 'tasks' ? <TasksPage /> : financeDepartmentView(search['tab']) === 'finance' ? <FinancePage /> : <DashboardPage />)
+    : key === "assets" ? (assetDepartmentView(search['tab']) === 'tasks' ? <TasksPage /> : assetDepartmentView(search['tab']) === 'assets' ? <AssetsPage /> : <DashboardPage />)
     : key === "development" ? (developmentView(search['tab']) === 'projects' ? <DevelopmentPage /> : <DashboardPage />)
     : <DepartmentPage module={key} />;
 

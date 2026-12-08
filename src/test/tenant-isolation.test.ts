@@ -63,6 +63,10 @@ describe("tenant-aware queue metadata", () => {
 
   it("queues a write offline with tenant metadata and preserves a server conflict on replay", async () => {
     useAuth.getState().setSession("u1", "tok", "bontu");
+    const school = useTenant.getState().getSchool('bontu');
+    if (!school) throw new Error('Missing test school');
+    useDb.getState().activateTenant(school);
+    useDb.setState({ users: [{ id: 'u1', username: 'manager', fullName: 'ሰብሳቢ', email: '', phone: '', role: 'school_manager', active: true, failedLogins: 0, createdAt: '2026-01-01', tenantId: school.id, schoolSlug: school.slug }], tasks: [{ id: 'task-1', title: 'ተግባር', description: '', assigneeName: 'ሰብሳቢ', assigneeUserId: 'u1', dueDate: '2026-12-20', status: 'Pending', priority: 'normal', createdAt: '2026-01-01', tenant_id: school.id, schoolSlug: school.slug }] });
     useUi.setState({ simulateOffline: true });
     const queued = await submitOrQueue({ kind: "task_update", data: { id: "task-1", status: "Completed" } }, "task");
     expect(queued).toMatchObject({ ok: true, queued: true });

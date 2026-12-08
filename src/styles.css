@@ -360,6 +360,19 @@ thead tr th:last-child { border-top-right-radius: 0.625rem; }
   animation: fade-up 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Desktop sizing only. Tablet classes and phone sheets retain their original dimensions.
+ * Unlayered rules deliberately override legacy per-page max-width utilities.
+ * :has responds to edit/detail transitions without JS, hydration or session changes.
+ */
+@media (min-width: 1024px) {
+  [data-ssms-dialog-tier] { max-width: calc(100vw - 2rem); }
+  [data-ssms-dialog-tier="detail"] { width: min(36rem, calc(100vw - 2rem)); }
+  [data-ssms-dialog-tier="compact"] { width: min(42rem, calc(100vw - 2rem)); }
+  [data-ssms-dialog-tier="medium"] { width: min(48rem, calc(100vw - 2rem)); }
+  [data-ssms-dialog-tier="detail-rich"] { width: min(48rem, calc(100vw - 2rem)); }
+  [data-ssms-dialog-tier="wide"] { width: min(56rem, calc(100vw - 2rem)); }
+}
+
 /* The print portal is the only visible surface on paper; app chrome and modal overlays are omitted. */
 .phase3-print { display: none; }
 .report-print { font-family: "Noto Sans Ethiopic", sans-serif; }

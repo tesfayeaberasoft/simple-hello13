@@ -3,7 +3,7 @@
 /skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
 
 This project was built with [Lovable](https://lovable.dev).
-
+a
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/98c27576-42ad-416d-9c32-ff204ea8678f).

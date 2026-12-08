@@ -1,5 +1,6 @@
 export const common = {
   accessibility: {
+    scrollLeft: "ወደ ግራ አንሸራትት", scrollRight: "ወደ ቀኝ አንሸራትት",
     navigation: "የገጽ መዳረሻዎች", navigationHint: "የመተግበሪያ ገጾች", toggleNavigation: "የገጽ መዳረሻዎችን ክፈት ወይም ዝጋ",
     pagination: "የገጽ ምርጫ", previousPage: "ያለፈው ገጽ", nextPage: "ቀጣዩ ገጽ", morePages: "ተጨማሪ ገጾች",
     breadcrumb: "የገጽ መንገድ", previousSlide: "ያለፈው ምስል", nextSlide: "ቀጣዩ ምስል", carousel: "ተከታታይ ምስሎች", slide: "ምስል",

@@ -53,18 +53,18 @@ export function filterTimeline(events: TimelineEvent[], filters: HistoricalFilte
 }
 
 /** Inclusive Gregorian window; custom ranges must be valid, ordered ISO dates. */
-export function historyReportWindow(f: HistoryReportFilter): { from: string; to: string; label: string } | null {
+export function historyReportWindow(f: HistoryReportFilter, calendar: ReportCalendar = "ethiopian"): { from: string; to: string; label: string } | null {
   if (f.period === "custom") {
     const from = f.from ? normalizeReportDate(f.from) : null;
     const to = f.to ? normalizeReportDate(f.to) : null;
     if (!from || !to || from !== f.from || to !== f.to || from > to) return null;
     return { from, to, label: t.history.report.custom };
   }
-  return reportWindow(f.period, f.year, f.segment, "ethiopian");
+  return reportWindow(f.period, f.year, f.segment, calendar);
 }
 
 export function buildHistoryReport(events: TimelineEvent[], f: HistoryReportFilter, school: string, generated: string, calendar: ReportCalendar = "ethiopian"): ReportPayload | null {
-  const w = historyReportWindow(f);
+  const w = historyReportWindow(f, calendar);
   if (!w) return null;
   const rows = events.filter((e) => {
     const date = normalizeReportDate(e.date);

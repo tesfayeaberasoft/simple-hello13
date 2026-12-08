@@ -6,6 +6,7 @@ import { EMPTY_LEADERSHIP_SCOPE, type LeadershipScope } from './department-works
 import { isAssignmentActive } from './leadership-assignments';
 import { todayIso } from '@/lib/ethiopian-calendar';
 import { canViewHistory, historicalAccess } from '@/features/historical-data/rules/historicalRules';
+import type { DepartmentKey } from '@/features/historical-data/types/historicalData';
 export const moduleKinds: Record<Phase3Module, readonly Phase3Kind[]> = {
   mezmur: ['song','practice','media'], arts: ['program','rehearsal'], communication: ['message'], secretary: ['meeting','minutes','document','card'],
 };
@@ -18,13 +19,14 @@ export function emptyRecord(kind: Phase3Kind, tenantId: string, id: string, user
 const SHARED_SEGMENTS = new Set(['mezmur-library', 'announcements', 'events', 'tasks']);
 const CHAIRPERSON_HIDDEN_DEPARTMENTS = new Set(['mezmur', 'arts', 'communication', 'secretary']);
 
-export function workspaceAllows(role: User['role'] | undefined, path: string): boolean {
+export function workspaceAllows(role: User['role'] | undefined, path: string, ownHistoryDepartments: readonly DepartmentKey[] = []): boolean {
   const segments = path.split('/').filter(Boolean);
   const segment = segments.at(-1) ?? '';
   const historyIndex = segments.indexOf('history');
   if (historyIndex !== -1) {
     const category = segments[historyIndex + 1];
-    return category === undefined ? canViewHistory(role) : historicalAccess(role).categories.some(item => item === category);
+    return category === undefined || category === 'timeline' || category === 'report'
+      ? canViewHistory(role, ownHistoryDepartments) : historicalAccess(role, ownHistoryDepartments).categories.some(item => item === category);
   }
   if (role === 'teacher' && segments.includes('students')) return false;
   if (SHARED_SEGMENTS.has(segment)) return true;

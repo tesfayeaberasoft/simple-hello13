@@ -6,11 +6,17 @@ import { currentScope, submitOrQueue, useSyncQueue } from '@/lib/sync-queue';
 import { itemsForScope, queueKey, stampItem } from '@/lib/rules/tenant-isolation';
 import { useAuth } from '@/stores/auth';
 import { useUi } from '@/stores/ui';
+import { useDb, tenantSeedData } from '@/stores/db';
+import { useTenant } from '@/stores/tenant';
 import type { SyncItem } from '@/types/models';
 
 beforeEach(async () => {
   useSyncQueue.getState().reset();
   await clear();
+  const school = useTenant.getState().getSchool('bontu');
+  if (!school) throw new Error('Missing test school');
+  useDb.getState().activateTenant(school);
+  useDb.setState({ ...tenantSeedData(school), users: [{ id: 'race-user', username: 'race', fullName: 'ሰብሳቢ', email: '', phone: '', role: 'school_manager', active: true, failedLogins: 0, createdAt: '2026-01-01', tenantId: school.id, schoolSlug: school.slug }], tasks: ['task-1', 'reload-task'].map(id => ({ id, title: id, description: '', assigneeName: 'ሰብሳቢ', assigneeUserId: 'race-user', dueDate: '2026-12-20', status: 'Pending', priority: 'normal', createdAt: '2026-01-01', tenant_id: school.id, schoolSlug: school.slug })) });
   useAuth.getState().setSession('race-user', 'test-token', 'bontu');
   useUi.setState({ simulateOffline: false });
 });

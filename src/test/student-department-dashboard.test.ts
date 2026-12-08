@@ -34,7 +34,8 @@ describe("student and department dashboards", () => {
     expect(assignmentPermissions(mine, DEPTS)).not.toContain("finance.view");
     const nav = sections(mine);
     expect(nav.map((n) => n.label)).toContain(t.studentLeadership.nav.overview);
-    expect(nav.every((n) => n.to === "/department" && n.dept === "d-member" && n.group === "department")).toBe(true);
+    expect(nav.filter((n) => n.key !== "ld-historical").every((n) => n.to === "/department" && n.dept === "d-member" && n.group === "department")).toBe(true);
+    expect(nav.find((n) => n.key === "ld-historical")).toMatchObject({ to: "/history", label: t.history.title, group: "department" });
     expect(t.nav.groups.department).toBe("የክፍል አስተዳደር");
     expect(t.studentLeadership.openDepartment).toBe("የክፍሌን ዳሽቦርድ ክፈት");
     expect(t.studentLeadership.backToStudent).toBe("ወደ ተማሪ ዳሽቦርድ ተመለስ");

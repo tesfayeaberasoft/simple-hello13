@@ -21,12 +21,7 @@ const HEAD_DEPARTMENT: Partial<Record<Role, DepartmentKey>> = {
   mezmur: "mezmur", arts_head: "arts", development_head: "development", development: "development",
 };
 
-/** Who may see which historical categories and departments. Students, teachers and unknown roles see nothing. */
-export function historicalAccess(role: Role | undefined): HistoricalAccess {
-  if (!role) return { categories: [], departments: [] };
-  if (SCHOOL_WIDE.includes(role)) return { categories: [...ALL_CATEGORIES.filter(c => c !== "finance" || financeHistoryAllowed(role)), "closing", ...(role === "secretary" ? [] : ["audit" as const])], departments: null };
-  const dept = HEAD_DEPARTMENT[role];
-  if (!dept) return { categories: [], departments: [] };
+function departmentHistoryCategories(dept: DepartmentKey): HistoryCategory[] {
   const categories: HistoryCategory[] = ["leadership", "departments"];
   if (dept === "membership") categories.unshift("students");
   if (dept === "education") categories.unshift("students", "education");
@@ -34,14 +29,26 @@ export function historicalAccess(role: Role | undefined): HistoricalAccess {
   if (dept === "assets") categories.push("assets");
   categories.push("attendance", "documents");
   if (dept === "finance") categories.push("closing");
-  return { categories, departments: [dept] };
+  return categories;
 }
 
-export const canViewHistory = (role: Role | undefined) => historicalAccess(role).categories.length > 0;
+/** Students need separately validated active assignments; their saved role alone never grants history. */
+export function historicalAccess(role: Role | undefined, ownDepartments: readonly DepartmentKey[] = []): HistoricalAccess {
+  if (!role) return { categories: [], departments: [] };
+  if (SCHOOL_WIDE.includes(role)) return { categories: [...ALL_CATEGORIES.filter(c => c !== "finance" || financeHistoryAllowed(role)), "closing", ...(role === "secretary" ? [] : ["audit" as const])], departments: null };
+  const dept = HEAD_DEPARTMENT[role];
+  if (dept) return { categories: departmentHistoryCategories(dept), departments: [dept] };
+  if (role !== "student") return { categories: [], departments: [] };
+  const departments = [...new Set(ownDepartments)].filter((item): item is DepartmentKey => item !== "custom");
+  const categories = departments.flatMap(departmentHistoryCategories).filter((item, index, all) => all.indexOf(item) === index);
+  return { categories, departments };
+}
+
+export const canViewHistory = (role: Role | undefined, ownDepartments: readonly DepartmentKey[] = []) => historicalAccess(role, ownDepartments).categories.length > 0;
 
 /** Keeps only records of the active school and the departments the role may review. */
 export function scopeDataset(data: HistoricalDataset, ctx: HistoricalContext): HistoricalDataset {
-  const access = historicalAccess(ctx.role);
+  const access = historicalAccess(ctx.role, ctx.ownDepartments);
   const own = <T extends { tenantId: string; schoolSlug: string }>(rows: T[]) =>
     rows.filter((r) => r.tenantId === ctx.tenantId && r.schoolSlug === ctx.schoolSlug);
   const dept = <T extends { department: DepartmentKey }>(rows: T[]) =>

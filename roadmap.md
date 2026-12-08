@@ -1,11 +1,60 @@
 # SSMS Roadmap
 
+## Current request: tenant-login tests and department year alignment — 2026-12-08
+- [ ] Fix the four tenant-login regressions using a school-owned active academic year
+- [ ] Connect academic/budget-year visibility, finance filtering, and closed-year enforcement across department pages
+- [ ] Add focused regressions and run the full Vitest suite; inspect automatic compilation
+- [ ] Verify signed-in year closing and department pages at 390/768/1440px with no horizontal overflow
+- [ ] Commit the completed changes
+
+## Current request: desktop form and content-fitted detail windows — 2026-12-08
+- [x] Capture actual 390/768/1440px registration-window baseline
+- [x] Apply shared desktop-only attendance-width forms and content-fitted inspection windows without changing tablet/phone sizing or domain workflows
+- [x] Add two interaction regressions; full Vitest 525/525 passed and automatic compilation reports build OK
+- [x] Verify signed-in registration/event/announcement/task forms and finance details at 390/768/1440px; preserved 390px phone and 672px tablet registration widths, 896px desktop forms, no horizontal overflow; verify teacher reference and student attendance at 896px
+- [x] Save repeatable browser checks and commit focused presentation changes
+- [ ] Independent TypeScript/production commands are prohibited by this environment; report automatic compilation only
+
+## Current request: shared horizontal tab scrolling — 2026-12-08
+- [x] Add shared edge controls, smooth scrolling, native touch/trackpad and mouse drag to all existing horizontal navigation strips
+- [x] Preserve navigation, scoped workflows and dictionaries; six interaction regressions and full Vitest 523/523 passed
+- [x] Verify signed-in 390/768/1440px strips and zero page overflow; automatic compilation build OK; commit
+- [ ] Independent TypeScript/production-build commands remain prohibited by this environment; only automatic compilation results are available
+
+
+## Current request: Education-head task menu and teacher delivery — 2026-12-07
+- [x] Add the ተግባር destination to the Education & Training Head workspace without changing desktop-flat/mobile-grouped navigation
+- [x] Create tenant-scoped tasks for active student-selected and external teachers and deliver status updates to their ተግባር page offline-first
+- [x] Preserve historical data, role/menu rules, appointment lifecycle and the multiple-appointment setting with regressions; full Vitest 517/517
+- [x] Verify signed-in creation/offline readback/teacher status updates at 390/768/1440px with zero horizontal overflow; automatic compilation build OK; commit
+- [ ] Independent TypeScript/production-build results: blocked by environment prohibition on manual checks; only automatic build OK available
+
+## Previous request: demo history, student heads and teacher appointments — 2026-12-07
+- [ ] Populate isolated demo history for Membership, Communication, Secretary and Arts
+- [ ] Ensure every demo department head is a registered student, including Finance and Assets
+- [ ] Enable scoped Education-head task assignment to active student and external teachers
+- [ ] Enforce the multiple-appointment setting for student teaching appointments at write/replay boundaries
+- [ ] Add regressions, run full Vitest, inspect automatic compilation, verify signed-in 390/768/1440px flows and commit
+
+## Current request: Asset student-head menus and scoped history — 2026-12-07
+- [ ] Give active Asset student heads exactly dashboard, assets, tasks and reports destinations with working scoped views
+- [ ] Add Historical Data navigation and direct-route access limited to each active student head's assigned departments and school
+- [ ] Preserve Finance/external-teacher menus and desktop-flat/mobile-grouped navigation; add regressions and run the full suite
+- [ ] Verify signed-in 390/768/1440px navigation, scoped history and zero overflow; inspect compilation and commit
+
+## Current request: Finance student-head workspace — 2026-12-07
+- [x] Replace fragmented Finance navigation with dashboard, Finance, tasks and reports; reuse existing scoped pages
+- [x] Cover Finance destinations, active selection, tenant isolation and return-to-student behavior; full Vitest 486/486
+- [x] Verify signed-in 390/768/1440px navigation, all Finance tabs, report reload and safe income dialogs; automatic compilation build OK; commit focused changes
+
 ## Current request: finish Historical Data Part 4 — 2026-12-07
 - [x] Identify and fix the HistoricalReport School.schoolName compilation error
-- [ ] Audit and complete scoped timeline, period reports, print/PDF and genuine XLSX export
-- [ ] Complete tenant/user-scoped offline, cached-record, pending-change and last-sync status
-- [ ] Add Part 4 permission, tenant-isolation, calendar, report/export and sync regressions; run full tests
-- [ ] Verify all four history formats at 390/768/1440px, inspect automatic compilation and commit
+- [x] Fix legacy history deep links incorrectly treating `history` as a school slug
+- [x] Re-test scoped Timeline and Report access, print/PDF and genuine XLSX download
+- [x] Complete tenant/user-scoped offline, cached-record, pending-change and last-sync status
+- [x] Add Part 4 permission, tenant-isolation, calendar, report/export and sync regressions; full Vitest 466/466
+- [x] Verify Dashboard, Table, Timeline and Report at 390/768/1440px with zero horizontal overflow and safe dialogs
+- [x] Inspect automatic TypeScript/production compilation (build OK) and create the final frontend commit
 
 ## Current request: finish Historical Data Part 3 — 2026-12-07
 - [x] Fix reported compilation errors; automatic compilation reports build OK

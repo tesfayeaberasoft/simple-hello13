@@ -4,7 +4,7 @@ import type { User } from "@/types/models";
 /** Slugs that collide with platform or legacy root routes and can never be a school's URL. */
 export const RESERVED_SLUGS = [
   "system-admin", "login", "api", "admin", "dashboard", "students", "attendance", "finance", "assets",
-  "arts", "communication", "secretary", "classes", "events", "tasks", "notifications", "departments", "mezmur", "mezmur-library", "reports", "profile", "settings",
+  "arts", "communication", "secretary", "classes", "events", "tasks", "notifications", "departments", "mezmur", "mezmur-library", "reports", "history", "profile", "settings",
 ];
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

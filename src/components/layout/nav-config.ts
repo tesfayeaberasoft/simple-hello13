@@ -138,6 +138,7 @@ export const EDUCATION_NAV: NavItem[] = [
   { key: "e-timetable", to: "/education", tab: "timetable", label: de.timetable, short: de.timetableShort, icon: CalendarDays, perm: "education.view", accent: "teal", group: "academic" },
   { key: "e-attendance", to: "/education", tab: "attendance", label: de.attendance, short: de.attendanceShort, icon: ClipboardCheck, perm: "education.view", accent: "success", group: "academic" },
   { key: "e-scores", to: "/education", tab: "scores", label: de.scores, short: de.scoresShort, icon: NotebookPen, perm: "education.view", accent: "gold", group: "academic" },
+  { key: "tasks", to: "/tasks", label: t.nav.tasks, short: t.nav.tasks, icon: ListTodo, perm: "tasks.view", accent: "lime", group: "operations" },
 ];
 
 /** Department pages that live in a head's own workspace, never in these roles' menus. */
@@ -196,7 +197,7 @@ export function navFor(role: Role | undefined, externalTeacher = false): NavItem
     return [...MEMBERSHIP_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
   }
   if (role === "education_head") {
-    return [...EDUCATION_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role)];
+    return [...EDUCATION_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role).filter(item => item.key !== 'tasks')];
   }
   if (role === "teacher") {
     return [...TEACHER_NAV.filter((item) => can(role, item.perm)), ...sharedNavFor(role, externalTeacher)];
@@ -231,20 +232,34 @@ export function leadershipNavFor(assignment: RoleHolder | undefined, departments
   const key = departmentKey(department);
   if (!key) return [];
   const role = DEPARTMENT_ROLES[key];
-  const own = navFor(role).filter(item => !(SHARED_NAV_KEYS as readonly string[]).includes(item.key) && item.key !== 'reports' && item.key !== 'history');
-  const tabs = key === 'finance' ? ['overview','ledger','transfers','contributions','reconciliation','review'] as const
-    : key === 'assets' ? ['inventory','categories','issues','maintenance','allocations','history'] as const : null;
-  const operational: NavItem[] = tabs ? tabs.map(tab => ({
-    key: `${key}-${tab}`, to: key === 'finance' ? '/finance' : '/assets', tab,
-    label: key === 'finance' ? t.finance[tab as keyof Pick<typeof t.finance, 'overview'|'ledger'|'transfers'|'contributions'|'reconciliation'|'review'>] : t.assets[tab as keyof Pick<typeof t.assets, 'inventory'|'categories'|'issues'|'maintenance'|'allocations'|'history'>],
-    short: key === 'finance' ? t.nav.finance : t.nav.assets, icon: key === 'finance' ? Wallet : Package,
-    perm: key === 'finance' ? 'finance.view' : 'assets.view', accent: 'brand', group: 'department',
-  })) : own;
+  const historyItem: NavItem = {
+    key: 'ld-historical', to: '/history', label: t.history.title, short: t.history.short,
+    icon: History, perm: 'history.view', accent: 'gold', group: 'department',
+  };
+  if (key === 'finance' || key === 'assets') {
+    const destinations: Array<{ key: string; tab: string; label: string; icon: LucideIcon; perm: Permission }> = key === 'finance' ? [
+      { key: 'ld-finance-dashboard', tab: 'dashboard', label: t.nav.dashboard, icon: LayoutDashboard, perm: 'dashboard.view' },
+      { key: 'ld-finance', tab: 'finance-overview', label: t.nav.finance, icon: Wallet, perm: 'finance.view' },
+      { key: 'ld-finance-tasks', tab: 'department-tasks', label: t.nav.tasks, icon: ListTodo, perm: 'tasks.view' },
+      { key: 'ld-report', tab: 'department-report', label: t.nav.reports, icon: BarChart3, perm: 'reports.view' },
+    ] : [
+      { key: 'ld-assets-dashboard', tab: 'dashboard', label: t.nav.dashboard, icon: LayoutDashboard, perm: 'dashboard.view' },
+      { key: 'ld-assets', tab: 'assets-overview', label: t.nav.assets, icon: Package, perm: 'assets.view' },
+      { key: 'ld-assets-tasks', tab: 'department-tasks', label: t.nav.tasks, icon: ListTodo, perm: 'tasks.view' },
+      { key: 'ld-report', tab: 'department-report', label: t.nav.reports, icon: BarChart3, perm: 'reports.view' },
+    ];
+    return [...destinations.filter(item => can(role, item.perm)).map((item): NavItem => ({
+      ...item, to: '/department', dept, short: item.label, group: 'department', accent: 'brand',
+    })), historyItem];
+  }
+  const own = navFor(role).filter(item => (!(SHARED_NAV_KEYS as readonly string[]).includes(item.key) || key === 'education' && item.key === 'tasks') && item.key !== 'reports' && item.key !== 'history');
+  const operational: NavItem[] = own;
   const mapped = operational.map((item, index): NavItem => ({
     ...item, key: `ld-${item.key}`, to: '/department', group: 'department', dept,
     label: index === 0 ? t.studentLeadership.nav.overview : item.label,
     short: index === 0 ? t.studentLeadership.nav.overview : item.label,
     ...(item.to === '/attendance' ? { tab: 'membership-attendance' } : {}),
+    ...(item.to === '/tasks' ? { tab: 'department-tasks' } : {}),
     ...(key === 'development' && item.key === 'development' ? { tab: 'projects' } : {}),
   }));
   const announcementItem: NavItem[] = assignmentPermissions(assignment, departments).includes('communication.announcements.manage') ? [{
@@ -252,7 +267,7 @@ export function leadershipNavFor(assignment: RoleHolder | undefined, departments
     icon: Megaphone, perm: 'announcements.create_department', accent: 'orange', group: 'department',
   }] : [];
   return [...mapped, ...announcementItem, { key: 'ld-report', to: '/department', tab: 'department-report', dept,
-    label: t.nav.reports, short: t.nav.reports, icon: BarChart3, perm: 'reports.view', accent: 'teal', group: 'department' }];
+    label: t.nav.reports, short: t.nav.reports, icon: BarChart3, perm: 'reports.view', accent: 'teal', group: 'department' }, historyItem];
 }
 
 function backToStudentNav(): NavItem {

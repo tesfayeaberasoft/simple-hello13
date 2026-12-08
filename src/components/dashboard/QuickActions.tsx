@@ -48,10 +48,10 @@ export function QuickHost({ action, title, onDone, onSwitch }: { action: string;
   }
 }
 
-function Shell({ title, hint, onDone, children }: { title: string; hint: string; onDone: () => void; children: React.ReactNode }) {
+function Shell({ title, hint, onDone, children, sizing = "detail" }: { title: string; hint: string; onDone: () => void; children: React.ReactNode; sizing?: "form" | "detail" }) {
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onDone(); }}>
-      <SafeDialogContent>
+      <SafeDialogContent sizing={sizing}>
         <DialogHeader className={safeDialog.header}><DialogTitle>{title}</DialogTitle><DialogDescription>{hint}</DialogDescription></DialogHeader>
         <DialogBody className="space-y-5">{children}</DialogBody>
         <DialogFooter className={safeDialog.footer}><Button variant="outline" onClick={onDone}>{t.actions.close}</Button></DialogFooter>
@@ -81,11 +81,11 @@ function MyProfile({ onDone }: { onDone: () => void }) {
 function MyAttendance({ onDone }: { onDone: () => void }) {
   const user = useCurrentUser(); const db = useDb(); const d = t.dashboard;
   const id = user?.studentId;
-  if (!id) return <Shell title={d.qa.myAttendance} hint={d.myAttendanceHint} onDone={onDone}><EmptyState title={d.noStudent} /></Shell>;
+  if (!id) return <Shell sizing="form" title={d.qa.myAttendance} hint={d.myAttendanceHint} onDone={onDone}><EmptyState title={d.noStudent} /></Shell>;
   const sum = studentSummary(db.attendanceSessions, id);
   const recent = db.attendanceSessions.filter((s) => s.records.some((r) => r.studentId === id)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
   return (
-    <Shell title={d.qa.myAttendance} hint={d.myAttendanceHint} onDone={onDone}>
+    <Shell sizing="form" title={d.qa.myAttendance} hint={d.myAttendanceHint} onDone={onDone}>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {([[at.present, sum.present], [at.absent, sum.absent], [at.late, sum.late], [at.percent, `${Math.round(sum.percent)}%`]] as const).map(([k, v]) => (
           <div key={k} className="rounded-xl bg-muted p-3 text-center"><dt className="truncate text-[11px] text-muted-foreground">{k}</dt><dd className="font-display text-xl font-bold text-navy">{v}</dd></div>
@@ -113,7 +113,7 @@ function MyClasses({ onDone, onSwitch }: { onDone: () => void; onSwitch: (action
   if (!user) return null;
   const classes = db.classes.filter((c) => c.teacherIds.includes(user.id) || user.classIds?.includes(c.id));
   return (
-    <Shell title={d.qa.myClasses} hint={d.myClassesHint} onDone={onDone}>
+    <Shell sizing="form" title={d.qa.myClasses} hint={d.myClassesHint} onDone={onDone}>
       {classes.length ? (
         <ul className="space-y-2">
           {classes.map((c) => {

@@ -1,3 +1,4 @@
+import { ScrollableStrip } from "@/components/common/ScrollableStrip";
 import { isValidElement, useId, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { rowOpen } from '@/components/common/clickable';
@@ -21,14 +22,14 @@ export function Action({children,onClick,disabled=false}: {children:ReactNode;on
 
 /** Create/edit form: centered modal on tablet/desktop, bottom sheet on phones. */
 export function Editor({title,close,submit,busy,children}: {title:string;close:()=>void;submit:()=>Promise<void>|void;busy:boolean;children:ReactNode}) {
- return <Dialog open onOpenChange={v=>{if(!v&&!busy)close();}}><SafeDialogContent><DialogHeader className={safeDialog.header}><DialogTitle>{title}</DialogTitle><DialogDescription>{f.formHint}</DialogDescription></DialogHeader>
+ return <Dialog open onOpenChange={v=>{if(!v&&!busy)close();}}><SafeDialogContent sizing="form"><DialogHeader className={safeDialog.header}><DialogTitle>{title}</DialogTitle><DialogDescription>{f.formHint}</DialogDescription></DialogHeader>
  <form className="flex min-h-0 flex-1 flex-col" onSubmit={e=>{e.preventDefault();if(!busy)void submit();}}><DialogBody className="space-y-4">{children}</DialogBody>
  <DialogFooter className={safeDialog.footer}><Button type="button" variant="outline" className="tap min-h-11 flex-1 md:flex-none" disabled={busy} onClick={close}>{f.cancel}</Button><Button className="tap min-h-11 flex-1 md:flex-none" disabled={busy}>{busy?f.saving:f.save}</Button></DialogFooter></form></SafeDialogContent></Dialog>;
 }
 
 /** Active/idle styles for module tab pills (horizontal scroll on phones). */
 export function TabPills<T extends string>({tabs,value,onChange,label,labels}: {tabs:readonly T[];value:T;onChange:(v:T)=>void;label:string;labels:Record<T,string>}) {
- return <nav className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0" aria-label={label}>{tabs.map(tab=><button key={tab} type="button" className={cn('tap press min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors',tab===value?'border-primary bg-primary text-primary-foreground shadow-glow':'border-border bg-card text-navy hover:border-border-warm hover:bg-accent')} aria-current={tab===value?'page':undefined} onClick={()=>onChange(tab)}>{labels[tab]}</button>)}</nav>;
+ return <ScrollableStrip label={label}>{tabs.map(tab=><Button variant="outline" key={tab} type="button" className={cn('tap press min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors',tab===value?'border-primary bg-primary text-primary-foreground shadow-glow':'border-border bg-card text-navy hover:border-border-warm hover:bg-accent')} aria-current={tab===value?'page':undefined} onClick={()=>onChange(tab)}>{labels[tab]}</Button>)}</ScrollableStrip>;
 }
 
 export type RecordRow = {
@@ -71,7 +72,7 @@ const filled=(c:ReactNode)=>c!==null&&c!==undefined&&c!==false&&c!=='';
 /** Built-in detail modal: every column as a labelled field, the row's actions underneath. */
 function RecordDetail({headers,row,hasActions,onClose}:{headers:string[];row:RecordRow;hasActions:boolean;onClose:()=>void}) {
  const last=headers.length-1;const fields=hasActions?row.cells.slice(0,-1):row.cells;const action=hasActions?row.cells[last]:null;
- return <Dialog open onOpenChange={v=>{if(!v)onClose();}}><SafeDialogContent><DialogHeader className={safeDialog.header}><DialogTitle className="break-words [overflow-wrap:anywhere]">{row.cells[0]}</DialogTitle><DialogDescription>{t.detail.hint}</DialogDescription></DialogHeader><DialogBody>
+ return <Dialog open onOpenChange={v=>{if(!v)onClose();}}><SafeDialogContent sizing="detail"><DialogHeader className={safeDialog.header}><DialogTitle className="break-words [overflow-wrap:anywhere]">{row.cells[0]}</DialogTitle><DialogDescription>{t.detail.hint}</DialogDescription></DialogHeader><DialogBody>
  <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">{fields.map((c,i)=><div key={i} className="min-w-0 rounded-xl bg-muted/60 p-3"><dt className="text-[11px] font-medium text-muted-foreground">{headers[i]}</dt><dd className="mt-0.5 min-w-0 break-words text-sm text-navy [overflow-wrap:anywhere]">{filled(c)?c:'—'}</dd></div>)}</dl>
  </DialogBody>{filled(action)&&action!=='—'&&<DialogFooter className={safeDialog.footer} onClick={e=>{if((e.target as HTMLElement).closest('button'))onClose();}}>{action}</DialogFooter>}
  </SafeDialogContent></Dialog>;

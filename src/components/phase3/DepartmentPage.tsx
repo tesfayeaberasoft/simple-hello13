@@ -15,6 +15,7 @@ import { useCurrentUser, useCan } from "@/hooks/use-session";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/common/PageHeader";
+import { OperationalPeriodNotice } from "@/components/common/OperationalPeriodNotice";
 import { StatCard } from "@/components/common/StatCard";
 import { Fab } from "@/components/common/Fab";
 import { SearchInput } from "@/components/common/SearchInput";
@@ -249,6 +250,7 @@ export function DepartmentPage({ module, quick }: { module: Phase3Module; quick?
                 </>
               }
             />
+            <OperationalPeriodNotice />
             {tab === "home" ? (
               <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

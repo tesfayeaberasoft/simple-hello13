@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { leadershipNavFor } from '@/components/layout/nav-config';
-import { departmentNavActive, developmentView } from '@/lib/rules/department-navigation';
+import { assetDepartmentView, departmentNavActive, developmentView, financeDepartmentView } from '@/lib/rules/department-navigation';
 import { departmentWorkspaceActor, workspaceAssignments, DEPARTMENT_ROLES } from '@/lib/rules/department-workspace';
 import { can, type Permission } from '@/lib/permissions';
 import { emptyRecord } from '@/lib/rules/phase3';
@@ -23,9 +23,9 @@ const holder = (key: DepartmentKey): RoleHolder & { departmentId: string } => ({
   roleTitle: 'ኃላፊ', meetingsHeld: 0, meetingsAttended: 0 });
 const cases: Array<[DepartmentKey, string[], Permission]> = [
   ['membership', ['', 'members', 'membership-attendance', 'followUp', 'lifecycle', 'department-report'], 'membership.manage'],
-  ['education', ['', 'teachers', 'timetable', 'attendance', 'scores', 'department-report'], 'education.manage'],
-  ['finance', ['overview', 'ledger', 'transfers', 'contributions', 'reconciliation', 'review', 'department-report'], 'finance.record'],
-  ['assets', ['inventory', 'categories', 'issues', 'maintenance', 'allocations', 'history', 'department-report'], 'assets.manage'],
+  ['education', ['', 'teachers', 'timetable', 'attendance', 'scores', 'department-tasks', 'department-report'], 'education.manage'],
+  ['finance', ['dashboard', 'finance-overview', 'department-tasks', 'department-report'], 'finance.record'],
+  ['assets', ['dashboard', 'assets-overview', 'department-tasks', 'department-report'], 'assets.manage'],
   ['development', ['', 'projects', '', 'department-report'], 'development.manage'],
   ['mezmur', ['', 'songs', 'practices', 'media', '', 'department-report'], 'mezmur.manage'],
   ['arts', ['', 'programs', 'rehearsals', 'completed', '', 'department-report'], 'arts.manage'],
@@ -34,6 +34,47 @@ const cases: Array<[DepartmentKey, string[], Permission]> = [
 ];
 
 describe('assigned department operational capabilities', () => {
+  it.each([
+    [undefined, 'dashboard', 'ld-finance-dashboard'],
+    ['overview', 'dashboard', 'ld-finance-dashboard'],
+    ['dashboard', 'dashboard', 'ld-finance-dashboard'],
+    ['finance-overview', 'finance', 'ld-finance'],
+    ['ledger', 'finance', 'ld-finance'],
+    ['transfers', 'finance', 'ld-finance'],
+    ['contributions', 'finance', 'ld-finance'],
+    ['reconciliation', 'finance', 'ld-finance'],
+    ['review', 'finance', 'ld-finance'],
+    ['department-tasks', 'tasks', 'ld-finance-tasks'],
+    ['department-report', 'reports', 'ld-report'],
+  ])('resolves Finance tab %s to its page and exactly one destination', (tab, view, destination) => {
+    const dept = department('finance');
+    const nav = leadershipNavFor(holder('finance'), [dept], today);
+    expect(financeDepartmentView(tab)).toBe(view);
+    expect(nav.filter(item => departmentNavActive(item.tab, tab, item.dept, dept.id)).map(item => item.key)).toEqual([destination]);
+  });
+  it.each([
+    [undefined, 'dashboard', 'ld-assets-dashboard'],
+    ['overview', 'dashboard', 'ld-assets-dashboard'],
+    ['dashboard', 'dashboard', 'ld-assets-dashboard'],
+    ['assets-overview', 'assets', 'ld-assets'],
+    ['inventory', 'assets', 'ld-assets'],
+    ['categories', 'assets', 'ld-assets'],
+    ['issues', 'assets', 'ld-assets'],
+    ['maintenance', 'assets', 'ld-assets'],
+    ['allocations', 'assets', 'ld-assets'],
+    ['history', 'assets', 'ld-assets'],
+    ['department-tasks', 'tasks', 'ld-assets-tasks'],
+    ['department-report', 'reports', 'ld-report'],
+  ])('resolves Asset tab %s to its page and exactly one destination', (tab, view, destination) => {
+    const dept = department('assets');
+    const nav = leadershipNavFor(holder('assets'), [dept], today);
+    expect(assetDepartmentView(tab)).toBe(view);
+    expect(nav.filter(item => departmentNavActive(item.tab, tab, item.dept, dept.id)).map(item => item.key)).toEqual([destination]);
+  });
+  it('gives an Asset student head the four operational labels plus scoped history', () => {
+    const nav = leadershipNavFor(holder('assets'), [department('assets')], today);
+    expect(nav.map(item => item.label)).toEqual(['ዳሽቦርድ', 'ንብረት', 'ተግባራት', 'ሪፖርቶች', 'ታሪካዊ መረጃ']);
+  });
   it('selects only Development home and renders its dashboard with no tab', () => {
     const nav = leadershipNavFor(holder('development'), [department('development')], today);
     expect(nav.filter(item => item.to === '/department' && departmentNavActive(item.tab, undefined, item.dept, 'dept-development')).map(item => item.key)).toEqual(['ld-dashboard']);
@@ -52,9 +93,10 @@ describe('assigned department operational capabilities', () => {
   it.each(cases)('%s exposes all its operational destinations under the selected department', (key, tabs, permission) => {
     const dept = department(key), assignment = holder(key);
     const nav = leadershipNavFor(assignment, [dept], today);
-    expect(nav.map(item => item.tab ?? '')).toEqual(tabs);
-    expect(nav.filter(item => item.key !== 'ld-announcements').every(item => item.to === '/department' && item.dept === dept.id)).toBe(true);
-    expect(nav.map(item => item.key)).not.toEqual(expect.arrayContaining(['ld-members','ld-tasks','ld-schedule','ld-reports','ld-history']));
+    expect(nav.filter(item => item.key !== 'ld-historical').map(item => item.tab ?? '')).toEqual(tabs);
+    expect(nav.filter(item => !['ld-announcements', 'ld-historical'].includes(item.key)).every(item => item.to === '/department' && item.dept === dept.id)).toBe(true);
+    expect(nav.find(item => item.key === 'ld-historical')).toMatchObject({ to: '/history', label: 'ታሪካዊ መረጃ', group: 'department' });
+    expect(nav.map(item => item.key)).not.toEqual(expect.arrayContaining(['ld-members','ld-schedule','ld-reports','ld-history']));
     const actor = departmentWorkspaceActor(user, [assignment], [dept], tenant, today, dept.id);
     expect(actor?.role).toBe(DEPARTMENT_ROLES[key]);
     expect(can(actor?.role, permission)).toBe(true);

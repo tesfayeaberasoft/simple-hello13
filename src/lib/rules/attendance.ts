@@ -2,6 +2,23 @@ import type { AttendanceSession, AttendanceSource, AttendanceStatus, LessonSched
 
 const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
+/** Monday-first order shown in the attendance session picker. */
+export const SESSION_DAYS: Weekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+export function weekdayOfDate(date: string): Weekday | undefined {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? undefined : WEEKDAYS[parsed.getUTCDay()];
+}
+
+export function validSessionTime(time: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+}
+
+/** Stored name for a manually chosen day + time session, e.g. "ሰኞ · 09:00". */
+export function manualSessionName(day: Weekday, time: string, dayLabels: Record<Weekday, string>): string {
+  return `${dayLabels[day]} · ${time}`;
+}
+
 /** Dynamic attendance choices come only from this school's configured lessons on the selected date. */
 export function attendanceScheduleOptions(
   lessons: readonly LessonSchedule[],

@@ -1,5 +1,6 @@
 import type { HistoryMutation } from "@/features/historical-data/types/part2";
 import type { TeacherInput } from "@/lib/rules/teacher-registration";
+import type { TaskInput } from '@/lib/rules/tasks';
 import type { SchoolClass } from "@/types/models";
 import type { ScorePublication } from '@/lib/rules/score-publication';
 import type { Phase3Mutation } from "@/types/phase3";
@@ -20,7 +21,7 @@ import { checkTenantLogin, findAssignedManager } from "@/lib/rules/login";
 import { DEMO_PASSWORD } from "@/data/mock";
 import { t } from "@/i18n";
 import { uuid } from "@/lib/format";
-import type { Announcement, Assessment, AttendanceRecord, AttendanceSession, AttendanceSource, OrganizationChange, AssetIssue, LessonSchedule, TaskStatus, User } from "@/types/models";
+import type { Announcement, Assessment, AttendanceRecord, AttendanceSession, AttendanceSource, OrganizationChange, AssetIssue, LessonSchedule, TaskStatus, User, Weekday } from "@/types/models";
 import type { Student } from "@/types/models";
 import type { LeadershipAssignment, LeadershipPolicy, LeadershipPosition } from "@/features/leadership/types/leadership.types";
 import type { ReturnInput } from "@/lib/rules/assets";
@@ -355,11 +356,15 @@ route("PATCH", "/attendance/sessions/:id", (params, body) => {
   return r.ok ? okR(null) : errR(r.error);
 });
 
+route('POST', '/tasks', (_, body) => {
+  const result = useDb.getState().addTask(body as TaskInput);
+  return result.ok ? okR(result.value, 201) : errR(result.error, 403);
+});
 route("PATCH", "/tasks/:id/status", (p, body) => {
   const db = useDb.getState();
   if (!db.tasks.some((x) => x.id === p["id"])) return errR(t.errors.notFound, 404);
-  db.updateTaskStatus(p["id"] ?? "", (body as { status: TaskStatus }).status);
-  return okR(null);
+  const result = db.updateTaskStatus(p["id"] ?? "", (body as { status: TaskStatus }).status);
+  return result.ok ? okR(null) : errR(result.error, 403);
 });
 
 route("POST", "/assets/issues", (_, body) => {
@@ -417,6 +422,8 @@ export interface AttendanceInput {
   date: string;
   sessionName: string;
   scheduleId?: string;
+  day?: Weekday;
+  time?: string;
   records: AttendanceRecord[];
   clientUuid?: string;
 }
@@ -490,6 +497,7 @@ export const api = {
     correct: (data: AttendanceCorrectionInput, key: string) => request("PATCH", `/attendance/sessions/${encodeURIComponent(data.id)}`, data, key),
   },
   tasks: {
+    create: (data: TaskInput, clientUuid: string) => request('POST', '/tasks', { ...data, clientUuid }, clientUuid),
     updateStatus: (id: string, status: TaskStatus, clientUuid?: string) =>
       request<null>("PATCH", `/tasks/${encodeURIComponent(id)}/status`, { status }, clientUuid),
   },

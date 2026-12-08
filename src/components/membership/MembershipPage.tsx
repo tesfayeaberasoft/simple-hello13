@@ -5,6 +5,7 @@ import { AlertTriangle, Archive, BookOpen, Contact, KeyRound, RotateCcw, UserChe
 import { useDb, type NewStudent } from "@/stores/db";
 import { useCan } from "@/hooks/use-session";
 import { PageHeader } from "@/components/common/PageHeader";
+import { OperationalPeriodNotice } from "@/components/common/OperationalPeriodNotice";
 import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { RequirePerm } from "@/components/common/RequirePerm";
@@ -89,6 +90,7 @@ function Membership() {
       <PageHeader title={tab === "dashboard" ? dm.home : TITLES[tab]} description={tab === "dashboard" ? m.description : tab === "lifecycle" ? ml.membershipHistory : m.views[tab]} icon={Contact} actions={manage && tab === "members" ? (
         <Button className="tap hidden min-h-11 md:inline-flex" onClick={openNew}><Plus className="h-4 w-4" />{m.register}</Button>
       ) : undefined} />
+      <OperationalPeriodNotice />
 
       {tab === "dashboard" && (
         <>

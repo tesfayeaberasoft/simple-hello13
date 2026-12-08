@@ -33,7 +33,7 @@ describe("role-isolated navigation", () => {
     expect(homeNavPath("membership_head")).toBe("/membership");
   });
   it("education head keeps its workspace plus shared pages, never the teacher's", () => {
-    expect(keys("education_head")).toEqual(["e-home", "e-teachers", "e-timetable", "e-attendance", "e-scores", "events", "tasks", "mezmur", "announcements", "history"]);
+    expect(keys("education_head")).toEqual(["e-home", "e-teachers", "e-timetable", "e-attendance", "e-scores", "tasks", "events", "mezmur", "announcements", "history"]);
     expect(keys("education_head")).not.toContain("dashboard");
     expect(primaryNavFor("education_head").every((n) => n.key.startsWith("e-"))).toBe(true);
     expect(homeRouteForRole("education_head")).toBe("/$schoolSlug/education");

@@ -6,7 +6,9 @@ import { academicYearOf } from "@/features/historical-data/rules/historicalRules
 import type { PeriodKind } from "@/features/historical-data/types/part3";
 import { toast } from "sonner";
 import { cleanOrphanDepartmentHeads } from "@/lib/rules/department-head-cleanup";
-import { externalTeacherUsername, resolveExternalTeacherUsername, studentTeacherIdentity, studentTeachingActor } from "@/lib/rules/teacher-registration";
+import { externalTeacherUsername, resolveExternalTeacherUsername, studentTeacherIdentity, studentTeachingActor, studentTeachingAppointmentBlocked } from "@/lib/rules/teacher-registration";
+import { seedDemoDepartmentHeads } from '@/lib/rules/demo-department-heads';
+import { taskManageAllowed, taskRecipients, taskVisibleToUser, type TaskInput } from '@/lib/rules/tasks';
 import type { Phase3Record } from "@/types/phase3";
 import type { MembershipEnrollment, MembershipEvent, StudentDocument } from "@/features/membership/types/membership.types";
 import type { LeadershipAssignment, LeadershipPolicy, LeadershipPosition } from "@/features/leadership/types/leadership.types";
@@ -29,7 +31,8 @@ import * as seed from "@/data/mock";
 import { t } from "@/i18n";
 import { baseStudentUsername, isValidUsername, normalizeUsername, studentUsername, takenUsernames, uniqueUsername } from "@/lib/rules/student-username";
 import { uuid } from "@/lib/format";
-import { todayIso } from "@/lib/ethiopian-calendar";
+import { academicYearDates, todayIso } from "@/lib/ethiopian-calendar";
+import { addAcademicPeriod, applyAcademicPeriodStatus, stripSeedAcademicYears } from "@/lib/rules/academic-periods";
 import {
   buildReversal,
   effectForType,
@@ -43,7 +46,7 @@ import {
   validateReturn,
   type ReturnInput,
 } from "@/lib/rules/assets";
-import { attendanceScheduleOptions, attendanceSessionName, attendanceSource, attendanceRoster, findSessionConflict } from "@/lib/rules/attendance";
+import { attendanceScheduleOptions, attendanceSessionName, manualSessionName, SESSION_DAYS, validSessionTime, attendanceSource, attendanceRoster, findSessionConflict } from "@/lib/rules/attendance";
 import type { AttendanceInput } from "@/services/api";
 import { activatePhase2Samples } from "@/lib/rules/phase2-seed";
 import { completeReportSamples, restoreReportSamples } from "@/lib/rules/report-seed";
@@ -254,6 +257,8 @@ function rawTenantSeedData(
     leadershipPolicies: [],
     leadershipAssignments: [],
     users: manager ? [{ ...manager, tenantId }] : [],
+    // New schools never inherit another school's academic years; they add their own in Year closing.
+    academicYears: [],
     // New schools start without classes; the chairperson creates their own names and levels.
     classes: [],
     lessonSchedules: [],
@@ -468,6 +473,7 @@ export function tenantSeedData(school: (Pick<School, "slug" | "schoolName"> & Pa
   if (school && !isDemoTenant(school.slug)) data.phase3Records = [];
   else seedPhase3(data, tenantId);
   if (school && isDemoTenant(school.slug)) completeReportSamples(data, tenantId, school.slug);
+  seedDemoDepartmentHeads(data, tenantId, schoolSlug);
   return data;
 }
 
@@ -584,7 +590,7 @@ interface DbActions {
   acknowledgeExpense: (id: string) => void;
 
   // Assets
-  addAsset: (a: Omit<Asset, "id" | "code">) => void;
+  addAsset: (a: Omit<Asset, "id" | "code">) => Result<Asset>;
   updateAsset: (id: string, patch: Partial<Asset>) => void;
   addAssetCategory: (c: Omit<AssetCategory, "id">) => void;
   issueAsset: (input: Omit<AssetIssue, "id" | "returnedQuantity" | "damagedOnReturn" | "missingOnReturn" | "status">) => Result<AssetIssue>;
@@ -614,8 +620,8 @@ interface DbActions {
   // Events, tasks, announcements
   addEvent: (e: Omit<SchoolEvent, "id">) => void;
   updateEvent: (id: string, patch: Partial<SchoolEvent>) => void;
-  addTask: (tk: Omit<Task, "id" | "createdAt">) => void;
-  updateTaskStatus: (id: string, status: TaskStatus) => void;
+  addTask: (tk: TaskInput) => Result<Task>;
+  updateTaskStatus: (id: string, status: TaskStatus) => Result;
   addAnnouncement: (a: Omit<Announcement, "id" | "createdAt" | "readBy" | "authorId" | "authorName">) => Result<Announcement>;
   saveAnnouncement: (announcement: Announcement) => Result<Announcement>;
   validateAnnouncement: (announcement: Announcement) => Result<null>;
@@ -752,6 +758,9 @@ export function migrateDbData(persisted: unknown, version: number, tenantSlug: s
   seedMembershipModule(data, tenantId, isDemoTenant(tenantSlug));
   // v15 removes unlinked sample department heads; scores, finance, assets and teachers are untouched.
   if (version < 15) cleanOrphanDepartmentHeads(data, tenantId);
+  if (version < 17 && tenantSlug) seedDemoDepartmentHeads(data, tenantId, tenantSlug);
+  // v18 removes sample academic years that leaked into non-demo schools (unless already used).
+  if (version < 18 && tenantSlug && !isDemoTenant(tenantSlug)) stripSeedAcademicYears(data);
   return data as DbData;
 }
 
@@ -950,6 +959,7 @@ export const useDb = create<DbState>()(
           }
           const previous=state.phase3Records.find(r=>r.id===record.id);
           if(previous?.updatedAt===record.updatedAt) return ok(previous);
+          if(record.date&&lockedYear('academic',undefined,record.date)||previous?.date&&lockedYear('academic',undefined,previous.date)) return fail(t.history.errors.locked);
           const next=nextDocumentVersion(previous,{...record,title:record.title.trim(),authorId:previous?.authorId??actor?.id??'',authorName:previous?.authorName??actor?.fullName??'',createdAt:previous?.createdAt??record.createdAt});
           set({phase3Records:[next,...state.phase3Records.filter(r=>r.id!==record.id)]});
           audit(t.phase3[moduleForRecord(next.kind)],t.actions.save,next.kind,next.id,next.title);
@@ -1625,6 +1635,7 @@ export const useDb = create<DbState>()(
           const studentId = existing?.studentId ?? input.studentId;
           const identity = studentId ? studentTeacherIdentity(studentId, s.students, s.users, s.teachers, { id: tid, slug: s.tenantSlug ?? DEFAULT_TENANT_SLUG }, existing?.id) : undefined;
           if (identity && !identity.ok) return fail(t.phase2.education.registrationErrors[identity.error]);
+          if (studentId && studentTeachingAppointmentBlocked(studentId, input, existing, s, tid, todayIso())) return fail(t.phase2.education.registrationErrors.multipleAppointments);
           const linkedId = identity?.ok ? identity.user.id : existing?.userId ?? input.userId;
           const linked = linkedId ? s.users.find(u => u.id === linkedId && inTenant(u, { id: tid, slug: s.tenantSlug ?? DEFAULT_TENANT_SLUG })) : undefined;
           if (linkedId && (!linked || (identity?.ok ? linked.role !== 'student' : linked.role !== 'teacher') || s.teachers.some(row => row.id !== existing?.id && row.userId === linkedId))) return fail(t.toast.noPermission);
@@ -1808,9 +1819,10 @@ export const useDb = create<DbState>()(
           const year = s.academicYears.find(y => y.id === yearId && y.status === "active");
           const groupValid = !!cls || source === "membership" && (input.classId === "membership:all" || s.divisions.some(d => `division:${d.id}` === input.classId && d.tenant_id === (s.tenantId ?? DEFAULT_TENANT_ID) && d.active && !d.archived));
           if (!groupValid || !year || input.date > todayIso() || input.date < year.startDate || input.date > year.endDate) return fail(t.validation.invalid);
-          const slot = attendanceScheduleOptions(s.lessonSchedules, input.classId, year.id, input.date, source).find((lesson) => lesson.id === input.scheduleId);
-          const sessionName = slot ? attendanceSessionName(slot, s.classes, source === "membership") : "";
-          if (!slot || !slot.id || sessionName !== input.sessionName) return fail(t.validation.invalid);
+          const slot = input.scheduleId ? attendanceScheduleOptions(s.lessonSchedules, input.classId, year.id, input.date, source).find((lesson) => lesson.id === input.scheduleId) : undefined;
+          const manual = !input.scheduleId && !!input.day && SESSION_DAYS.includes(input.day) && !!input.time && validSessionTime(input.time);
+          const sessionName = slot ? attendanceSessionName(slot, s.classes, source === "membership") : manual && input.day && input.time ? manualSessionName(input.day, input.time, t.phase2.education.days) : "";
+          if ((!slot && !manual) || !sessionName || sessionName !== input.sessionName) return fail(t.validation.invalid);
           if (source === "teacher" && !cls?.teacherIds.includes(actor.id) && !actor.classIds?.includes(input.classId)) return fail(t.toast.noPermission);
           const roster = attendanceRoster(s.students, s.classes, input.classId, year.id, source);
           if (!roster.length || input.records.length !== roster.length || new Set(input.records.map(r => r.studentId)).size !== roster.length || input.records.some(r => !roster.some(st => st.id === r.studentId) || !["present", "absent", "late"].includes(r.status))) return fail(t.validation.invalid);
@@ -1826,7 +1838,7 @@ export const useDb = create<DbState>()(
             recordedBy: actor.id,
             recordedByRole: actor.role,
             createdAt: nowIso(),
-            scheduleId: slot.id,
+            ...(slot ? { scheduleId: slot.id, day: slot.day, time: slot.start } : input.day && input.time ? { day: input.day, time: input.time } : {}),
             ...(input.clientUuid ? { clientUuid: input.clientUuid } : {}),
             records: input.records.map(r => ({ ...r, source })),
           };
@@ -2008,11 +2020,15 @@ export const useDb = create<DbState>()(
         },
 
         addAsset: (a) => {
+          if (lockedYear("financial", undefined, a.acquiredDate)) return fail(t.history.errors.locked);
           const asset: Asset = { ...a, id: uuid(), code: `ንብ-${String(get().assets.length + 1).padStart(3, "0")}` };
           set((s) => ({ assets: [...s.assets, asset] }));
           audit("ንብረት", "መመዝገብ", "ንብረት", asset.id, asset.name);
+          return ok(asset);
         },
         updateAsset: (id, patch) => {
+          const previous = get().assets.find(a => a.id === id);
+          if (blockVoid(!!previous && lockedYear("financial", undefined, previous.acquiredDate) || !!patch.acquiredDate && lockedYear("financial", undefined, patch.acquiredDate))) return;
           set((s) => ({ assets: s.assets.map((a) => (a.id === id ? { ...a, ...patch } : a)) }));
           audit("ንብረት", "ማሻሻል", "ንብረት", id, get().assets.find((a) => a.id === id)?.name ?? "");
         },
@@ -2067,6 +2083,7 @@ export const useDb = create<DbState>()(
         addMaintenance: (m) => {
           const asset = get().assets.find((a) => a.id === m.assetId);
           if (!asset) return fail(t.errors.notFound);
+          if (lockedYear("financial", undefined, m.date)) return fail(t.history.errors.locked);
           if (m.quantity > asset.damagedQuantity) return fail(t.errors.insufficientStock);
           set((s) => ({ assetMaintenance: [{ ...m, id: uuid(), status: "in_progress" }, ...s.assetMaintenance] }));
           audit("ንብረት", "ጥገና መመዝገብ", "ንብረት", m.assetId, `${asset.name} — ${m.description}`);
@@ -2106,6 +2123,15 @@ export const useDb = create<DbState>()(
           const error = historyMutationError(mutation, data, ctx);
           if (error) return fail(t.history.errors[error]);
           set({ historyMutations: [...state.historyMutations, mutation] });
+          // Year closing is the authoritative period state: mirror academic periods into the school's years.
+          if (mutation.kind === "year" && mutation.record.kind === "academic") {
+            const r = mutation.record;
+            set((s) => ({ academicYears: addAcademicPeriod(s.academicYears, { id: r.id, name: `${r.year} ዓ.ም`, startDate: r.startDate, endDate: r.endDate }) }));
+          } else if (mutation.kind === "period" && mutation.record.kind === "academic" && (mutation.record.status === "closed" || mutation.record.status === "reopened")) {
+            const range = data.academicYears.find((y) => y.year === mutation.record.year);
+            const fallback = academicYearDates(mutation.record.year);
+            set((s) => ({ academicYears: applyAcademicPeriodStatus(s.academicYears, { startDate: range?.startDate ?? fallback.startDate, endDate: range?.endDate ?? fallback.calendarEndDate }, mutation.record.status as "closed" | "reopened") }));
+          }
           if (mutation.kind !== "period") audit(t.history.title, mutation.kind === "correction" ? t.history.finance.correction : mutation.kind === "year" ? t.history.closing.addYear : t.history.document.versions, mutation.kind === "year" ? t.history.closing.year : t.history.title, mutation.record.id, mutation.kind === "correction" ? mutation.record.reason : mutation.kind === "year" ? `${t.history.closing[mutation.record.kind]} ${mutation.record.year}` : mutation.record.title);
           return ok(undefined);
         },
@@ -2180,12 +2206,33 @@ export const useDb = create<DbState>()(
         },
         updateEvent: (id, patch) => set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
         addTask: (tk) => {
-          set((s) => ({ tasks: [{ ...tk, id: uuid(), createdAt: todayIso() }, ...s.tasks] }));
-          audit("ተግባራት", "መፍጠር", "ተግባር", "-", tk.title);
+          const state = get();
+          const actor = schoolActor(state, 'education');
+          const tenant = { id: state.tenantId ?? DEFAULT_TENANT_ID, slug: state.tenantSlug ?? DEFAULT_TENANT_SLUG };
+          if (!actor || !can(actor.role, 'tasks.manage')) return fail(t.toast.noPermission);
+          if (tk.tenant_id && tk.tenant_id !== tenant.id || tk.schoolSlug && tk.schoolSlug !== tenant.slug) return fail(t.toast.noPermission);
+          const person = taskRecipients(actor, state.users, state.teachers, state.students, tenant).find(u => u.id === tk.assigneeUserId);
+          const departmentId = actor.role === 'education_head' ? actor.departmentId : tk.departmentId;
+          const department = state.departments.find(d => d.id === departmentId && d.tenant_id === tenant.id && d.active !== false);
+          if (!tk.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(tk.dueDate) || !['Pending','InProgress','Completed'].includes(tk.status) || !['low','normal','high'].includes(tk.priority) || (tk.assigneeUserId ? !person : !department) || (actor.role === 'education_head' && (!department || tk.departmentId && tk.departmentId !== department.id)) || tk.eventId && !state.events.some(e => e.id === tk.eventId)) return fail(t.workspace.invalid);
+          const replay = state.tasks.find(row => tk.id && row.id === tk.id || tk.clientUuid && row.clientUuid === tk.clientUuid);
+          if (replay) return taskManageAllowed(replay, actor, tenant) ? ok(replay) : fail(t.toast.noPermission);
+          const { id, ...input } = tk;
+          const row: Task = { ...input, id: id ?? uuid(), tenant_id: tenant.id, schoolSlug: tenant.slug, title: tk.title.trim(), description: tk.description.trim(), assigneeName: person?.fullName ?? department?.name ?? '', ...(departmentId ? { departmentId } : {}), createdAt: todayIso() };
+          set({ tasks: [row, ...state.tasks] });
+          audit(t.workspace.tasks, t.actions.create, t.workspace.tasks, row.id, row.title);
+          return ok(row);
         },
         updateTaskStatus: (id, status) => {
+          const state = get();
+          const actor = schoolActor(state, 'education') ?? schoolActor(state);
+          const task = state.tasks.find(row => row.id === id);
+          const tenant = { id: state.tenantId ?? DEFAULT_TENANT_ID, slug: state.tenantSlug ?? DEFAULT_TENANT_SLUG };
+          if (!actor || !task || task.tenant_id && task.tenant_id !== tenant.id || task?.schoolSlug && task.schoolSlug !== tenant.slug || !['Pending','InProgress','Completed'].includes(status)) return fail(t.toast.noPermission);
+          if (!taskManageAllowed(task, actor, tenant) && !taskVisibleToUser(task, actor, leadershipAccess(state, actor).scope)) return fail(t.toast.noPermission);
           set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? { ...x, status } : x)) }));
           audit("ተግባራት", "ሁኔታ መቀየር", "ተግባር", id, t.status[status]);
+          return ok(undefined);
         },
         addAnnouncement: (a) => {
           const state = get();
@@ -2215,7 +2262,7 @@ export const useDb = create<DbState>()(
     },
     {
       name: "ssms-db-v1",
-      version: 16,
+      version: 18,
       // v14 adds tenant-owned membership and leadership history without replacing saved records.
       migrate: (persisted, version) => migrateDbData(persisted, version, activeDbSlug),
       // Each school persists under its own key (see tenantDbKey) — the key follows activateTenant.

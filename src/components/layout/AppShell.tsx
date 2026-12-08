@@ -215,7 +215,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const chosenDept = typeof shellSearch["d"] === "string" ? shellSearch["d"] : undefined;
   const pathname = useRouterState({ select: s => s.location.pathname });
   const selectedAssignment = chosenDept ? assignments.find(h => h.departmentId === chosenDept) : assignments[0];
-  const inDepartment = pathname === scope('/department') || (pathname === scope('/announcements') && !!chosenDept);
+  const inDepartment = pathname === scope('/department') || (pathname === scope('/announcements') && !!chosenDept) || (pathname.startsWith(scope('/history')) && assignments.length > 0);
   // Holding a leadership assignment alone never adds management links to the student menu.
   const teachersList = useDb((s) => s.teachers);
   const shellTenantId = useDb((s) => s.tenantId);

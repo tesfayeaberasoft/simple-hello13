@@ -5,6 +5,7 @@ import * as Base from "@/components/ui/dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { dialogTier, profileDialog, type DialogSizing, type DialogTier } from "@/lib/ui/dialog-sizing";
 
 /**
  * Drop-in replacement for the shadcn Dialog parts: a centered modal on tablet/desktop
@@ -39,14 +40,32 @@ export function Dialog({ children, open, defaultOpen, onOpenChange, modal }: Roo
 type AdaptiveDialogContentProps = React.ComponentPropsWithoutRef<typeof Base.DialogContent> & {
   fixedBody?: boolean;
   sheetClassName?: string;
+  /** Auto measures fields, toggles and tables; explicit tiers pin the desktop width. */
+  sizing?: DialogSizing;
 };
 
 export const DialogContent = React.forwardRef<HTMLDivElement, AdaptiveDialogContentProps>(
-  ({ className, children, overlayClassName, fixedBody = false, sheetClassName, ...props }, ref) => {
+  ({ className, children, overlayClassName, fixedBody = false, sheetClassName, sizing = "auto", ...props }, ref) => {
     const sheet = React.useContext(SheetMode);
+    const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+    const [tier, setTier] = React.useState<DialogTier>(sizing === "form" ? "compact" : sizing === "auto" || sizing === "detail" ? "detail" : sizing);
+    const setRefs = React.useCallback((node: HTMLDivElement | null) => {
+      setNode(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    }, [ref]);
+    React.useLayoutEffect(() => {
+      const el = node;
+      if (sheet || !el) return;
+      const update = () => setTier(dialogTier(sizing, profileDialog(el)));
+      update();
+      const observer = new MutationObserver(update);
+      observer.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "readonly", "aria-disabled"] });
+      return () => observer.disconnect();
+    }, [sheet, sizing, node]);
     if (!sheet) {
       return (
-        <Base.DialogContent ref={ref} {...(overlayClassName ? { overlayClassName } : {})} className={cn("rounded-lg border-border bg-card shadow-lift", className)} {...props}>
+        <Base.DialogContent ref={setRefs} data-ssms-dialog-sizing={sizing} data-ssms-dialog-tier={tier} {...(overlayClassName ? { overlayClassName } : {})} className={cn("rounded-lg border-border bg-card shadow-lift", className)} {...props}>
           {children}
         </Base.DialogContent>
       );

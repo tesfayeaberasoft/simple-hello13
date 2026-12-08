@@ -21,7 +21,7 @@ export function HistoryTimeline() {
     const events = filterTimeline(buildTimeline(data), filters, kind);
     return <>
       <HistoricalFilters value={filters} onChange={setFilters} calendar={calendar} years={data.academicYears.map((y) => y.year)} fields={["academicYear", "dates"]} />
-      <div className="max-w-xs"><ReadableSelect label={tl.kind} value={kind} options={[{ id: "", name: t.history.filters.all }, ...(Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => setKind(v as TimelineKind | "")} /></div>
+      <div className="max-w-xs"><ReadableSelect label={tl.kind} value={kind} options={[{ id: "", name: t.history.filters.all }, ...(["registration", "status", "enrollment", "leadershipStart", "leadershipEnd", "department"] as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => setKind(v as TimelineKind | "")} /></div>
       <Panel title={tl.title}>
         <p className="mb-4 text-sm text-muted-foreground">{tl.hint}</p>
         {!events.length ? <EmptyState title={tl.empty} /> : <>

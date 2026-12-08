@@ -132,7 +132,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   system_admin: [],
   school_manager: LEGACY_PERMISSIONS.manager,
   membership_head: [...ALL_VIEW, "students.view", "students.register", "students.edit", "students.import", "departments.view", "announcements.create_department", "membership.view", "membership.manage", "attendance.view", "attendance.record"],
-  education_head: [...ALL_VIEW, "students.view", "students.edit", "students.promote", "classes.view", "attendance.view", "attendance.record", "departments.view", "reports.view", "announcements.create_department", "education.view", "education.manage"],
+  education_head: [...ALL_VIEW, "students.view", "students.edit", "students.promote", "classes.view", "attendance.view", "attendance.record", "departments.view", "reports.view", "announcements.create_department", "education.view", "education.manage", "tasks.manage"],
   communication_head: ["communication.view", "communication.manage", ...ALL_VIEW, "departments.view", "events.manage", "announcements.create_all", "announcements.create_department"],
   secretary: ["secretary.view", "secretary.manage", ...ALL_VIEW, "departments.view", "reports.view", "tasks.manage", "announcements.create_all"],
   finance_head: LEGACY_PERMISSIONS.finance,

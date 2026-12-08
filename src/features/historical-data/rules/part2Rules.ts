@@ -8,7 +8,9 @@ export const financeHistoryAllowed = (role: Role | undefined) => !!role && ["man
 export const financeCorrectionAllowed = (role: Role | undefined) => role === "finance" || role === "finance_head";
 export const ownsHistory = (row: { tenantId: string; schoolSlug: string }, ctx: HistoricalContext) => !!ctx.tenantId && !!ctx.schoolSlug && row.tenantId === ctx.tenantId && row.schoolSlug === ctx.schoolSlug;
 export function archiveVisible(row: ArchiveDocument, ctx: HistoricalContext) {
-  if (!ownsHistory(row, ctx) || !ctx.role || ["student", "teacher", "system_admin", "department_member"].includes(ctx.role)) return false;
+  if (!ownsHistory(row, ctx) || !ctx.role) return false;
+  if (ctx.role === "student") return !!ctx.ownDepartments?.includes(row.department);
+  if (["teacher", "system_admin", "department_member"].includes(ctx.role)) return false;
   if (row.department === "finance") return financeHistoryAllowed(ctx.role);
   if (["manager", "school_manager", "secretary"].includes(ctx.role)) return true;
   const own: Partial<Record<Role, string>> = { membership_head: "membership", education_head: "education", communication_head: "communication", finance: "finance", finance_head: "finance", asset: "assets", asset_head: "assets", mezmur: "mezmur", mezmur_head: "mezmur", arts_head: "arts", development: "development", development_head: "development" };

@@ -37,6 +37,7 @@ const POSITIONS: Array<[string, DepartmentKey]> = [
   ["ሰብሳቢ", "secretary"], ["ምክትል ሰብሳቢ", "secretary"], ["የትምህርት ክፍል ኃላፊ", "education"],
   ["የአባላት ጉዳይ ኃላፊ", "membership"], ["የመዝሙር ክፍል ኃላፊ", "mezmur"], ["የፋይናንስ ኃላፊ", "finance"],
   ["የኪነ-ጥበብ ክፍል ኃላፊ", "arts"], ["የልማት ክፍል አባል", "development"],
+  ["የግንኙነት ክፍል ኃላፊ", "communication"], ["የጸሐፊ ክፍል ኃላፊ", "secretary"], ["የንብረት ክፍል ኃላፊ", "assets"],
 ];
 
 const day = (year: number, month: number, d: number) => ethToIso({ year, month, day: d });

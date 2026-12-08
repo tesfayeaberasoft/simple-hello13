@@ -1,3 +1,4 @@
+import { ScrollableStrip } from "@/components/common/ScrollableStrip";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ArrowRightLeft, Archive, Download, FileSpreadsheet, KeyRound, Pencil, Plus, Printer, Shield, UserRoundCheck, UsersRound } from "lucide-react";
@@ -332,14 +333,14 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
           <StatCard label={ml.leadershipHistory} value={scopedAssignments.length} icon={ArrowRightLeft} />
         </>}
       </div>
-      <nav className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0" aria-label={mode === "membership" ? ml.membershipHistory : ml.tabs.leaders}>
+      <ScrollableStrip label={mode === "membership" ? ml.membershipHistory : ml.tabs.leaders}>
         {(mode === "membership" ? ["archived", "history", "reports"] as const : ["leaders", "policies", "reports"] as const).map((key) => (
-          <button key={key} type="button" onClick={() => setView(key)} aria-current={view === key ? "page" : undefined}
+          <Button variant="outline" key={key} type="button" onClick={() => setView(key)} aria-current={view === key ? "page" : undefined}
             className={`tap min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${view === key ? "border-primary bg-primary text-primary-foreground" : "bg-card text-navy"}`}>
             {key === "policies" ? ml.policies : key === "leaders" ? ml.tabs.leaders : ml.tabs[key]}
-          </button>
+          </Button>
         ))}
-      </nav></>}
+      </ScrollableStrip></>}
 
       {mode === "membership" && view === "archived" && (
         <div className="space-y-3">
@@ -622,6 +623,7 @@ export function MembershipLifecycle({ mode = "membership", departmentId, addLabe
           }
         }}>
           {leaderAction && <SafeDialogContent
+            sizing="form"
             data-testid="leader-action-dialog"
             className="z-[61] mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg sm:max-w-2xl"
             overlayClassName="z-[60]"

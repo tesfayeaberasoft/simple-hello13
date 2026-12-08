@@ -18,8 +18,15 @@ beforeEach(() => {
 
 function firstClass(): string {
   if (!useDb.getState().classes.length) {
-    const year = useDb.getState().academicYears.find((y) => y.status === "active") ?? useDb.getState().academicYears[0];
-    useDb.getState().addClass({ name: "ቀዳማይ", level: "", academicYearId: year?.id ?? "", teacherIds: [], room: "", schedule: "", color: "brand" });
+    let year = useDb.getState().academicYears.find((y) => y.status === "active");
+    if (!year) {
+      useDb.getState().addAcademicYear({ name: "2019 ዓ.ም", startDate: "2026-09-11", endDate: "2027-09-10" });
+      year = useDb.getState().academicYears[0];
+      if (year) useDb.getState().activateAcademicYear(year.id);
+      year = useDb.getState().academicYears.find((y) => y.status === "active");
+    }
+    if (!year) throw new Error("active school year was not created");
+    useDb.getState().addClass({ name: "ቀዳማይ", level: "", academicYearId: year.id, teacherIds: [], room: "", schedule: "", color: "brand" });
   }
   return useDb.getState().classes[0]!.id;
 }

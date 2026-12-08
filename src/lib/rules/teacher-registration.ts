@@ -2,8 +2,24 @@ import type { Student, Teacher, User } from '@/types/models';
 import { can, type Permission } from '@/lib/permissions';
 import { inTenant, type LoginTenant } from './login';
 import { isValidUsername, normalizeUsername, uniqueUsername } from './student-username';
+import type { LeadershipAssignment, LeadershipPolicy, LeadershipPosition } from '@/features/leadership/types/leadership.types';
+import type { Department, RoleHolder } from '@/types/models';
+import { workspaceAssignments } from './department-workspace';
+import { isAssignmentActive } from './leadership-assignments';
 
 export type TeacherInput = Omit<Teacher, 'id' | 'tenant_id' | 'code'> & { id?: string };
+
+/** New or restored teaching appointments obey the school's policy; ordinary active edits and ending remain available. */
+export function studentTeachingAppointmentBlocked(studentId: string, input: Pick<Teacher, 'status'>, existing: Teacher | undefined, source: {
+  leadershipAssignments: readonly LeadershipAssignment[]; leadershipPositions: readonly LeadershipPosition[];
+  roleHolders: readonly RoleHolder[]; leadershipPolicies: readonly LeadershipPolicy[]; departments: readonly Department[];
+}, tenantId: string, today: string): boolean {
+  if (input.status !== 'active' || existing?.status === 'active') return false;
+  const policy = source.leadershipPolicies.find(p => p.tenant_id === tenantId && p.isActive);
+  if (policy?.allowMultipleAssignments) return false;
+  return workspaceAssignments(source.leadershipAssignments, source.leadershipPositions, source.roleHolders).some(a =>
+    a.tenant_id === tenantId && a.studentId === studentId && isAssignmentActive(a, today));
+}
 
 /** Safe, unique external-teacher login derived from the tenant-owned teacher code. */
 export function externalTeacherUsername(code: string, users: readonly User[], tenantId: string): string {

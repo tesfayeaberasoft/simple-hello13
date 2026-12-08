@@ -11,6 +11,7 @@ import { useAuth } from "@/stores/auth";
 import { t } from "@/i18n";
 import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useHistoricalDepartments } from "@/features/historical-data/services/useHistoricalDepartments";
 
 export function SuspendedNotice({ slug }: { slug: string }) {
   const navigate = useNavigate();
@@ -18,6 +19,8 @@ export function SuspendedNotice({ slug }: { slug: string }) {
   const school = useTenantContext()?.school;
   const [hydrated, setHydrated] = useState(false);
   const currentUser = useCurrentUser();
+  const historyDepartments = useHistoricalDepartments();
+  const historyDepartmentScope = historyDepartments.join("|");
   const hasSession = useAuth((s) => Boolean(s.userId && s.token));
 
   useEffect(() => setHydrated(true), []);
@@ -27,7 +30,7 @@ export function SuspendedNotice({ slug }: { slug: string }) {
     }
   }, [hydrated, school?.status, hasSession, currentUser, navigate, slug]);
 
-  useEffect(()=>{if(hydrated&&currentUser&&(!workspaceAllows(currentUser.role,pathname)||!teacherWorkspaceAllows(currentUser,pathname))) void navigate({to:currentUser.teacherOnly?'/$schoolSlug/education':homeRouteForRole(currentUser.role),params:{schoolSlug:slug},replace:true});},[hydrated,currentUser,pathname,navigate,slug]);
+  useEffect(()=>{if(hydrated&&currentUser&&(!workspaceAllows(currentUser.role,pathname,historyDepartments)||!teacherWorkspaceAllows(currentUser,pathname))) void navigate({to:currentUser.teacherOnly?'/$schoolSlug/education':homeRouteForRole(currentUser.role),params:{schoolSlug:slug},replace:true});},[hydrated,currentUser,pathname,navigate,slug,historyDepartmentScope]);
 
   if (!hydrated) {
     return (
@@ -63,6 +66,6 @@ export function SuspendedNotice({ slug }: { slug: string }) {
     );
   }
 
-  if(!workspaceAllows(currentUser.role,pathname)||!teacherWorkspaceAllows(currentUser,pathname)) return null;
+  if(!workspaceAllows(currentUser.role,pathname,historyDepartments)||!teacherWorkspaceAllows(currentUser,pathname)) return null;
   return <TeachingWorkspaceBoundary slug={slug}><AppShell><Outlet /></AppShell></TeachingWorkspaceBoundary>;
 }

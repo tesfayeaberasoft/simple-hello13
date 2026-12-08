@@ -13,10 +13,11 @@ import { Button } from "@/components/ui/button";
 import { useTenantContext } from "@/context/tenant";
 import { ReportPrint } from "@/components/reports/ReportPrint";
 import { deliverReport, formatReportCell, reportBlob } from "@/lib/report-export";
-import { isoToEth } from "@/lib/ethiopian-calendar";
+import { ethToIso, isoToEth } from "@/lib/ethiopian-calendar";
 import type { ReportPayload } from "@/lib/rules/reports";
 import { HistoricalWorkspace } from "./HistoricalWorkspace";
-import { buildHistoryReport, buildTimeline, type HistoryReportFilter, type HistoryReportPeriod, type TimelineKind } from "../rules/timelineRules";
+import { buildHistoryReport, type HistoryReportFilter, type HistoryReportPeriod, type TimelineKind } from "../rules/timelineRules";
+import { buildHistoryReportEvents } from "../rules/reportEvents";
 import { formatHistoryDate } from "../rules/historicalRules";
 import type { HistoricalFilterState } from "../types/historicalData";
 
@@ -29,8 +30,16 @@ export function HistoricalReport() {
   const [printing, setPrinting] = useState<ReportPayload | null>(null);
   const done = useCallback(() => setPrinting(null), []);
   const school = useTenantContext()?.school?.schoolName ?? "";
-  return <HistoricalWorkspace active="report" filters={filters} setFilters={setFilters}>{({ data, calendar }) => {
-    const report = buildHistoryReport(buildTimeline(data), f, school, new Date().toISOString(), calendar);
+  const changeCalendar = (next: HistoricalFilterState) => {
+    if (next.calendar !== filters.calendar) {
+      const validYear = Number.isInteger(f.year) && f.year >= 1900 && f.year <= 9990 ? f.year : isoToEth(new Date().toISOString().slice(0, 10)).year;
+      const anchor = filters.calendar === "ethiopian" ? ethToIso({ year: validYear, month: 1, day: 1 }) : `${validYear}-01-01`;
+      setF({ ...f, year: next.calendar === "ethiopian" ? isoToEth(anchor).year : Number(anchor.slice(0, 4)), segment: 1 });
+    }
+    setFilters(next);
+  };
+  return <HistoricalWorkspace active="report" filters={filters} setFilters={changeCalendar}>{({ data, calendar }) => {
+    const report = buildHistoryReport(buildHistoryReportEvents(data), f, school, new Date().toISOString(), calendar);
     const ready = !!report?.rows.length;
     const excel = async () => {
       if (!report) return;
@@ -45,8 +54,8 @@ export function HistoricalReport() {
           <Field label={t.history.filters.from}>{calendar === "ethiopian" ? <DateField value={f.from ?? ""} onChange={(v) => setF({ ...f, from: v })} optional /> : <Input aria-label={t.history.filters.from} type="date" value={f.from ?? ""} onChange={(e) => setF({ ...f, from: e.target.value })} />}</Field>
           <Field label={t.history.filters.to}>{calendar === "ethiopian" ? <DateField value={f.to ?? ""} onChange={(v) => setF({ ...f, to: v })} optional /> : <Input aria-label={t.history.filters.to} type="date" value={f.to ?? ""} onChange={(e) => setF({ ...f, to: e.target.value })} />}</Field>
         </> : <>
-          <Field label={r.year}><Input aria-label={r.year} type="number" inputMode="numeric" min={1900} max={9990} value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })} /></Field>
-          {SEGMENTS[f.period] > 1 && <ReadableSelect label={r.segment} value={String(f.segment)} options={Array.from({ length: SEGMENTS[f.period] }, (_, i) => ({ id: String(i + 1), name: String(i + 1) }))} onChange={(v) => setF({ ...f, segment: Number(v) })} />}
+          <Field label={calendar === "ethiopian" ? r.year : r.yearGregorian}><Input aria-label={calendar === "ethiopian" ? r.year : r.yearGregorian} type="number" inputMode="numeric" min={1900} max={9990} value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })} /></Field>
+          {SEGMENTS[f.period] > 1 && <ReadableSelect label={r.segment} value={String(f.segment)} options={Array.from({ length: f.period === "monthly" && calendar === "gregorian" ? 12 : SEGMENTS[f.period] }, (_, i) => ({ id: String(i + 1), name: String(i + 1) }))} onChange={(v) => setF({ ...f, segment: Number(v) })} />}
         </>}
         <ReadableSelect label={tl.kind} value={f.kind ?? ""} options={[{ id: "", name: t.history.filters.all }, ...(Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => { const { kind: _k, ...rest } = f; setF(v ? { ...rest, kind: v as TimelineKind } : rest); }} />
       </FilterBar>

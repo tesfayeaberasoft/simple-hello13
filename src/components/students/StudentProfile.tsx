@@ -1,3 +1,4 @@
+import { ScrollableStrip } from "@/components/common/ScrollableStrip";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -307,14 +308,14 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
         )}
       </div>
 
-      <nav className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t.membershipLeadership.title}>
+      <ScrollableStrip role="tablist" label={t.membershipLeadership.title}>
         {(Object.keys(t.membershipLeadership.profileTabs) as Array<keyof typeof t.membershipLeadership.profileTabs>).filter((key) => key !== "leadership" || canViewLeadership).map((key) => (
-          <button key={key} type="button" role="tab" aria-selected={activeProfileTab === key} onClick={() => setProfileTab(key)}
+          <Button variant="outline" key={key} type="button" role="tab" aria-selected={activeProfileTab === key} onClick={() => setProfileTab(key)}
             className={`tap min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${activeProfileTab === key ? "border-primary bg-primary text-primary-foreground" : "bg-card text-navy"}`}>
             {t.membershipLeadership.profileTabs[key]}
-          </button>
+          </Button>
         ))}
-      </nav>
+      </ScrollableStrip>
 
       <div role="tabpanel" className="min-w-0 space-y-5">
         {activeProfileTab === "personal" && <>

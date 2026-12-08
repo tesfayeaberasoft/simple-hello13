@@ -7,6 +7,10 @@ import { useDb, type Result } from '@/stores/db';
 import { useCan } from '@/hooks/use-session';
 import { RequirePerm } from '@/components/common/RequirePerm';
 import { PageHeader } from '@/components/common/PageHeader';
+import { OperationalPeriodNotice } from '@/components/common/OperationalPeriodNotice';
+import { historicalRawData } from '@/features/historical-data/services/historicalDataService';
+import { periodYearForDate } from '@/features/historical-data/rules/part3Rules';
+import { yearLabel } from '@/features/historical-data/rules/historicalRules';
 import { Panel } from '@/components/common/Panel';
 import { StatCard } from '@/components/common/StatCard';
 import { Field } from '@/components/common/Field';
@@ -29,6 +33,7 @@ import { Fab } from '@/components/common/Fab';
 import { useQuickDone, type Quick } from '@/components/quick/quick';
 import { FilterBar } from '@/components/common/FilterBar';
 import { useUrlTab } from '@/hooks/use-url-tab';
+import { useDepartmentWorkspace } from '@/context/department-workspace';
 
 type Tab='overview'|'ledger'|'transfers'|'contributions'|'reconciliation'|'review';
 type Mode='Income'|'Expense'|'reverse'|'adjust'|'reject'|'transfer'|'contribution'|'account'|'category';
@@ -46,8 +51,9 @@ function EthiopianPeriodField({value,onChange,label}:{value:string;onChange:(val
 export function FinancePage({quick}:{quick?:Quick}={}){return <RequirePerm perm="finance.view">{!quick&&<DepartmentReportAction department="finance" />}<FinanceBody {...(quick?{quick}:{})}/></RequirePerm>;}
 function FinanceBody({quick}:{quick?:Quick}){
  const db=useDb();const record=useCan('finance.record'),verify=useCan('finance.verify'),correct=useCan('finance.correct'),review=useCan('finance.review_high');
- const [tab,setTab]=useUrlTab<Tab>(['overview','ledger','transfers','contributions','reconciliation','review'],'overview');
- const [query,setQuery]=useState(''),[account,setAccount]=useState(''),[status,setStatus]=useState(''),[kind,setKind]=useState(''),[category,setCategory]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState(''),[classId,setClassId]=useState('');
+ const workspace=useDepartmentWorkspace();
+ const [tab,setTab]=useUrlTab<Tab>(['overview','ledger','transfers','contributions','reconciliation','review'],'overview',workspace?.departmentKey==='finance'?{overview:'finance-overview'}:{});
+ const [query,setQuery]=useState(''),[account,setAccount]=useState(''),[status,setStatus]=useState(''),[kind,setKind]=useState(''),[category,setCategory]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState(''),[classId,setClassId]=useState(''),[financialYear,setFinancialYear]=useState('');
  const et=isoToEth(todayIso());const [period,setPeriod]=useState(`${et.year}-${String(et.month).padStart(2,'0')}`);
  const [modal,setModal]=useState<{mode:Mode;id?:string}|null>(quick?{mode:quick.action as Mode}:null),[v,setV]=useState<Record<string,string>>(()=>quick?{date:todayIso(),accountId:db.accounts[0]?.id??'',amount:String(db.settings.monthlyContribution),effect:'1',method:'cash',accountType:'cash',categoryKind:'income'}:{}),[busy,setBusy]=useState(false);
  useQuickDone(quick,!!modal);
@@ -55,7 +61,10 @@ function FinanceBody({quick}:{quick?:Quick}){
  const open=(mode:Mode,id?:string)=>{setV({date:todayIso(),accountId:db.accounts[0]?.id??'',amount:String(db.settings.monthlyContribution),effect:'1',method:'cash',accountType:'cash',categoryKind:'income'});setModal({mode,...(id?{id}:{})});};
  const accountName=(id:string)=>db.accounts.find(a=>a.id===id)?.name??'—';
  const txById=(id:string)=>db.transactions.find(t=>t.id===id);
- const filtered=db.transactions.filter(t=>(!account||t.accountId===account)&&(!status||t.status===status)&&(!kind||t.type===kind)&&(!category||t.categoryId===category)&&(!start||t.date>=start)&&(!end||t.date<=end)&&matchesAny([t.ref,t.description,t.receiptNo,t.reason],query)).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+ const historyContext={tenantId:db.tenantId??'',schoolSlug:db.tenantSlug??'',role:undefined};
+ const historyData=historicalRawData(historyContext,db.historyMutations,db);
+ const financialYears=[...(historyData.financialYears??[])].sort((a,b)=>b.year-a.year).map(y=>({id:String(y.year),name:yearLabel(y.year,'ethiopian')}));
+ const filtered=db.transactions.filter(t=>(!account||t.accountId===account)&&(!status||t.status===status)&&(!kind||t.type===kind)&&(!category||t.categoryId===category)&&(!financialYear||periodYearForDate(historyData,historyContext,'financial',t.date)===Number(financialYear))&&(!start||t.date>=start)&&(!end||t.date<=end)&&matchesAny([t.ref,t.description,t.receiptNo,t.reason],query)).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
  const students=db.students.filter(s=>s.status==='active'&&(!classId||s.classId===classId)&&matchesAny([s.fullName,s.code],query));
  const payment=(id:string)=>db.contributions.find(c=>c.studentId===id&&c.period===period);
  const paymentStatus=(id:string)=>{const c=payment(id);if(!c)return f.unpaid;const t=c.transactionId?txById(c.transactionId):undefined;return t&&t.status!=='Verified'?f.statuses[t.status]:c.amount>=db.settings.monthlyContribution?f.paid:f.partial;};
@@ -103,8 +112,9 @@ function FinanceBody({quick}:{quick?:Quick}){
  const exportLedger=()=>csv(f.ledger,[...headers.slice(0,-1),f.category,f.method,f.reason,f.original],[...filtered.map(t=>[t.ref,formatEthDate(t.date),t.description,accountName(t.accountId),t.effect*t.amount,f.statuses[t.status],db.financeCategories.find(c=>c.id===t.categoryId)?.name??'',f.methods[t.paymentMethod],t.reason??t.rejectReason??'',t.originalTransactionId??''])]);
  const title=modal?({Income:f.income,Expense:f.expense,reverse:f.reverse,adjust:f.adjust,reject:f.reject,transfer:f.transfer,contribution:f.recordPayment,account:f.addAccount,category:f.addCategory}[modal.mode]):'';
  return <div className="min-w-0 space-y-4">{!quick&&<><PageHeader title={f.title} description={f.description} icon={Wallet} accent="teal" actions={record&&<><Action onClick={()=>open('Income')}>{f.income}</Action><Action onClick={()=>open('Expense')}>{f.expense}</Action></>}/>
+ <OperationalPeriodNotice kinds={['financial']} />
  <TabPills tabs={['overview','ledger','transfers','contributions','reconciliation','review'] as const} value={tab} onChange={setTab} label={f.title} labels={f}/>{record&&<Fab label={f.income} onClick={()=>open('Income')}/>}
- {['overview','ledger','transfers'].includes(tab)&&<FilterBar><div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4"><SearchInput value={query} onChange={setQuery}/><Pick label={f.account} value={account} onChange={setAccount} options={db.accounts} optional/><Text label={f.start} type="date" value={start} onChange={setStart}/><Text label={f.end} type="date" value={end} onChange={setEnd}/>{tab==='ledger'&&<><Pick label={f.status} value={status} onChange={setStatus} options={options(f.statuses)} optional/><Pick label={f.type} value={kind} onChange={setKind} options={options(f.types)} optional/><Pick label={f.category} value={category} onChange={setCategory} options={db.financeCategories} optional/></>}</div></FilterBar>}
+ {['overview','ledger','transfers'].includes(tab)&&<FilterBar><div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4"><SearchInput value={query} onChange={setQuery}/><Pick label={t.history.filters.financialYear} value={financialYear} onChange={setFinancialYear} options={financialYears} optional/><Pick label={f.account} value={account} onChange={setAccount} options={db.accounts} optional/><Text label={f.start} type="date" value={start} onChange={setStart}/><Text label={f.end} type="date" value={end} onChange={setEnd}/>{tab==='ledger'&&<><Pick label={f.status} value={status} onChange={setStatus} options={options(f.statuses)} optional/><Pick label={f.type} value={kind} onChange={setKind} options={options(f.types)} optional/><Pick label={f.category} value={category} onChange={setCategory} options={db.financeCategories} optional/></>}</div></FilterBar>}
  {tab==='overview'&&<><div className="grid gap-3 sm:grid-cols-3"><StatCard label={f.income} value={formatETB(totals.income)} icon={ArrowDownLeft} accent="success"/><StatCard label={f.expense} value={formatETB(totals.expense)} icon={ArrowUpRight} accent="orange"/><StatCard label={f.balance} value={formatETB(db.accounts.reduce((n,a)=>n+computeBalance(a,db.transactions),0))} icon={Wallet} accent="teal"/></div><Panel title={f.accounts} description={f.verifiedOnly} actions={record&&<><Action onClick={()=>open('account')}>{f.addAccount}</Action><Action onClick={()=>open('category')}>{f.addCategory}</Action></>}><Records headers={[f.account,f.type,f.opening,f.balance]} rows={db.accounts.map(a=>({id:a.id,cells:[a.name,a.type==='cash'?f.cash:f.bank,formatETB(a.openingBalance),formatETB(computeBalance(a,db.transactions))]}))}/></Panel><Panel title={f.trend}><div className="h-72 min-w-0" role="img" aria-label={f.trend}><ResponsiveContainer width="100%" height="100%"><AreaChart data={trend} margin={{left:0,right:8,top:8,bottom:0}}><CartesianGrid stroke="var(--border)"/><XAxis dataKey="month" tick={{fontSize:10}}/><YAxis width={55} tick={{fontSize:10}}/><Tooltip formatter={value=>formatETB(Number(value))}/><Legend/><Area name={f.income} dataKey="income" stroke="var(--success)" fill="var(--success)" fillOpacity={0.15}/><Area name={f.expense} dataKey="expense" stroke="var(--orange)" fill="var(--orange)" fillOpacity={0.15}/></AreaChart></ResponsiveContainer></div></Panel><Panel title={f.categories}><Records headers={[f.name,f.type]} rows={db.financeCategories.map(c=>({id:c.id,cells:[c.name,c.kind==='income'?f.income:f.expense]}))}/></Panel></>}
  {tab==='ledger'&&<Panel title={f.ledger} description={f.immutable} actions={<Action onClick={exportLedger}>{f.export}</Action>}><Records headers={headers} list={[1,0,4,5]} rows={txRows(filtered)}/></Panel>}
  {tab==='transfers'&&<Panel title={f.transfers} actions={record&&<Action onClick={()=>open('transfer')}>{f.transfer}</Action>}><Records headers={headers} list={[1,0,4,5]} rows={txRows(filtered.filter(t=>!!t.transferGroupId))}/></Panel>}

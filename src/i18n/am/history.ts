@@ -47,6 +47,7 @@ export const history = {
     lockedNote: "ይህ ዓመት ተዘግቷል፤ መዝገቦቹ ለንባብና ለሪፖርት ብቻ ናቸው።",
     saved: "እርምጃው ተመዝግቧል", by: "ኃላፊ", at: "ቀን",
     addYear: "ዓመት ጨምር", start: "የመጀመሪያ ቀን", end: "የመጨረሻ ቀን", yearKey: "ዓመት (ዓ.ም)", policyApproval: "እንደገና መክፈቱን በትምህርት ቤቱ ፖሊሲ መሠረት አጽድቄያለሁ", localNotice: "የመዝጊያና የመክፈቻ እርምጃዎች በዚህ መሣሪያ ላይ ይቀመጣሉ። በአገልጋዩ ላይ እስኪረጋገጡ ድረስ የመጨረሻ ይፋዊ ማጽደቅ አይደሉም።", queued: "እርምጃው በመሣሪያው ተቀምጧል፤ ግንኙነት ሲመለስ ይላካል።",
+    currentPeriods: "የአሁኑ የትምህርትና የበጀት ዘመኖች", notDefined: "አልተዘጋጀም",
   },
   audit: {
     intro: "በትምህርት ቤቱ የተደረጉ ለውጦች፦ ማን፣ ምን፣ በየትኛው መዝገብ፣ መቼ።",
@@ -87,17 +88,17 @@ export const history = {
   timeline: {
     title: "የለውጦች የጊዜ መስመር", hint: "የተማሪዎች ምዝገባ፣ የሁኔታና የምድብ ለውጦች እንዲሁም የአመራርና የክፍል ምደባዎች በቀን ቅደም ተከተል",
     empty: "በዚህ ማጣሪያ የሚታይ ለውጥ የለም።", kind: "የለውጥ ዓይነት", more: "ተጨማሪ አሳይ",
-    kinds: { registration: "ምዝገባ", status: "የሁኔታ ለውጥ", enrollment: "የምድብ / ደረጃ ለውጥ", leadershipStart: "የአመራር ምደባ", leadershipEnd: "የአመራር ማብቂያ", department: "የክፍል እንቅስቃሴ" },
+    kinds: { registration: "ምዝገባ", status: "የሁኔታ ለውጥ", enrollment: "የምድብ / ደረጃ ለውጥ", leadershipStart: "የአመራር ምደባ", leadershipEnd: "የአመራር ማብቂያ", department: "የክፍል እንቅስቃሴ", education: "የትምህርት መዝገብ", finance: "የጸደቀ ሂሳብ", attendance: "የክትትል መዝገብ", asset: "የንብረት መዝገብ", document: "የሰነድ መዝገብ" },
     registered: "ተመዘገበ", promoted: "ተዛውሯል", assigned: "ተመደበ", ended: "ምደባው አበቃ",
   },
   report: {
     title: "የታሪክ ሪፖርት", hint: "ለህትመት የሚዘጋጅ ማጠቃለያ፤ በPDF ወይም በExcel (.xlsx) ያውርዱ",
-    period: "የሪፖርት ጊዜ", custom: "ብጁ የቀን ክልል", year: "ዓመት (ዓ.ም)", segment: "ወር / የዓመቱ ክፍል",
+    period: "የሪፖርት ጊዜ", custom: "ብጁ የቀን ክልል", year: "ዓመት (ዓ.ም)", yearGregorian: "ዓመት (እ.ኤ.አ)", segment: "ወር / የዓመቱ ክፍል",
     headers: { date: "ቀን", kind: "ዓይነት", subject: "ስም / ርዕስ", detail: "ዝርዝር" },
     dateBasis: "ቀኖች በኢትዮጵያ ዓ.ም ይታያሉ፤ በጎርጎርዮሳዊ ቀን ይቀመጣሉ።", dateBasisGregorian: "ቀኖች በጎርጎርዮሳዊ እ.ኤ.አ ይታያሉ፤ በጎርጎርዮሳዊ ቀንም ይቀመጣሉ።", total: "ጠቅላላ ለውጦች", invalid: "የቀን ክልሉ ትክክል አይደለም።",
   },
   sync: {
     title: "የማመሳሰል ሁኔታ", online: "በመስመር ላይ", offline: "ከመስመር ውጪ", lastSync: "የመጨረሻ ማመሳሰል", never: "ገና አልተመሳሰለም",
-    pending: "የሚጠብቁ ለውጦች", cached: "በዚህ መሣሪያ ያሉ የተፈቀዱ መዛግብት", offlineNote: "ከመስመር ውጪ ነዎት፤ የሚታዩት በዚህ መሣሪያ የተቀመጡ የትምህርት ቤትዎ መዛግብት ብቻ ናቸው።",
+    pending: "የሚጠብቁ ለውጦች", cached: "ለእርስዎ ተፈቅደው የተቀመጡ መዛግብት", offlineNote: "ከመስመር ውጪ ነዎት፤ የሚታዩት ቀድሞ ለእርስዎ ተፈቅደው የተቀመጡ መዛግብት ብቻ ናቸው።", pendingNote: "የሚጠብቁ ለውጦች ስላሉ የመጨረሻው የተመሳሰለ ታሪክ ይታያል።", loading: "ታሪካዊ መዛግብት በመጫን ላይ…", unavailable: "ለእርስዎ ቀድሞ የተቀመጠ ታሪክ የለም፤ ኢንተርኔት ሲመለስ እንደገና ይክፈቱ።",
   },
 } as const;

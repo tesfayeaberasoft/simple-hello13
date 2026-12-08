@@ -1,5 +1,23 @@
 # SSMS final verification
 
+## Horizontal navigation strips — 2026-12-08
+- Shared ScrollableStrip now supplies measured left/right chevrons, smooth incremental scrolling, reduced-motion support, native touch/trackpad scrolling, mouse dragging with click suppression, focused/selected item visibility and resize measurement.
+- Applied to all existing horizontally scrollable navigation strips: History, Leadership/Membership, Administration, Finance/Assets and Education day tabs (shared TabPills), student-profile tabs, Development and Departments helpers. Existing selection handlers and domain data remain unchanged; no sidebar grouping, permission, calendar, storage or appointment rules were modified.
+- Full Vitest: **55 files, 523/523 passed**; six new interaction tests cover edges, arrow movement, native scroll state, resizing, mouse drag versus clicks, touch delegation and reduced motion. `git diff --check` passed.
+- Automatic compilation: **build OK**, latest entry `2026-12-08T06:52:59Z`, after fixing the scrollBy mock's overloaded TypeScript signature. Separate manual typecheck and production-build commands are prohibited by this environment; no independent result is claimed.
+- Browser: fresh chairperson login; History, Leadership, Administration, Finance and Assets at **390×844, 768×1024, 1440×1000**. All 15 page/viewport combinations had zero document horizontal overflow and no uncaught browser errors. Overflowing strips passed arrow navigation, mouse drag, horizontal wheel and last-item activation; actual touch swipes passed on the overflowing 390px strips. Bars whose items fit correctly omit arrows.
+- Offline: arrows on an already loaded History page still scroll with networking disabled. Uncached/full document navigation in the development preview fails offline (no service-worker document cache); this existing limitation was not changed by a presentation-only task.
+- Leaf metadata was inspected, including index; historical and Phase 3 leaf routes delegate their metadata to existing historyHead/phase3Head helpers. Screenshots and browser scripts remain under `/tmp/browser/ssms-scroll/`, not the repository.
+
+## Education-head tasks and teacher delivery — 2026-12-07
+- Added the task destination to the student Education-head workspace, routing `department-tasks` to the shared task page without duplicate standalone links or changes to desktop-flat/mobile-grouped navigation.
+- The task form now selects multiple recipients through touch-friendly checkboxes. Each recipient receives a separate tenant/slug/department-owned task through `submitOrQueue`; successful recipients are removed from the selection if a later submission fails.
+- Full Vitest: **54 files, 517/517 passed**. Updated stale queue fixtures to include real tenant actors and tasks rather than bypassing authorization. Existing unrelated React `act(...)` warnings remain.
+- UI regression covers assigning one task to both an external and student-selected teacher, offline readback, persisted rehydration, recipient-only status changes and head queue replay without duplicate assignments. Existing tests cover demo student heads, departmental history, appointment lifecycle, tenant isolation and the multiple-appointment setting.
+- Browser: fresh student Education-head login and task-menu click at **390×844, 768×1000, 1440×1000**; created two direct assignments with network disabled, reconnected/reloaded, signed in as each external teacher and confirmed exactly one assignment and persisted Completed status. Page widths exactly matched each viewport; screenshots confirmed safe dialogs and visible actions; no uncaught browser errors.
+- Student-selected teacher delivery was verified through the UI regression, not separately through Playwright. Browser artifacts remain under `/tmp/browser/tasks/`.
+- Automatic compilation: **build OK**, latest available entry `2026-12-07T18:39:14Z`. Separate manual TypeScript and production-build commands are prohibited in this environment; no independent result is claimed. The existing local REST adapter remains in use, so this verifies same-device delivery, not cross-device server synchronization or uncached offline page reload.
+
 ## Historical Data Part 1 sign-off — 2026-12-05
 - Full Vitest run after the Gregorian display adjustment: **48 files, 421/421 passed**.
 - Independent typecheck (`oj typecheck -b --noEmit`): zero errors. Production build (`vite build`): succeeded.

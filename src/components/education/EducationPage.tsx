@@ -11,6 +11,7 @@ import { useCan, useCurrentUser } from "@/hooks/use-session";
 import { TeacherWorkspace } from "@/components/education/TeacherWorkspace";
 import { submitOrQueue } from "@/lib/sync-queue";
 import { PageHeader } from "@/components/common/PageHeader";
+import { OperationalPeriodNotice } from "@/components/common/OperationalPeriodNotice";
 import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { RequirePerm } from "@/components/common/RequirePerm";
@@ -189,6 +190,7 @@ function Education() {
     <div className="pb-24 md:pb-6">
       {tab !== "dashboard" && <BackToDashboard to="/education" />}
       <PageHeader title={tab === "dashboard" ? de.home : de[tab]} description={tab === "dashboard" ? e.description : e.views[tab]} icon={NotebookPen} actions={manage && action && (tab === "attendance" || assign) ? <Button className="tap hidden min-h-11 md:inline-flex" onClick={action?.run}><Plus className="h-4 w-4" />{action?.label}</Button> : undefined} />
+      <OperationalPeriodNotice />
 
       {tab === "dashboard" && (
         <>

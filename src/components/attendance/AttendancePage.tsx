@@ -17,13 +17,14 @@ import { Input } from "@/components/ui/input";
 import { Dialog, SafeDialogContent, DialogBody, DialogFooter, DialogHeader, DialogTitle, DialogDescription, safeDialog } from "@/components/common/AdaptiveDialog";
 import { selectClass } from "@/components/finance/ModuleUi";
 import { rowOpen } from "@/components/common/clickable";
-import type { AttendanceRecord, AttendanceSession, AttendanceSource, AttendanceStatus } from "@/types/models";
+import type { AttendanceRecord, AttendanceSession, AttendanceSource, AttendanceStatus, Weekday } from "@/types/models";
 import { t } from "@/i18n";
 import { formatEthDate, todayIso } from "@/lib/ethiopian-calendar";
-import { attendanceForRole, attendanceRoster, attendanceScheduleOptions, attendanceSessionName, attendanceSource, findSessionConflict, studentSummary, summarize } from "@/lib/rules/attendance";
+import { SESSION_DAYS, manualSessionName, validSessionTime, weekdayOfDate, attendanceForRole, attendanceRoster, attendanceScheduleOptions, attendanceSessionName, attendanceSource, findSessionConflict, studentSummary, summarize } from "@/lib/rules/attendance";
 import { submitOrQueue, useSyncQueue } from "@/lib/sync-queue";
 
 const a = t.attendance;
+const dayLabels = t.phase2.education.days;
 const statuses: AttendanceStatus[] = ["present", "absent", "late"];
 export function AttendancePage({ quick }: { quick?: Quick } = {}) {
   const db = useDb(), user = useCurrentUser(), record = useCan("attendance.record");
@@ -34,6 +35,7 @@ export function AttendancePage({ quick }: { quick?: Quick } = {}) {
   const [recording, setRecording] = useState(!!quick?.action.startsWith("record"));
   const [group, setGroup] = useState(quick?.action.startsWith("record:") ? quick.action.slice(7) : membership ? "membership:all" : "");
   const [date, setDate] = useState(todayIso), [scheduleId, setScheduleId] = useState("");
+  const [day, setDay] = useState<Weekday | "">(() => weekdayOfDate(todayIso()) ?? ""), [time, setTime] = useState("");
   const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({});
   const [busy, setBusy] = useState(false), [detailId, setDetailId] = useState<string | null>(null);
   const [correction, setCorrection] = useState<AttendanceSession | null>(null), [reason, setReason] = useState("");
@@ -48,7 +50,7 @@ export function AttendancePage({ quick }: { quick?: Quick } = {}) {
   const roster = attendanceRoster(db.students, db.classes, group, year?.id ?? "", source);
   const scheduleOptions = attendanceScheduleOptions(db.lessonSchedules, group, year?.id ?? "", date, source);
   const selectedSchedule = scheduleOptions.find((lesson) => lesson.id === scheduleId);
-  const sessionName = selectedSchedule ? attendanceSessionName(selectedSchedule, db.classes, source === "membership") : "";
+  const sessionName = selectedSchedule ? attendanceSessionName(selectedSchedule, db.classes, source === "membership") : day && validSessionTime(time) ? manualSessionName(day, time, dayLabels) : "";
   const visible = attendanceForRole(db.attendanceSessions, user?.role, oversight ? stream : undefined)
     .filter(s => user?.role === "student" ? s.records.some(r => r.studentId === user.studentId) : user?.role !== "teacher" || assigned(s.classId));
   const history = visible.filter(s => (!historyGroup || s.classId === historyGroup) && (!historyDate || s.date === historyDate)).sort((x, y) => y.date.localeCompare(x.date));
@@ -60,8 +62,8 @@ export function AttendancePage({ quick }: { quick?: Quick } = {}) {
   const change = (run: () => void) => { if (Object.keys(marks).length) { toast.error(a.unsaved); return; } run(); };
   const toggles = (id: string, status: AttendanceStatus | undefined, update: (s: AttendanceStatus) => void) => <div className="flex flex-wrap gap-1" role="group" aria-label={db.students.find(st => st.id === id)?.fullName ?? a.name}>{statuses.map(s => <Button type="button" key={s} variant={s === status ? "default" : "outline"} className="tap min-h-11 px-3" aria-pressed={s === status} disabled={busy} onClick={() => update(s)}>{a[s]}</Button>)}</div>;
   async function submit() {
-    if (busy || !record || !year || !complete || !groups.some(g => g.id === group) || !date || date > todayIso() || date < year.startDate || date > year.endDate || !selectedSchedule || !sessionName) { toast.error(a.invalid); return; }
-    const key = { classId: group, academicYearId: year.id, date, sessionName, scheduleId: selectedSchedule.id, source };
+    if (busy || !record || !year || !complete || !groups.some(g => g.id === group) || !date || date > todayIso() || date < year.startDate || date > year.endDate || !sessionName) { toast.error(a.invalid); return; }
+    const key = { classId: group, academicYearId: year.id, date, sessionName, source, ...(selectedSchedule ? { scheduleId: selectedSchedule.id } : day && time ? { day, time } : {}) };
     if (findSessionConflict(db.attendanceSessions, key)) { toast.error(a.conflict); return; }
     const records: AttendanceRecord[] = [];
     for (const st of roster) { const status = marks[st.id]; if (!status) return; records.push({ studentId: st.id, status, source }); }
@@ -69,7 +71,7 @@ export function AttendancePage({ quick }: { quick?: Quick } = {}) {
     try {
       const result = await submitOrQueue({ kind: "attendance", data: { ...key, records } }, `${a.title} — ${groupName(group)} — ${formatEthDate(date)}`);
       if (!result.ok) { toast.error(result.conflict ? a.conflict : result.error); return; }
-      toast.success(result.queued ? a.queued : a.success); setMarks({}); setScheduleId(""); setRecording(false);
+      toast.success(result.queued ? a.queued : a.success); setMarks({}); setScheduleId(""); setTime(""); setRecording(false);
     } catch { toast.error(a.failed); } finally { setBusy(false); }
   }
   async function correct() {
@@ -93,8 +95,8 @@ export function AttendancePage({ quick }: { quick?: Quick } = {}) {
         {!history.length ? <p>{a.empty}</p> : <div className="grid gap-4 md:grid-cols-2">{history.map(s => { const sum = summarize(s.records.map(r => r.status)); const mine = user?.role === "student" ? s.records.find(r => r.studentId === user.studentId) : undefined; return <article key={s.id} {...rowOpen(() => setDetailId(s.id))} className="row-click min-w-0 space-y-3 rounded-lg border bg-card p-4 shadow-card"><h3 className="break-words font-semibold">{groupName(s.classId)}</h3><p className="text-sm text-muted-foreground"><DateText iso={s.date} /> · {s.sessionName}</p><p className="break-words text-xs text-muted-foreground">{attendanceSource(s) === "membership" ? a.membershipStream : a.teacherStream}</p><div className="flex flex-wrap gap-2">{mine ? <StatusBadge status={mine.status} label={a[mine.status]} /> : statuses.map(status => <StatusBadge key={status} status={status} label={`${a[status]} ${sum[status]}`} />)}</div></article>; })}</div>}
       </Panel>
     </>}
-    <Dialog open={recording && record} onOpenChange={o => { if (!busy) setRecording(o); }}><SafeDialogContent className="sm:max-w-4xl" sheetClassName="max-w-4xl"><DialogHeader className={safeDialog.header}><DialogTitle>{quick?.title ?? a.record}</DialogTitle><DialogDescription>{membership ? a.membershipStream : a.teacherStream}</DialogDescription></DialogHeader><DialogBody>
-      <div className="grid gap-3 md:grid-cols-3"><Field label={a.group}><select className={selectClass} value={group} disabled={busy} onChange={e => change(() => { setGroup(e.target.value); setScheduleId(""); })}><option value="">{a.select}</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field><Field label={a.date}><DateField value={date} onChange={v => change(() => { setDate(v); setScheduleId(""); })} /></Field><Field label={a.session}><select className={selectClass} value={scheduleId} disabled={busy} onChange={e => change(() => setScheduleId(e.target.value))}><option value="">{a.select}</option>{scheduleOptions.map(lesson => <option key={lesson.id} value={lesson.id}>{attendanceSessionName(lesson, db.classes, source === "membership")}</option>)}</select></Field></div>
+    <Dialog open={recording && record} onOpenChange={o => { if (!busy) setRecording(o); }}><SafeDialogContent sizing="wide" className="sm:max-w-4xl" sheetClassName="max-w-4xl"><DialogHeader className={safeDialog.header}><DialogTitle>{quick?.title ?? a.record}</DialogTitle><DialogDescription>{membership ? a.membershipStream : a.teacherStream}</DialogDescription></DialogHeader><DialogBody>
+      <div className="grid gap-3 md:grid-cols-2"><Field label={a.group}><select className={selectClass} value={group} disabled={busy} onChange={e => change(() => { setGroup(e.target.value); setScheduleId(""); })}><option value="">{a.select}</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field><Field label={a.date}><DateField value={date} onChange={v => change(() => { setDate(v); setScheduleId(""); setDay(weekdayOfDate(v) ?? ""); })} /></Field></div><fieldset className="min-w-0 space-y-3 rounded-lg border p-3"><legend className="px-1 text-sm font-semibold">{a.session}</legend><div className="grid gap-3 sm:grid-cols-2"><Field label={a.sessionDay}><select aria-label={a.sessionDay} className={selectClass} value={day} disabled={busy || !!selectedSchedule} onChange={e => change(() => setDay(e.target.value as Weekday | ""))}><option value="">{a.select}</option>{SESSION_DAYS.map(d => <option key={d} value={d}>{dayLabels[d]}</option>)}</select></Field><Field label={a.sessionTime}><Input aria-label={a.sessionTime} type="time" value={time} disabled={busy || !!selectedSchedule} onChange={e => change(() => setTime(e.target.value))} /></Field></div>{scheduleOptions.length > 0 && <Field label={a.fromSchedule}><select aria-label={a.fromSchedule} className={selectClass} value={scheduleId} disabled={busy} onChange={e => change(() => setScheduleId(e.target.value))}><option value="">{a.manualSession}</option>{scheduleOptions.map(lesson => <option key={lesson.id} value={lesson.id}>{attendanceSessionName(lesson, db.classes, source === "membership")}</option>)}</select></Field>}{sessionName && <p className="break-words text-sm text-muted-foreground">{sessionName}</p>}</fieldset>
       <fieldset disabled={busy} className="mt-4 min-w-0 space-y-3"><legend>{a.markAll}</legend><div className="flex flex-wrap gap-2">{statuses.map(status => <Button key={status} variant="outline" disabled={!roster.length} onClick={() => setMarks(Object.fromEntries(roster.map(st => [st.id, status])))}>{a[status]}</Button>)}<Button variant="ghost" onClick={() => setMarks({})}>{a.clear}</Button></div>{!roster.length ? <p>{a.empty}</p> : roster.map(st => <article key={st.id} className="flex min-w-0 flex-col gap-3 border-b py-3 sm:flex-row sm:items-center sm:justify-between"><p className="flex min-w-0 items-center gap-2 break-words"><UserAvatar user={st} className="h-8 w-8 shrink-0" /><span className="min-w-0 break-words">{st.fullName}</span></p>{toggles(st.id, marks[st.id], status => setMarks(m => ({ ...m, [st.id]: status })))}</article>)}</fieldset>
     </DialogBody><DialogFooter className={safeDialog.footer}><Button variant="outline" disabled={busy} onClick={() => setRecording(false)}>{a.cancel}</Button><Button disabled={busy || !complete || !sessionName} onClick={() => void submit()}>{a.submit}</Button></DialogFooter></SafeDialogContent></Dialog>
     {detail && <Dialog open onOpenChange={o => { if (!o) setDetailId(null); }}><SafeDialogContent><DialogHeader className={safeDialog.header}><DialogTitle>{groupName(detail.classId)} · {detail.sessionName}</DialogTitle><DialogDescription><DateText iso={detail.date} /> · {attendanceSource(detail) === "membership" ? a.membershipStream : a.teacherStream}</DialogDescription></DialogHeader><DialogBody><ul className="space-y-2">{detail.records.filter(r => user?.role !== "student" || r.studentId === user.studentId).map(r => <li key={r.studentId} className="flex min-w-0 items-center justify-between gap-3 border-b py-3"><span className="min-w-0 break-words">{db.students.find(st => st.id === r.studentId)?.fullName}</span><StatusBadge status={r.status} label={a[r.status]} /></li>)}</ul></DialogBody><DialogFooter className={safeDialog.footer}><Button variant="outline" onClick={() => setDetailId(null)}>{t.actions.close}</Button>{canCorrect(detail) && <Button onClick={() => { setCorrection({ ...detail, records: detail.records.map(r => ({ ...r })) }); setReason(""); setDetailId(null); }}>{a.correct}</Button>}</DialogFooter></SafeDialogContent></Dialog>}
