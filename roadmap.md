@@ -1,5 +1,11 @@
 # SSMS Roadmap
 
+## Current request: live historical records — 2026-12-08
+- [ ] Project school-owned students, leadership, department activities and asset lifecycle records into history
+- [ ] Add live history and attendance-session regressions and pass full tests
+- [ ] Check compilation, production output and signed-in 390/768/1440px views
+- [ ] Record results and commit all request changes
+
 ## Current request: tenant-login tests and department year alignment — 2026-12-08
 - [ ] Fix the four tenant-login regressions using a school-owned active academic year
 - [ ] Connect academic/budget-year visibility, finance filtering, and closed-year enforcement across department pages

@@ -6,9 +6,11 @@ import { ReadableSelect } from "@/components/common/ReadableSelect";
 import { Button } from "@/components/ui/button";
 import { HistoricalWorkspace } from "./HistoricalWorkspace";
 import { HistoricalFilters } from "./HistoricalFilters";
-import { buildTimeline, filterTimeline, type TimelineKind } from "../rules/timelineRules";
+import { filterTimeline, type TimelineKind } from "../rules/timelineRules";
 import { formatHistoryDate } from "../rules/historicalRules";
 import type { HistoricalFilterState } from "../types/historicalData";
+
+import { buildHistoryReportEvents } from "../rules/reportEvents";
 
 const tl = t.history.timeline;
 const PAGE = 40;
@@ -18,10 +20,10 @@ export function HistoryTimeline() {
   const [kind, setKind] = useState<TimelineKind | "">("");
   const [limit, setLimit] = useState(PAGE);
   return <HistoricalWorkspace active="timeline" filters={filters} setFilters={setFilters}>{({ data, calendar }) => {
-    const events = filterTimeline(buildTimeline(data), filters, kind);
+    const events = filterTimeline(buildHistoryReportEvents(data), filters, kind);
     return <>
       <HistoricalFilters value={filters} onChange={setFilters} calendar={calendar} years={data.academicYears.map((y) => y.year)} fields={["academicYear", "dates"]} />
-      <div className="max-w-xs"><ReadableSelect label={tl.kind} value={kind} options={[{ id: "", name: t.history.filters.all }, ...(["registration", "status", "enrollment", "leadershipStart", "leadershipEnd", "department"] as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => setKind(v as TimelineKind | "")} /></div>
+      <div className="max-w-xs"><ReadableSelect label={tl.kind} value={kind} options={[{ id: "", name: t.history.filters.all }, ...(Object.keys(tl.kinds) as TimelineKind[]).map((k) => ({ id: k, name: tl.kinds[k] }))]} onChange={(v) => setKind(v as TimelineKind | "")} /></div>
       <Panel title={tl.title}>
         <p className="mb-4 text-sm text-muted-foreground">{tl.hint}</p>
         {!events.length ? <EmptyState title={tl.empty} /> : <>

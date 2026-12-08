@@ -104,7 +104,7 @@ function overlapsYear(start: string, end: string | null, year: EthYear) {
 export function filterStudents(rows: StudentHistoryRecord[], f: HistoricalFilterState) {
   return rows.filter((s) => {
     const e = f.academicYear ? s.enrollments.filter((x) => x.academicYear === f.academicYear) : s.enrollments;
-    if (f.academicYear && !e.length) return false;
+    if (f.academicYear && !e.length && academicYearOf(s.registrationDate) !== f.academicYear) return false;
     if (f.division && !e.some((x) => x.division === f.division)) return false;
     if (f.level && !e.some((x) => x.level === f.level)) return false;
     if (f.className && !e.some((x) => x.className === f.className)) return false;
