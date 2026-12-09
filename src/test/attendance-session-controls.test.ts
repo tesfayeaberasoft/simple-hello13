@@ -9,9 +9,10 @@ import type { AttendanceInput } from "@/services/api";
 function setup() {
   const seed = seedData(), date = todayIso(), dates = academicYearDates(isoToEth(date).year);
   const user = { ...seed.users[0]!, id: "membership", role: "membership_head" as const, tenantId: "session-school", schoolSlug: "session-school", active: true };
-  useDb.setState({ ...seed, tenantId: "session-school", tenantSlug: "session-school", historyMutations: [], users: [user], academicYears: [{ id: "year", name: "2019", startDate: dates.startDate, endDate: dates.endDate, status: "active" }], classes: [], attendanceSessions: [], lessonSchedules: [], students: [{ ...seed.students[0]!, id: "member", tenantId: "session-school", schoolSlug: "session-school", status: "active" }] });
+  useDb.setState({ ...seed, tenantId: "session-school", tenantSlug: "session-school", historyMutations: [], users: [user], academicYears: [{ id: "year", name: "2019", startDate: dates.startDate, endDate: dates.endDate, status: "active" }], classes: [{ id: "class", academicYearId: "year", name: "ክፍል", level: "", teacherIds: [], room: "", schedule: "", color: "brand" }], attendanceSessions: [], lessonSchedules: [], students: [{ ...seed.students[0]!, id: "member", tenantId: "session-school", schoolSlug: "session-school", status: "active", classId: "class", enrollments: [{ academicYearId: "year", classId: "class", status: "enrolled" }] }] });
   useAuth.getState().setSession(user.id, "test-session", "session-school");
-  const day = weekdayOfDate(date)!;
+  const day = weekdayOfDate(date);
+  if (!day) throw new Error("Invalid fixture date");
   return { classId: "membership:all", academicYearId: "year", date, day, time: "09:30", sessionName: manualSessionName(day, "09:30", t.phase2.education.days), source: "membership", records: [{ studentId: "member", status: "present" }] } satisfies AttendanceInput;
 }
 beforeEach(() => { localStorage.clear(); useAuth.getState().clear(); });
@@ -45,4 +46,16 @@ describe("attendance session controls and scoped saving", () => {
     expect(useDb.getState().submitAttendance(input).ok).toBe(false);
     expect(useDb.getState().attendanceSessions).toEqual([]);
   });
+});
+
+it('rejects mixed-year records and a mismatched selected year before saving attendance', () => {
+  const input = setup();
+  const member = useDb.getState().students[0];
+  if (!member) throw new Error('Missing fixture student');
+  useDb.setState({ students: [member, { ...member, id: 'future', enrollments: [{ academicYearId: '2020', classId: 'future-class', status: 'enrolled' }] }] });
+  expect(useDb.getState().submitAttendance({ ...input, records: [...input.records, { studentId: 'future', status: 'present' }] }).ok).toBe(false);
+  expect(useDb.getState().submitAttendance({ ...input, classId: 'class', academicYearId: '2020' }).ok).toBe(false);
+  expect(useDb.getState().attendanceSessions).toHaveLength(0);
+  expect(useDb.getState().submitAttendance(input).ok).toBe(true);
+  expect(useDb.getState().attendanceSessions[0]?.records.map(row => row.studentId)).toEqual(['member']);
 });

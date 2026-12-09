@@ -392,6 +392,13 @@ describe("targeted communication and department announcements", () => {
     expect(screen.getByText(sent.title)).toBeTruthy();
     expect(screen.getByText(broadcast.title)).toBeTruthy();
     expect(screen.queryByText(received.title)).toBeNull();
+    const searchBox = screen.getByLabelText("ማስታወቂያ በርዕስ ወይም በይዘት ይፈልጉ");
+    fireEvent.change(searchBox, { target: { value: "የራሴ" } });
+    expect(screen.getByText(broadcast.title)).toBeTruthy();
+    expect(screen.queryByText(sent.title)).toBeNull();
+    fireEvent.change(searchBox, { target: { value: "የማይገኝ-ቃል" } });
+    expect(screen.getByText("እዚህ ምንም ማስታወቂያ የለም")).toBeTruthy();
+    fireEvent.change(searchBox, { target: { value: "" } });
     fireEvent.click(screen.getByText(sent.title));
     expect(screen.getByText(pupil.fullName)).toBeTruthy();
   });
@@ -1078,5 +1085,40 @@ describe("student leader department announcement workspaces", () => {
     fireEvent.click(screen.getByRole("button", { name: /የላኳቸው/ }));
     expect(screen.getByText(leaderSentToStudents.title)).toBeTruthy();
     expect(screen.queryByText(studentRoleAnnouncement.title)).toBeNull();
+  });
+
+  it("shows incoming department and leadership-role announcements to a receive-only Finance student head", () => {
+    const { school, pupil } = setupTenant("membership_head");
+    const chairperson = makeUser(school, "finance-chairperson", "school_manager", { fullName: "ሰብሳቢ" });
+    const finance = { id: "finance", standardKey: "finance", tenant_id: school.id, name: "ፋይናንስ", description: "", leaderName: pupil.fullName, color: "brand", icon: "wallet", active: true };
+    const otherDepartment = { ...finance, id: "assets", standardKey: "assets", name: "ንብረት" };
+    const holder = { id: "active-finance-head", tenant_id: school.id, studentId: pupil.studentId!, departmentId: finance.id, roleTitle: "የፋይናንስ ኃላፊ", meetingsHeld: 0, meetingsAttended: 0, status: "active" as const, since: "2026-01-01" };
+    const base: Announcement = { id: "finance-incoming", tenant_id: school.id, schoolSlug: school.slug, title: "ለፋይናንስ ኃላፊ የደረሰ", body: "የወርሃዊ ሪፖርት ያቅርቡ።", priority: "normal", targetType: "department", targetIds: [finance.id], authorId: chairperson.id, authorName: chairperson.fullName, createdAt: "2026-12-09T08:00:00.000Z", readBy: [] };
+    const roleMessage = { ...base, id: "finance-role-incoming", title: "የፋይናንስ ኃላፊዎች መመሪያ", targetType: "role" as const, targetIds: ["finance_head"] };
+    const foreign = { ...base, id: "foreign-finance", title: "የሌላ ትምህርት ቤት መልዕክት", tenant_id: "other-school", schoolSlug: "other-school" };
+    const unrelated = { ...base, id: "assets-only", title: "ለንብረት ኃላፊ ብቻ", targetIds: [otherDepartment.id] };
+    const studentMessage = { ...base, id: "student-personal", title: "የተማሪው የግል መልዕክት", targetType: "user" as const, targetIds: [pupil.studentId!] };
+    const phase3Message = { ...emptyRecord("message", school.id, "finance-phase3-incoming", chairperson), title: "የፋይናንስ ክፍል መልዕክት", body: "ስብሰባው ይካሄዳል።", status: "published" as const, targetType: "department" as const, targetIds: [finance.id] };
+    useDb.setState({
+      users: [...useDb.getState().users, chairperson],
+      departments: [finance, otherDepartment],
+      roleHolders: [holder],
+      leadershipAssignments: [],
+      leadershipPositions: [],
+      leadershipPolicies: [],
+      announcements: [base, roleMessage, foreign, unrelated, studentMessage],
+      phase3Records: [phase3Message],
+    });
+    act(() => useAuth.getState().setSession(pupil.id, "receive-only-finance-session", school.slug));
+
+    render(<AnnouncementsPage />);
+    expect(screen.getByText(base.title)).toBeTruthy();
+    expect(screen.getByText(roleMessage.title)).toBeTruthy();
+    expect(screen.getByText(phase3Message.title)).toBeTruthy();
+    expect(screen.getByText(studentMessage.title)).toBeTruthy();
+    expect(screen.queryByText(foreign.title)).toBeNull();
+    expect(screen.queryByText(unrelated.title)).toBeNull();
+    expect(screen.queryByTestId("announcement-publish")).toBeNull();
+    expect(useDb.getState().users.find(user => user.id === pupil.id)?.role).toBe("student");
   });
 });

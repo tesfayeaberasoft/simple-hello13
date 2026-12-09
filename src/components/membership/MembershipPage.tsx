@@ -1,3 +1,4 @@
+import { activeStudentYear, studentsForAcademicYear } from '@/lib/rules/student-years';
 import { DepartmentReportAction } from '@/components/reports/DepartmentReportAction';
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -9,8 +10,7 @@ import { OperationalPeriodNotice } from "@/components/common/OperationalPeriodNo
 import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { RequirePerm } from "@/components/common/RequirePerm";
-import { SearchInput } from "@/components/common/SearchInput";
-import { Fab } from "@/components/common/Fab";
+import { StudentsPage } from "@/components/students/StudentsPage";
 import { Button } from "@/components/ui/button";
 import { Editor, Pick, Records, Text, selectClass } from "@/components/finance/ModuleUi";
 import { StudentFields, newStudent, validStudent, CopyUsername } from "@/components/students/StudentProfile";
@@ -51,21 +51,22 @@ function Membership() {
   const classes = useDb((s) => s.classes);
   const manage = useCan("membership.manage");
   const [tab, setTab] = useUrlTab(TABS, "dashboard");
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState<"" | StudentStatus>("");
   const [editing, setEditing] = useState<{ id?: string; value: NewStudent } | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [loginPick, setLoginPick] = useState<string | null>(null);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
 
-  const kpis = useMemo(() => membershipKpis(students, sessions, []), [students, sessions]);
-  const archivedCount = students.filter((student) => student.status === "archived").length;
-  const withdrawnCount = students.filter((student) => student.status === "withdrawn").length;
-  const reactivatedCount = new Set(membershipEvents.filter((event) => event.tenant_id === (tenantId ?? "school-baja") && event.type === "reactivated").map((event) => event.studentId)).size;
-  const activeEnrollmentCount = membershipEnrollments.filter((enrollment) => enrollment.tenant_id === (tenantId ?? "school-baja") && enrollment.status === "active").length;
+  const db = useDb();
+  const year = activeStudentYear(db);
+  const yearStudents = studentsForAcademicYear(students, year?.id, db.tenantId && db.tenantSlug ? { id: db.tenantId, slug: db.tenantSlug } : undefined);
+  const yearSessions = sessions.filter(session => session.academicYearId === year?.id);
+  const kpis = membershipKpis(yearStudents, yearSessions, []);
+  const archivedCount = yearStudents.filter((student) => student.status === "archived").length;
+  const withdrawnCount = yearStudents.filter((student) => student.status === "withdrawn").length;
+  const reactivatedCount = new Set(membershipEvents.filter((event) => event.tenant_id === (tenantId ?? "school-baja") && yearStudents.some(st => st.id === event.studentId) && !!year && event.date >= year.startDate && event.date <= year.endDate && event.type === "reactivated").map((event) => event.studentId)).size;
+  const activeEnrollmentCount = membershipEnrollments.filter((enrollment) => enrollment.tenant_id === (tenantId ?? "school-baja") && enrollment.academicYearId === year?.id && yearStudents.some(st => st.id === enrollment.studentId) && enrollment.status === "active").length;
   const className = (id: string) => classes.find((x) => x.id === id)?.name ?? "—";
 
-  const members = students.filter((s) => s.status !== "archived" && s.status !== "withdrawn" && (!status || s.status === status) && (!q.trim() || `${s.fullName} ${s.code} ${s.christianName}`.toLowerCase().includes(q.trim().toLowerCase())));
   const followUp = students
     .filter((s) => s.status === "active")
     .map((s) => ({ s, a: studentAttendance(sessions, s.id) }))
@@ -84,18 +85,18 @@ function Membership() {
 
   const openNew = () => setEditing({ value: newStudent() });
 
+  if (tab === "members") return <div className="min-w-0 pb-24 md:pb-6"><BackToDashboard to="/membership" /><StudentsPage /></div>;
+
   return (
     <div className="pb-24 md:pb-6">
       {tab !== "dashboard" && <BackToDashboard to="/membership" />}
-      <PageHeader title={tab === "dashboard" ? dm.home : TITLES[tab]} description={tab === "dashboard" ? m.description : tab === "lifecycle" ? ml.membershipHistory : m.views[tab]} icon={Contact} actions={manage && tab === "members" ? (
-        <Button className="tap hidden min-h-11 md:inline-flex" onClick={openNew}><Plus className="h-4 w-4" />{m.register}</Button>
-      ) : undefined} />
+      <PageHeader title={tab === "dashboard" ? dm.home : TITLES[tab]} description={tab === "dashboard" ? m.description : tab === "lifecycle" ? ml.membershipHistory : m.views[tab]} icon={Contact} />
       <OperationalPeriodNotice />
 
       {tab === "dashboard" && (
         <>
           <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard label={m.total} value={kpis.total} icon={Users} />
+            <StatCard label={m.total} value={kpis.total} hint={year?.name ?? t.workspace.none} icon={Users} />
             <StatCard label={m.activeInactive} value={`${kpis.active} / ${kpis.inactive}`} icon={UserCheck} />
             <StatCard label={m.transferredGraduated} value={`${kpis.transferred} / ${kpis.graduated}`} icon={ArrowRightLeft} />
             <StatCard label={ml.membershipHistory} value={membershipEvents.length + membershipEnrollments.length} icon={ArrowRightLeft} />
@@ -128,32 +129,6 @@ function Membership() {
         </>
       )}
 
-      {tab === "members" && (
-        <>
-          <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
-            <SearchInput value={q} onChange={setQ} placeholder={m.search} />
-            <select aria-label={m.status} className={selectClass} value={status} onChange={(e) => setStatus(e.target.value as "" | StudentStatus)}>
-              <option value="">{c.all}</option>
-              {STATUSES.map((s) => <option key={s} value={s}>{m.statuses[s]}</option>)}
-            </select>
-          </div>
-          <Records
-            headers={[m.student, m.studentId, m.status, m.login]}
-            emptyTitle={m.noMembers}
-            rows={members.map((s) => ({
-              id: s.id,
-              onOpen: () => setDetail(s.id),
-              cells: [
-                <span className="min-w-0 truncate">{s.fullName}</span>,
-                s.code,
-                <StatusBadge label={m.statuses[s.status]} tone={TONE[s.status]} />,
-                hasLoginAccount(s.id, users) ? m.hasLogin : m.noLogin,
-              ],
-            }))}
-          />
-        </>
-      )}
-
       {tab === "followUp" && (
         <Records
           headers={[m.student, m.attendance, m.absences, m.reason]}
@@ -168,7 +143,6 @@ function Membership() {
 
       {tab === "lifecycle" && <MembershipLifecycle />}
 
-      {manage && tab === "members" && <Fab label={m.register} onClick={openNew} />}
 
       {attendanceOpen && <AttendancePage quick={{ action: "record", title: m.quick.attendance, onDone: () => setAttendanceOpen(false) }} />}
 

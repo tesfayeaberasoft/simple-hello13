@@ -36,6 +36,30 @@ export function periodYearForDate(data: HistoricalDataset, ctx: HistoricalContex
 }
 export const datePeriodLocked = (data: HistoricalDataset, ctx: HistoricalContext, kind: PeriodKind, date: string) => isPeriodLocked(data, ctx, kind, periodYearForDate(data, ctx, kind, date));
 
+/** School-managed definitions alone authorize financial writes; never guess a year. */
+export function managedFinancialYears(data: HistoricalDataset, ctx: HistoricalContext) {
+  return (data.financialYears ?? []).filter(y => own(y, ctx) && (!y.isSample || (data.periods ?? []).some(p => own(p, ctx) && !p.isSample && p.kind === "financial" && p.year === y.year)));
+}
+export function financialEntryError(data: HistoricalDataset, ctx: HistoricalContext, date: string): "unopened" | "locked" | null {
+  const year = managedFinancialYears(data, ctx).find(y => date >= y.startDate && date <= y.endDate);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date || !year) return "unopened";
+  return isPeriodLocked(data, ctx, "financial", year.year) ? "locked" : null;
+}
+export const CLOSED_NOTICE_MS = 28 * 24 * 60 * 60 * 1000;
+export function periodClosedAt(period: PeriodRecord): string | undefined {
+  if (period.status !== "closed") return undefined;
+  const at = period.closedAt ?? [...period.events].reverse().find(e => e.action === "closed")?.at;
+  return at && Number.isFinite(Date.parse(at)) ? at : undefined;
+}
+export function visibleFinancialPeriods(data: HistoricalDataset, ctx: HistoricalContext, now: number) {
+  return managedFinancialYears(data, ctx).map(definition => ({ definition, period: periodFor(data, ctx, "financial", definition.year) }))
+    .filter(({ period }) => {
+      if (period.status !== "closed") return true;
+      const at = periodClosedAt(period);
+      return !!at && now < Date.parse(at) + CLOSED_NOTICE_MS;
+    }).sort((a, b) => b.definition.year - a.definition.year);
+}
+
 export function periodReportSnapshot(data: HistoricalDataset, ctx: HistoricalContext, kind: PeriodKind, year: number): string {
   const records = kind === "academic" ? data.education.filter(r => own(r, ctx) && r.academicYear === year) : (data.finance ?? []).filter(r => own(r, ctx) && r.financialYear === year);
   return JSON.stringify([...records].sort((a, b) => a.id.localeCompare(b.id)));
@@ -76,7 +100,8 @@ const NEXT: Record<PeriodAction, { from: PeriodStatus[]; to: PeriodStatus }> = {
 
 /** Builds the next record; the caller still submits it through the validated pipeline. */
 export function advancePeriod(current: PeriodRecord, action: PeriodAction, actorId: string, at: string, reason = "", policyApproved = false, reportSnapshot?: string): PeriodRecord {
-  return { ...current, ...(reportSnapshot !== undefined ? { reportSnapshot } : {}), status: NEXT[action].to, revision: current.revision + 1, events: [...current.events, { action, actorId, at, reason: reason.trim(), ...(action === "reopened" ? { policyApproved } : {}) }] };
+  const { closedAt: _closedAt, ...base } = current;
+  return { ...base, ...(action === "closed" ? { closedAt: at } : {}), ...(reportSnapshot !== undefined ? { reportSnapshot } : {}), status: NEXT[action].to, revision: current.revision + 1, events: [...current.events, { action, actorId, at, reason: reason.trim(), ...(action === "reopened" ? { policyApproved } : {}) }] };
 }
 
 export function periodMutationError(next: PeriodRecord, expectedRevision: number, data: HistoricalDataset, ctx: HistoryWriteContext): "denied" | "invalid" | "conflict" | "checks" | "reason" | null {
@@ -90,6 +115,7 @@ export function periodMutationError(next: PeriodRecord, expectedRevision: number
   const rule = NEXT[event.action];
   if (!rule || !rule.from.includes(current.status) || next.status !== rule.to) return "conflict";
   if (event.actorId !== ctx.userId || !/^\d{4}-\d{2}-\d{2}T/.test(event.at) || !Number.isFinite(Date.parse(event.at))) return "invalid";
+  if (event.action === "closed" ? next.closedAt !== event.at : next.closedAt !== undefined) return "invalid";
   if (event.action === "closed" || event.action === "reopened") { if (!canApprovePeriod(ctx.role)) return "denied"; }
   else if (!canInitiateClose(next.kind, ctx.role)) return "denied";
   if ((event.action === "closed" || event.action === "reviewed") && !checksPass(preCloseChecks(data, ctx, next.kind, next.year))) return "checks";

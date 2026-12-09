@@ -89,7 +89,15 @@ export function buildReport(db: ReportData, user: User | undefined, scope: { ten
   let headers:string[]=[]; let rows:(string|number)[][]=[]; let summary:{label:string;value:number}[]=[];
   if(f.kind==='students') {
     headers=[r.code,r.name,r.class,r.level,r.date,r.status];
-    rows=students.filter(s=>inDate(s.joinDate)&&inClass(s.classId,s.level_id)&&inStatus(s.status)).map(s=>[s.code,s.fullName,className(s.classId),levelName(s.classId,s.level_id),s.joinDate,statusLabel(s.status)]);
+    // Enrolled students belong to the academic year overlapping the window (one row each, that year's class); unenrolled fall back to join date.
+    const years=db.academicYears.filter(y=>{const a=normalizeReportDate(y.startDate),b=normalizeReportDate(y.endDate);return a!==null&&b!==null&&a<=w.to&&b>=w.from;}).sort((a,b)=>b.startDate.localeCompare(a.startDate));
+    rows=students.flatMap(s=>{
+      const enrollments=s.enrollments??[];
+      const placement=enrollments.length?years.map(y=>enrollments.find(e=>e.academicYearId===y.id)).find(Boolean):(inDate(s.joinDate)?{classId:s.classId,level_id:s.level_id}:undefined);
+      const level=placement&&(placement.classId===s.classId?(s.level_id??placement.level_id):placement.level_id);
+      if(!placement||!inClass(placement.classId,level)||!inStatus(s.status)) return [];
+      return [[s.code,s.fullName,className(placement.classId),levelName(placement.classId,level),s.joinDate,statusLabel(s.status)]];
+    });
   } else if(f.kind==='membershipAttendance'||f.kind==='teacherAttendance') {
     headers=[r.date,r.name,r.class,r.level,r.status]; let attended=0;
     rows=db.attendanceSessions.filter(a=>inDate(a.date)&&attendanceSource(a)===(f.kind==='membershipAttendance'?'membership':'teacher')).flatMap(a=>a.records.flatMap(record=>{

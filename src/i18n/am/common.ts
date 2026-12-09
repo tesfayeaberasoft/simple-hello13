@@ -8,7 +8,7 @@ export const common = {
   workspace: {
     profile: "የእኔ መገለጫ", notifications: "ማሳወቂያዎች", announcements: "ማስታወቂያዎች", tasks: "ተግባራት",
     read: "ተነብቧል", unread: "ያልተነበበ", markRead: "አንብቤያለሁ", saved: "በተሳካ ሁኔታ ተቀምጧል", received: "የደረሱኝ", sent: "የላክኋቸው", receivedStatus: "የደረሰ", sentStatus: "የተላከ",
-    leadershipReceived: "የተላከልኝ", leadershipSent: "የላኳቸው", readFilter: "የተነበበ",
+    searchAnnouncements: "ማስታወቂያ በርዕስ ወይም በይዘት ይፈልጉ", noAnnouncements: "እዚህ ምንም ማስታወቂያ የለም", noAnnouncementsHint: "አዲስ ማስታወቂያ ሲደርስ ወይም ሲላክ እዚህ ይታያል።", composeHint: "ርዕስ፣ መልዕክትና ተቀባዮችን መርጠው ያትሙ።", priorityHint: "አስቸኳይ ማስታወቂያ ለተቀባዮች በግልጽ ይደምቃል።", unreadSummary: "ያልተነበቡ", leadershipReceived: "የተላከልኝ", leadershipSent: "የላኳቸው", readFilter: "የተነበበ",
     all: "ሁሉም", department: "መምሪያ", role: "ሚና", schoolClass: "ክፍል", class: "ክፍል", user: "ተጠቃሚ", selectStudent: "ተማሪ ምረጥ", searchStudents: "ተማሪ በስም፣ በኮድ ወይም በመለያ ስም ይፈልጉ", audience: "ተቀባዮች", title: "ርዕስ", body: "ዝርዝር መግለጫ",
     urgent: "አስቸኳይ", normal: "መደበኛ", low: "ዝቅተኛ", high: "ከፍተኛ", priority: "ቅድሚያ", publish: "አትም",
     Pending: "በመጠባበቅ ላይ", InProgress: "በሂደት ላይ", Completed: "ተጠናቋል", overdue: "ጊዜው ያለፈ", due: "የማጠናቀቂያ ቀን",

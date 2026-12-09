@@ -1,3 +1,5 @@
+import { studentInYear } from './year-roster';
+import { inTenant, type LoginTenant } from './login';
 import type { AttendanceSession, AttendanceSource, AttendanceStatus, LessonSchedule, Role, SchoolClass, Student, Weekday } from "@/types/models";
 
 const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -53,12 +55,19 @@ export function attendanceForRole(sessions: AttendanceSession[], role: Role | un
   return source ? sessions.filter(s => attendanceSource(s) === source) : sessions;
 }
 
-export function attendanceRoster(students: Student[], classes: SchoolClass[], group: string, yearId: string, source: AttendanceSource): Student[] {
-  return students.filter(st => st.status === "active" && (source === "membership"
-    ? group === "membership:all" || (group.startsWith("division:")
-      ? st.division_id === group.slice(9) || classes.some(c => c.id === st.classId && c.division_id === group.slice(9))
-      : st.classId === group)
-    : st.enrollments.some(e => e.classId === group && e.academicYearId === yearId && e.status === "enrolled")));
+export function attendanceRoster(students: Student[], classes: SchoolClass[], group: string, yearId: string, source: AttendanceSource, tenant?: LoginTenant): Student[] {
+  if (!yearId) return [];
+  return students.flatMap(st => {
+    if (tenant && !inTenant(st, tenant)) return [];
+    const row = studentInYear(st, yearId);
+    if (!row || row.status !== 'active') return [];
+    const cls = classes.find(c => c.id === row.classId && c.academicYearId === yearId);
+    if (!cls) return [];
+    const matches = source === 'membership' && group === 'membership:all'
+      || source === 'membership' && group.startsWith('division:') && (row.division_id ?? cls.division_id) === group.slice(9)
+      || row.classId === group;
+    return matches ? [row] : [];
+  });
 }
 
 /** Only one session per class + academic year + date + session name. */

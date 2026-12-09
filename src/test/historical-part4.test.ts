@@ -58,14 +58,18 @@ describe("Historical Part 4 timeline", () => {
       students: [...raw.students, ...other.students],
       leadership: [...raw.leadership, ...other.leadership],
       departments: [...raw.departments, ...other.departments],
+      attendance: [...(raw.attendance ?? []), ...(other.attendance ?? [])],
+      documents: [...(raw.documents ?? []), ...(other.documents ?? [])],
     };
     const ownEvents = buildTimeline(scopeDataset(mixed, managerScope));
     expect(ownEvents.length).toBeGreaterThan(0);
-    expect(ownEvents.every((event) => event.id.startsWith("school-baja-hist-"))).toBe(true);
+    expect(ownEvents.every((event) => event.id.startsWith("school-baja-"))).toBe(true);
+    expect(ownEvents.some((event) => event.kind === "attendance")).toBe(true);
+    expect(ownEvents.some((event) => event.kind === "document")).toBe(true);
 
     const mezmurEvents = buildTimeline(scopeDataset(raw, { ...managerScope, role: "mezmur_head" }));
     expect(mezmurEvents.length).toBeGreaterThan(0);
-    expect(mezmurEvents.every((event) => ["leadershipStart", "leadershipEnd", "department"].includes(event.kind))).toBe(true);
+    expect(mezmurEvents.every((event) => ["leadershipStart", "leadershipEnd", "department", "attendance", "document"].includes(event.kind))).toBe(true);
     expect(mezmurEvents.every((event) => !event.detail.includes("ፋይናንስ"))).toBe(true);
   });
 });

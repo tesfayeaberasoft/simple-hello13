@@ -55,7 +55,9 @@ export function EventsPage({quick}:{quick?:Quick}={}) {
     const candidate = { ...form, id: editing ?? 'preview' }; const events = editing ? db.events.map(x => x.id === editing ? candidate : x) : [...db.events, candidate];
     if (editing && db.eventAllocations.filter(a => a.eventId === editing).some(a => { const asset = db.assets.find(x => x.id === a.assetId); return !asset || a.quantity > allocatableForEvent(asset, db.assetIssues, db.eventAllocations.filter(x => x.eventId !== editing), events, candidate.id); })) { toast.error(w.invalid); return; }
     const payload = { ...form, title: form.title.trim(), location: form.location.trim(), description: form.description.trim() };
-    if (editing) db.updateEvent(editing, payload); else db.addEvent(payload); setOpen(false); toast.success(w.saved);
+    const result = editing ? db.updateEvent(editing, payload) : db.addEvent(payload);
+    if (!result.ok) { toast.error(result.error); return; }
+    setOpen(false); toast.success(w.saved);
   }
 
   return <RequirePerm perm="events.view"><div className="space-y-5 min-w-0">

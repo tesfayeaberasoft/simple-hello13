@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { StudentsPage } from "@/components/students/StudentsPage";
 
 export const Route = createFileRoute("/_authenticated/students/")({
+  validateSearch: (search: Record<string, unknown>): { academicYear?: string } => typeof search["academicYear"] === "string" ? { academicYear: search["academicYear"] } : {},
   head: () => ({
     meta: [
       { title: "ተማሪዎች — ቅዱስ ሚካአል ሰንበት ትምህርት ቤት" },

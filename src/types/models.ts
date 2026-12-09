@@ -74,6 +74,9 @@ export type StudentStatus = "active" | "inactive" | "archived" | "transferred" |
 export type EnrollmentStatus = "enrolled" | "promoted" | "repeated" | "graduated";
 
 export interface Enrollment {
+  /** Progression belongs to the destination, never overwriting source-year history. */
+  fromAcademicYearId?: string;
+  progression?: "promoted" | "repeated";
   division_id?: string;
   level_id?: string;
   academicYearId: string;

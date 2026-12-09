@@ -38,7 +38,7 @@ export function HistoricalDashboard() {
           </Link></li>;
         })}
       </ul></Panel>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+      <div data-chart-section className="hidden min-w-0 gap-5 md:grid xl:grid-cols-2">
         <Panel title={`${h.trends.title}: ${h.trends.registrations}`}>
           {trends.length ? <div className="h-64 min-w-0" role="img" aria-label={h.trends.registrations}>
             <ResponsiveContainer width="100%" height="100%"><LineChart data={trends} margin={{ top: 12, right: 4, left: -12, bottom: 4 }}>

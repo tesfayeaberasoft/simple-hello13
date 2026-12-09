@@ -1,3 +1,5 @@
+import { historicalRawData } from "@/features/historical-data/services/historicalDataService";
+import { financialEntryError } from "@/features/historical-data/rules/part3Rules";
 import type { HistoryMutation } from "@/features/historical-data/types/part2";
 import type { TeacherInput } from "@/lib/rules/teacher-registration";
 import type { TaskInput } from '@/lib/rules/tasks';
@@ -379,6 +381,10 @@ route("POST", "/assets/issues/:id/return", (p, body) => {
 
 route("POST", "/finance/payments", (_, body) => {
   const b = body as FinancePaymentInput;
+  const state = useDb.getState();
+  const ctx = { tenantId: state.tenantId ?? "", schoolSlug: state.tenantSlug ?? "", role: undefined };
+  const error = financialEntryError(historicalRawData(ctx, state.historyMutations, state), ctx, b.date);
+  if (error) return errR(t.history.errors[error], 422);
   if (!b.amount || b.amount <= 0) return errR(t.validation.positive, 422);
   return okR({ ...b, confirmed: true }, 201);
 });

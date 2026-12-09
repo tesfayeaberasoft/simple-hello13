@@ -356,14 +356,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                       search={linkSearch(item)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "press flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[11px] transition-colors",
-                    active ? "font-semibold text-navy" : "font-medium text-muted-foreground",
+                    "press m-1 flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] transition-colors",
+                    active ? "bg-primary font-semibold text-primary-foreground shadow-md" : "font-medium text-muted-foreground",
                   )}
                 >
                   <span
                     className={cn(
-                      "grid h-8 w-14 place-items-center rounded-full transition-all duration-300",
-                      active ? "bg-accent text-brand-deep" : "bg-transparent",
+                      "grid h-8 w-10 place-items-center rounded-full transition-all duration-300",
+                      active ? "bg-transparent text-primary-foreground" : "bg-transparent text-muted-foreground",
                     )}
                   >
                     <Icon className="h-5 w-5" />
@@ -379,10 +379,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-haspopup="dialog"
               className={cn(
                 "press flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[11px] transition-colors",
-                moreActive ? "font-semibold text-navy" : "font-medium text-muted-foreground",
+                moreActive ? "font-semibold text-brand-deep" : "font-medium text-muted-foreground",
               )}
             >
-              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-all duration-300", moreActive && "bg-accent text-brand-deep")}>
+              <span className={cn("grid h-8 w-10 place-items-center rounded-full transition-all duration-300", moreActive ? "bg-accent text-brand-deep ring-1 ring-brand/30" : "text-muted-foreground")}>
                 <LayoutGrid className="h-5 w-5" />
               </span>
               {t.nav.more}

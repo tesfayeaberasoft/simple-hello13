@@ -35,6 +35,10 @@ export function buildTimeline(data: HistoricalDataset): TimelineEvent[] {
   }
   for (const d of data.departments)
     out.push({ id: `${d.id}:dep`, date: d.date, kind: "department", subject: d.title, detail: `${t.history.department.names[d.department]} · ${d.summary}` });
+  for (const row of data.attendance ?? []) out.push({ id: `${row.id}:attendance`, date: row.date, kind: "attendance", subject: row.personName,
+    detail: `${t.history.attendance[row.status]} · ${row.className} · ${t.history.department.names[row.department]}` });
+  for (const row of data.documents ?? []) out.push({ id: `${row.id}:document`, date: row.date, kind: "document", subject: row.title,
+    detail: `${t.history.document.types[row.type]} · ${t.history.department.names[row.department]} · ${row.status === "archived" ? t.history.document.archived : t.history.document.active}` });
   return out.filter((e) => normalizeReportDate(e.date) !== null).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
 

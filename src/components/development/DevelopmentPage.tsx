@@ -79,7 +79,10 @@ export function DevelopmentPage({quick}:{quick?:Quick}={}) {
  {editor && manage && <Editor key={editor} title={current ? c.edit : quick?.title ?? c.add} initial={current ? {title:current.title,description:current.description,goal:current.goal,budget:String(current.budget),spent:String(current.spent),progress:String(current.progress),note:'',leadName:current.leadName,startDate:current.startDate,endDate:current.endDate,status:current.status} : {title:'',description:'',goal:'',budget:'0',leadName:'',startDate:todayIso(),endDate:todayIso(),status:'planned'}} fields={current ? [...fields,{...f('spent',c.spent,'number'),min:0},{...f('progress',c.progress,'number'),min:0,max:100},f('note',c.note,'textarea')] : fields} onClose={() => setEditor(null)} onSave={v => {
  if (!manage || !validRange(v) || !Number.isFinite(n(v,'budget')) || n(v,'budget') < 0 || (current && (!Number.isFinite(n(v,'spent')) || n(v,'spent') < 0 || !Number.isFinite(n(v,'progress')) || n(v,'progress') < 0 || n(v,'progress') > 100)) || (s(v,'status') === 'completed' && current && n(v,'progress') !== 100)) {toast.error(c.invalid);return false;}
  const input = {title:s(v,'title'),description:s(v,'description'),goal:s(v,'goal'),budget:n(v,'budget'),leadName:s(v,'leadName'),startDate:s(v,'startDate'),endDate:s(v,'endDate'),status:s(v,'status') as ProjectStatus};
- if(current) { db.updateProject(current.id,{...input,spent:n(v,'spent')});db.updateProjectProgress(current.id,n(v,'progress'),s(v,'note')); } else {if(input.status === 'completed') {toast.error(c.invalid);return false;}db.addProject(input);}return success();
+ if (!current && input.status === 'completed') {toast.error(c.invalid);return false;}
+ const result = current ? db.updateProject(current.id,{...input,spent:n(v,'spent')}) : db.addProject(input);
+ if (!result.ok) {toast.error(result.error);return false;}
+ if(current) db.updateProjectProgress(current.id,n(v,'progress'),s(v,'note')); return success();
  }} />}
  </div></RequirePerm>;
 }

@@ -59,13 +59,12 @@ const success = () => { toast.success(c.saved); return true; };
 import { admin as c } from "@/i18n/am/admin";
 import { t } from "@/i18n";
 import { matchesAny } from "@/lib/amharic-search";
-import { YearClosing } from "@/features/historical-data/components/YearClosing";
 
 type EditorState = { kind: 'add' } | { kind: 'settings'; focus?: string } | { kind: 'year'; id: string };
 export function AdminPage() {
  const db=useDb();const years=useCan('admin.years');const settings=useCan('admin.settings');const audit=useCan('admin.audit');
- const tabs: [string,string][] = [...(years?[['years',t.history.tabs.closing] as [string,string]]:[]),...(settings?[['settings',c.settings] as [string,string],['backup',c.backup] as [string,string],['demo',c.demo] as [string,string]]:[]),...(audit?[['audit',c.audit] as [string,string]]:[])];
- const [selected,setSelected]=useState('years');const tab=tabs.some(([id])=>id===selected)?selected:tabs[0]?.[0]??'';
+ const tabs: [string,string][] = [...(settings?[['settings',c.settings] as [string,string],['backup',c.backup] as [string,string],['demo',c.demo] as [string,string]]:[]),...(audit?[['audit',c.audit] as [string,string]]:[])];
+ const [selected,setSelected]=useState('settings');const tab=tabs.some(([id])=>id===selected)?selected:tabs[0]?.[0]??'';
  const [query,setQuery]=useState('');const [editor,setEditor]=useState<EditorState|null>(null);
 
  const [detail,setDetail]=useState<{kind:'year';id:string}|null>(null);
@@ -93,7 +92,6 @@ export function AdminPage() {
   else return false;return success();
  };
  return <RequirePerm perm={['admin.years','admin.settings','admin.audit']}><div className="min-w-0 space-y-4"><PageHeader title={c.title} description={c.hint} /><Tabs value={tab} options={tabs} onChange={value=>{setSelected(value);setEditor(null);setDetail(null);setQuery('');setLimit(50);}} />
- {tab==='years'&&years&&<YearClosing embedded />}
  {tab==='settings'&&settings&&<><Panel title={c.settings} actions={<Button className="tap" onClick={()=>setEditor({kind:'settings'})}>{c.edit}</Button>}><p className="mb-4 text-sm text-muted-foreground">{c.tapRowHint}</p><DataList headers={[c.name,c.value]} rows={settingRows} /></Panel><ScheduleSettings /></>}
  {tab==='audit'&&audit&&<><Panel title={c.audit}><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><SearchInput value={query} onChange={v=>{setQuery(v);setLimit(50);}} /><Filter label={c.user} value={auditUser} onChange={setAuditUser} options={[...new Map(db.auditLogs.map(log=>[log.userId,log.userName])).entries()]} /><Filter label={c.module} value={module} onChange={setModule} options={[...new Set(db.auditLogs.map(log=>log.module))].map(x=>[x,x])} /><Filter label={c.action} value={action} onChange={setAction} options={[...new Set(db.auditLogs.map(log=>log.action))].map(x=>[x,x])} /><Field label={c.from}><DateField value={from} onChange={setFrom} /></Field><Field label={c.to}><DateField value={to} onChange={setTo} /></Field><Button className="tap" variant="outline" onClick={()=>{setQuery('');setAuditUser('');setModule('');setAction('');setFrom('');setTo('');setLimit(50);}}>{c.clear}</Button></div>{from&&to&&from>to&&<p role="alert" className="text-destructive">{c.invalid}</p>}</Panel><Panel title={`${c.audit} (${logs.length})`}><DataList headers={[c.date,c.user,c.module,c.action,c.details]} list={[0,1,3]} rows={logs.slice(0,limit).map(log=>({id:log.id,cells:[<DateText iso={log.createdAt.slice(0,10)} />,log.userName,log.module,log.action,log.details]}))} />{logs.length>limit&&<Button className="tap mt-4" variant="outline" onClick={()=>setLimit(v=>v+50)}>{c.more}</Button>}</Panel></>}
  {tab==='backup'&&settings&&<Panel title={c.backup} actions={<Button className="tap" disabled={db.settings.backupStatus==='running'} onClick={()=>confirm(c.runBackup,()=>{if(settings){db.runBackup();toast.info(c.backupNote);}},c.backupNote)}>{c.runBackup}</Button>}><p className="mb-4 text-sm text-muted-foreground">{c.backupNote}</p><p>{c.lastBackup}: <DateText iso={db.settings.lastBackupAt.slice(0,10)} /></p><StatusBadge label={db.settings.backupStatus==='ok'?c.ok:db.settings.backupStatus==='running'?c.running:c.failed} tone={db.settings.backupStatus==='ok'?'success':'warning'} /><div className="mt-4"><DataList headers={[c.date,c.user,c.details]} rows={backupLogs.map(log=>({id:log.id,cells:[<DateText iso={log.createdAt.slice(0,10)} />,log.userName,log.details]}))} /></div></Panel>}

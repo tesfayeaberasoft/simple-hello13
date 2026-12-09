@@ -21,6 +21,28 @@ function fixture() {
   return source;
 }
 describe("school-owned live historical records", () => {
+  it("projects incomplete students without inventing enrollment or registration totals", () => {
+    const source = fixture();
+    const student = source.students[0];
+    if (!student) throw new Error("Missing fixture student");
+    for (const key of ["enrollments", "joinDate", "code"]) Reflect.deleteProperty(student, key);
+    source.classes = [{ id: "class", academicYearId: "year-2019", name: "ክፍል", level: "", teacherIds: [], room: "", schedule: "", color: "brand" }];
+    const data = getHistoricalData(ctx, [], source);
+    expect(data.students[0]).toMatchObject({ id: "live-student", enrollments: [], registrationDate: "", studentCode: "" });
+    expect(data.education[0]).toMatchObject({ enrolledCount: 0, promotedCount: 0 });
+    expect(data.trends[0]?.registrations).toBe(0);
+    expect(filterStudents(data.students, { calendar: "ethiopian", academicYear: 2019 })).toEqual([]);
+    expect(student).not.toHaveProperty("enrollments");
+  });
+  it("keeps a dated 2019 registration when its enrollment list is absent", () => {
+    const source = fixture();
+    const student = source.students[0];
+    if (!student) throw new Error("Missing fixture student");
+    Reflect.deleteProperty(student, "enrollments");
+    const data = getHistoricalData(ctx, [], source);
+    expect(filterStudents(data.students, { calendar: "ethiopian", academicYear: 2019 })).toHaveLength(1);
+    expect(data.trends[0]?.registrations).toBe(1);
+  });
   it("shows 2019 registrations without requiring a class enrollment", () => {
     const data = getHistoricalData(ctx, [], fixture());
     expect(filterStudents(data.students, { calendar: "ethiopian", academicYear: 2019 })).toHaveLength(1);

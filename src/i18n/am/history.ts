@@ -32,6 +32,7 @@ export const history = {
   asset: { name: "ንብረት", category: "ዘርፍ", event: "እንቅስቃሴ", quantity: "ብዛት", holder: "ተረካቢ", condition: "የንብረት ሁኔታ", from: "ከ", to: "ወደ", note: "ማስታወሻ", timeline: "የንብረቱ ታሪክ", events: { registered: "ምዝገባ", purchase: "ግዢ / ጭማሪ", assignment: "ምደባ", issue: "አውጥቶ መስጠት", return: "መመለስ", damaged: "የተበላሸ", lost: "የጠፋ", condition: "የሁኔታ ለውጥ", transfer: "ዝውውር", disposal: "ከአገልግሎት ማስወገድ" }, conditions: { good: "ጥሩ", damaged: "የተበላሸ", lost: "የጠፋ", disposed: "ከአገልግሎት የወጣ" } },
   document: { add: "ሰነድ ጨምር", title: "ርዕስ", body: "ይዘት", type: "የሰነድ ዓይነት", types: { minutes: "ቃለ ጉባኤ", letter: "ደብዳቤ", report: "ሪፖርት", other: "ሌላ" }, confidential: "ሚስጥራዊ", standard: "መደበኛ", active: "በአገልግሎት ላይ", archived: "በማህደር የተቀመጠ", versions: "የሰነድ እትሞች", version: "እትም", newVersion: "አዲስ እትም", archive: "ወደ ማህደር አስቀምጥ", archiveConfirm: "ይህን ሰነድ ወደ ማህደር ለማስቀመጥ እርግጠኛ ነዎት?", file: "አባሪ ፋይል", download: "አባሪ አውርድ", note: "የእትም ማስታወሻ", invalidFile: "ፒዲኤፍ ወይም ምስል ብቻ ይጫኑ።", fileSize: "ፋይሉ ከ15 ሜጋባይት ያልበለጠ መሆን አለበት።", unavailable: "አባሪው በዚህ መሣሪያ ላይ አልተገኘም።", saved: "ሰነዱ ተቀምጧል", failed: "ሰነዱን ማስቀመጥ አልተቻለም።", author: "ያዘጋጀው" },
   closing: {
+    openBadge: "ተከፍቷል",
     intro: "የትምህርት ዓመትና የበጀት ዓመት በየራሳቸው ይዘጋሉ። የተዘጋ ዓመት መዝገቦች ይታያሉ፣ ሪፖርትም ይወጣላቸዋል፤ ግን አይስተካከሉም፣ አይሰረዙም።",
     academic: "የትምህርት ዓመታት", financial: "የበጀት ዓመታት", year: "ዓመት", status: "ሁኔታ", revision: "ዙር", lastAction: "የመጨረሻ እርምጃ",
     statuses: { open: "ክፍት", closing: "መዝጊያ ተጀምሯል", reviewed: "ሪፖርት ተገምግሟል", closed: "ተዘግቷል", reopened: "እንደገና ተከፍቷል" },
@@ -56,7 +57,7 @@ export const history = {
     detail: "የኦዲት ዝርዝር", unknownActor: "ያልታወቀ ተጠቃሚ",
     actions: { initiated: "መዝጊያ ተጀመረ", reviewed: "ሪፖርት ተገመገመ", closed: "ተዘጋ", reopened: "እንደገና ተከፈተ", created: "ተፈጠረ", versioned: "አዲስ እትም ተጨመረ", archived: "በማህደር ተቀመጠ", reversal: "የስረዛ ጥያቄ", adjustment: "የማስተካከያ ጥያቄ" },
   },
-  errors: { denied: "ይህን ተግባር ለመፈጸም ፈቃድ የለዎትም።", invalid: "የሚያስፈልጉ መስኮችን በትክክል ይሙሉ።", conflict: "መዝገቡ ተቀይሯል ወይም ጥያቄው ቀድሞ ተቀምጧል።", locked: "ይህ ዓመት ተዘግቷል፤ መዝገቦቹን ማየትና ሪፖርት ማውጣት ይቻላል እንጂ ማስተካከል ወይም መሰረዝ አይቻልም። ለማስተካከል ዓመቱ በተፈቀደለት ሰው እንደገና መከፈት አለበት።", checks: "ከመዝጋት በፊት ያልተጠናቀቁ መዝገቦች መጠናቀቅ አለባቸው።", reason: "እንደገና ለመክፈት ግልጽ ምክንያት ይጻፉ (ቢያንስ 10 ፊደላት)።" },
+  errors: { unopened: "ለዚህ ቀን የበጀት ዓመት አልተከፈተም። ገቢ፣ ወጪ ወይም በጀት ከመመዝገብዎ በፊት የበጀት ዓመቱ መከፈት አለበት።", denied: "ይህን ተግባር ለመፈጸም ፈቃድ የለዎትም።", invalid: "የሚያስፈልጉ መስኮችን በትክክል ይሙሉ።", conflict: "መዝገቡ ተቀይሯል ወይም ጥያቄው ቀድሞ ተቀምጧል።", locked: "ይህ ዓመት ተዘግቷል፤ መዝገቦቹን ማየትና ሪፖርት ማውጣት ይቻላል እንጂ ማስተካከል ወይም መሰረዝ አይቻልም። ለማስተካከል ዓመቱ በተፈቀደለት ሰው እንደገና መከፈት አለበት።", checks: "ከመዝጋት በፊት ያልተጠናቀቁ መዝገቦች መጠናቀቅ አለባቸው።", reason: "እንደገና ለመክፈት ግልጽ ምክንያት ይጻፉ (ቢያንስ 10 ፊደላት)።" },
   comingLater: "በቀጣይ ክፍል ይጨመራል",
   cat: { finance: "የፋይናንስ ታሪክ", attendance: "የክትትል ታሪክ", assets: "የንብረት ታሪክ", documents: "ሰነዶችና ማህደር" },
   trends: {

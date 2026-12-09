@@ -65,18 +65,29 @@ export function announcementInWorkspace(
   schoolSlug: string,
   leadership: LeadershipScope,
   workspace: AnnouncementWorkspace,
+  includeLeadershipInStudent = false,
 ): boolean {
   if (workspace === "standard") {
     return announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, leadership);
   }
   if (workspace === "student") {
-    if (announcement.authorId === user.id || announcement.targetType === "department") return false;
-    if (announcement.targetType === "role" && !announcement.targetIds.includes("student")) return false;
+    if (announcement.authorId === user.id) return false;
+    if (announcement.targetType === "department") {
+      return includeLeadershipInStudent && announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, leadership);
+    }
+    if (announcement.targetType === "role" && !announcement.targetIds.includes("student")) {
+      if (!includeLeadershipInStudent || !leadership.roles.some((role) => announcement.targetIds.includes(role))) return false;
+      return announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, leadership);
+    }
     return announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, EMPTY_LEADERSHIP_SCOPE);
   }
   if (announcement.authorId !== user.id && !["all", "role", "department"].includes(announcement.targetType)) return false;
-  if (announcement.authorId !== user.id && announcement.targetType === "role" && !leadership.roles.some((role) => announcement.targetIds.includes(role))) {
-    return false;
+  if (announcement.authorId !== user.id && announcement.targetType === "role") {
+    // Student-role targeting belongs to the student inbox; leadership sees only its own leadership roles.
+    if (announcement.targetIds.includes("student")) return false;
+    const leaderRoles = leadership.roles.filter((role) => role !== "student");
+    if (!leaderRoles.some((role) => announcement.targetIds.includes(role))) return false;
+    return announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, leadership);
   }
   return announcementVisibleToUser(announcement, user, students, classes, tenantId, schoolSlug, leadership);
 }

@@ -1,3 +1,4 @@
+import { studentYearLocked, studentInYear } from "@/lib/rules/student-years";
 import { ScrollableStrip } from "@/components/common/ScrollableStrip";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useState, type ReactNode } from "react";
@@ -139,9 +140,10 @@ function Block({ title, embedded, children, actions }: { title: ReactNode; embed
 }
 
 /** Enrollment, sign-in account and the suspend / reset-password actions (FR-102). */
-function StudentAccount({ id, embedded }: { id: string; embedded: boolean }) {
+function StudentAccount({ id, embedded, readOnly = false }: { id: string; embedded: boolean; readOnly?: boolean }) {
   const db = useDb();
-  const edit = useCan("students.edit");
+  const editPermission = useCan("students.edit");
+  const edit = editPermission && !readOnly;
   const accounts = useCan("admin.users");
   const [temp, setTemp] = useState<string | null>(null);
   const st = db.students.find((x) => x.id === id);
@@ -212,9 +214,10 @@ function StudentAccount({ id, embedded }: { id: string; embedded: boolean }) {
 }
 
 /** Student details + inline edit; used inside the list modal and on the deep-link page. */
-export function StudentProfile({ id, embedded = false }: { id: string; embedded?: boolean }) {
+export function StudentProfile({ id, embedded = false, academicYearId, readOnly = false }: { id: string; embedded?: boolean; academicYearId?: string | undefined; readOnly?: boolean }) {
   const db = useDb();
-  const edit = useCan("students.edit");
+  const user = useCurrentUser();
+  const editPermission = useCan("students.edit");
   const showPassword = useCan("admin.users");
   const canViewLeadership = useCan("leadership.view");
   const allowed = useCanViewStudent(id);
@@ -222,9 +225,11 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
   const [status, setStatus] = useState<"active" | "inactive" | "transferred" | "graduated">("active");
   const [profileTab, setProfileTab] = useState<"personal" | "membership" | "leadership" | "attendance" | "academic" | "documents">("personal");
   const activeProfileTab = !canViewLeadership && profileTab === "leadership" ? "personal" : profileTab;
-  const st = db.students.find((x) => x.id === id);
-  const active = db.academicYears.find((y) => y.status === "active");
-  const classes = db.classes.filter((c) => c.academicYearId === active?.id || c.id === st?.classId);
+  const original = db.students.find((x) => x.id === id);
+  const active = academicYearId ? db.academicYears.find(y => y.id === academicYearId) : db.academicYears.find(y => y.status === "active");
+  const st = original && active ? studentInYear(original, active.id) ?? original : original;
+  const edit = editPermission && !readOnly && !studentYearLocked(db, active?.id);
+  const classes = db.classes.filter((c) => c.academicYearId === active?.id);
   if (!st || !allowed) return <p className="text-sm text-muted-foreground">{s.denied}</p>;
   const summary = studentSummary(db.attendanceSessions, id);
 
@@ -247,7 +252,7 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
             toast.error(t.errors.usernameTaken);
             return;
           }
-          db.updateStudent(id, { ...draft, status, enrollments: st.enrollments.map((en) => (en.academicYearId === active?.id && en.status === "enrolled" ? { ...en, classId: draft.classId } : en)) });
+          db.updateStudent(id, { ...draft, ...(original?.classId !== st.classId ? { classId: original?.classId ?? draft.classId } : {}), status, enrollments: st.enrollments.map((en) => (en.academicYearId === active?.id ? { ...en, classId: draft.classId } : en)) }, active?.id);
           toast.success(s.success);
           setDraft(null);
         }}
@@ -319,7 +324,7 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
 
       <div role="tabpanel" className="min-w-0 space-y-5">
         {activeProfileTab === "personal" && <>
-          <StudentAccount id={id} embedded={embedded} />
+          <StudentAccount id={id} embedded={embedded} readOnly={!edit} />
           <Block title={s.profile} embedded={embedded}>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
               {details.map(([label, value]) => (
@@ -330,7 +335,7 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
               ))}
             </dl>
           </Block>
-          <Block title={s.contributions} embedded={embedded}>
+          {user?.role !== "membership_head" && <Block title={s.contributions} embedded={embedded}>
             <div className="space-y-2">
               {db.contributions.some((c) => c.studentId === id) ? db.contributions.filter((c) => c.studentId === id).map((c) => (
                 <article key={c.id} className="flex flex-wrap justify-between gap-2 rounded-xl border p-3 text-sm">
@@ -338,7 +343,7 @@ export function StudentProfile({ id, embedded = false }: { id: string; embedded?
                 </article>
               )) : <p className="text-sm text-muted-foreground">{s.empty}</p>}
             </div>
-          </Block>
+          </Block>}
         </>}
 
         {activeProfileTab === "membership" && <Block title={t.membershipLeadership.profileTabs.membership} embedded={embedded}>

@@ -12,6 +12,8 @@ export interface PeriodRecord extends HistoryOwned {
   kind: PeriodKind; year: number; status: PeriodStatus; revision: number; events: PeriodEvent[];
   /** Frozen reviewed report; closure rejects changes made after review. */
   reportSnapshot?: string;
+  /** Timestamp of the current closure; reopening removes it. */
+  closedAt?: string;
 }
 export type AuditEntity = "student" | "teacher" | "leadership" | "finance" | "asset" | "document" | "period" | "permission" | "other";
 export interface AuditEntry extends HistoryOwned {

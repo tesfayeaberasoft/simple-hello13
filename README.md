@@ -1,7 +1,7 @@
 # sunday school frontend 3
 
 /skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
-
+a
 This project was built with [Lovable](https://lovable.dev).
 a
 ## Build with Lovable

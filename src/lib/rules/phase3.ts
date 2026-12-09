@@ -59,12 +59,14 @@ export function audienceIncludes(record: Phase3Record, user: User, students: Stu
 }
 export function phase3AnnouncementInWorkspace(
   record: Phase3Record, user: User, students: Student[], holders: RoleHolder[], tenantId: string, now: string,
-  leadership: LeadershipScope, workspace: 'standard' | 'student' | 'leadership',
+  leadership: LeadershipScope, workspace: 'standard' | 'student' | 'leadership', includeLeadershipInStudent = false,
 ): boolean {
   const visible = announcementRecords([record], user, students, holders, tenantId, now, leadership).length === 1;
   if (workspace === 'standard') return visible;
   if (workspace === 'student') {
-    if (record.authorId === user.id || !['all', 'students', 'user', 'class', 'division'].includes(record.targetType)) return false;
+    if (record.authorId === user.id) return false;
+    if (includeLeadershipInStudent && ['department', 'responsibility'].includes(record.targetType)) return visible;
+    if (!['all', 'students', 'user', 'class', 'division'].includes(record.targetType)) return false;
     return announcementRecords([record], user, students, [], tenantId, now, EMPTY_LEADERSHIP_SCOPE).length === 1;
   }
   if (record.authorId !== user.id && !['all', 'department', 'responsibility'].includes(record.targetType)) return false;

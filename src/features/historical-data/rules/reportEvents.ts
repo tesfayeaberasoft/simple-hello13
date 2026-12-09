@@ -15,11 +15,7 @@ export function buildHistoryReportEvents(data: HistoricalDataset): TimelineEvent
   }
   for (const row of data.finance ?? []) if (row.status === "posted") events.push({ id: `${row.id}:finance`, date: row.date, kind: "finance", subject: row.reference,
     detail: `${t.history.finance[row.type]} · ${row.category} · ${row.amount.toLocaleString("am-ET")} ${t.history.trends.birr} · ${row.description}` });
-  for (const row of data.attendance ?? []) events.push({ id: `${row.id}:attendance`, date: row.date, kind: "attendance", subject: row.personName,
-    detail: `${t.history.attendance[row.status]} · ${row.className} · ${t.history.department.names[row.department]}` });
   for (const row of data.assets ?? []) events.push({ id: `${row.id}:asset`, date: row.date, kind: "asset", subject: row.assetName,
     detail: `${t.history.asset.events[row.event]} · ${t.history.asset.quantity}: ${row.quantity} · ${row.holder} · ${row.note}` });
-  for (const row of data.documents ?? []) events.push({ id: `${row.id}:document`, date: row.date, kind: "document", subject: row.title,
-    detail: `${t.history.document.types[row.type]} · ${t.history.department.names[row.department]} · ${row.status === "archived" ? t.history.document.archived : t.history.document.active}` });
   return events.filter(row => normalizeReportDate(row.date)).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_API_BASE_URL, apiRequest, onAuthExpired, resolvedApiBaseUrl, tenantPath } from "@/services/apiClient";
+import { useDb } from "@/stores/db";
+import { useTenant } from "@/stores/tenant";
 import { useAuth } from "@/stores/auth";
 import { useSyncQueue } from "@/lib/sync-queue";
 import { FORBIDDEN, SESSION_EXPIRED } from "@/types/tenant";
@@ -53,7 +55,9 @@ describe("Sanctum apiClient & sync queue flush", () => {
     expect(r401.ok).toBe(false);
     if (!r401.ok) expect(r401.error).toBe(SESSION_EXPIRED);
     expect(expired).toBe(true);
-    const [, init] = fetchMock.mock.calls[0]!;
+    const call = fetchMock.mock.calls[0];
+    if (!call) throw new Error("Missing fetch call");
+    const [, init] = call;
     const headers = init?.headers as Record<string, string>;
     expect(headers["Accept"]).toBe("application/json");
     expect(headers["Authorization"]).toBe("Bearer tok-abc");
@@ -77,6 +81,10 @@ describe("Sanctum apiClient & sync queue flush", () => {
   });
 
   it("marks offline finance_payment as pending verification and flushes when online", async () => {
+    const school = useTenant.getState().getSchool("bontu");
+    if (!school) throw new Error("Missing school");
+    useDb.getState().activateTenant(school);
+    useDb.setState({ historyMutations: [{ kind: "year", record: { id: "payment-year", tenantId: school.id, schoolSlug: school.slug, isSample: false, kind: "financial", year: 2020, startDate: "2018-01-01", endDate: "2018-12-31" } }] });
     const item = await useSyncQueue
       .getState()
       .enqueue({ kind: "finance_payment", data: { amount: 250, description: "ወርሃዊ መዋጮ", date: "2018-07-01" } }, "መዋጮ");
@@ -87,7 +95,8 @@ describe("Sanctum apiClient & sync queue flush", () => {
 
     const res = await useSyncQueue.getState().syncNow();
     expect(res).toEqual({ synced: 1, failed: 0 });
-    const updated = useSyncQueue.getState().items.find((i) => i.clientUuid === item.clientUuid)!;
+    const updated = useSyncQueue.getState().items.find((i) => i.clientUuid === item.clientUuid);
+    if (!updated) throw new Error("Missing queued item");
     expect(updated.sync_status).toBe("synced");
     expect(updated.pending_verification).toBe(false);
   });

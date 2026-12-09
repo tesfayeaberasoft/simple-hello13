@@ -23,6 +23,8 @@ export interface AssetHistoryRecord extends HistoryOwned {
 }
 export interface ArchiveVersion { number: number; date: string; authorId: string; note: string; body: string; fileKey: string; fileName: string }
 export interface ArchiveDocument extends HistoryOwned {
+  /** Live Secretary projections are read-only here; their operational editor owns revisions/files. */
+  sourceRecordId?: string;
   title: string; date: string; type: "minutes" | "letter" | "report" | "other"; department: DepartmentKey;
   confidential: boolean; status: "active" | "archived"; versions: ArchiveVersion[]; archivedBy?: string; archivedAt?: string;
 }
