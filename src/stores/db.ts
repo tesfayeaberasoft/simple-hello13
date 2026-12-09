@@ -1,3 +1,4 @@
+import { ensureChairpersonStudent } from '@/lib/rules/chairperson-student';
 import { studentYearLocked } from "@/lib/rules/student-years";
 import type { HistoryMutation } from "@/features/historical-data/types/part2";
 import { historyMutationError } from "@/features/historical-data/rules/part2Rules";
@@ -475,6 +476,7 @@ export function tenantSeedData(school: (Pick<School, "slug" | "schoolName"> & Pa
   else seedPhase3(data, tenantId);
   if (school && isDemoTenant(school.slug)) completeReportSamples(data, tenantId, school.slug);
   seedDemoDepartmentHeads(data, tenantId, schoolSlug);
+  if (school) ensureChairpersonStudent(data, { id: tenantId, slug: schoolSlug });
   return data;
 }
 
@@ -903,6 +905,11 @@ export const useDb = create<DbState>()(
             if (manager && !get().users.some((u) => u.id === manager.id)) {
               set((s) => ({ users: [...s.users, { ...manager, ...(tid ? { tenantId: tid } : {}) }] }));
             }
+            if (school) {
+              const data = { users: get().users.map(u => ({ ...u })), students: [...get().students], academicYears: get().academicYears };
+              ensureChairpersonStudent(data, { id: tid!, slug: school.slug });
+              set({ users: data.users, students: data.students });
+            }
             return;
           }
           activeDbKey = nextKey;
@@ -936,6 +943,11 @@ export const useDb = create<DbState>()(
           }
           if (manager && !get().users.some((u) => u.id === manager.id)) {
             set((s) => ({ users: [...s.users, { ...manager, ...(tid ? { tenantId: tid } : {}) }] }));
+          }
+          if (school) {
+            const data = { users: get().users.map(u => ({ ...u })), students: [...get().students], academicYears: get().academicYears };
+            ensureChairpersonStudent(data, { id: tid!, slug: school.slug });
+            set({ users: data.users, students: data.students });
           }
         },
         resetDemo: () => {
@@ -1313,7 +1325,7 @@ export const useDb = create<DbState>()(
         updateStudent: (id, patch, academicYearId) => {
           const state = get();
           const existing = state.students.find(st => st.id === id);
-          const sourceYear = academicYearId ?? state.classes.find(c => c.id === existing?.classId)?.academicYearId;
+          const sourceYear = academicYearId ?? state.classes.find(c => c.id === existing?.classId)?.academicYearId ?? state.classes.find(c => c.id === patch.classId)?.academicYearId;
           if (blockVoid(studentYearLocked(state, sourceYear) || classLocked(patch.classId) || !!patch.enrollments && patch.enrollments.some(e => {
             const prior = existing?.enrollments.find(p => p.academicYearId === e.academicYearId);
             return JSON.stringify(prior) !== JSON.stringify(e) && studentYearLocked(state, e.academicYearId);

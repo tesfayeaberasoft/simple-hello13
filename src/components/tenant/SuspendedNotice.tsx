@@ -1,3 +1,4 @@
+import { ChairpersonStudentBoundary } from '@/context/chairperson-student';
 import { workspaceAllows } from "@/lib/rules/phase3";
 import { TeachingWorkspaceBoundary } from '@/context/teaching-workspace';
 import { teacherWorkspaceAllows } from '@/lib/rules/teacher-registration';
@@ -67,5 +68,5 @@ export function SuspendedNotice({ slug }: { slug: string }) {
   }
 
   if(!workspaceAllows(currentUser.role,pathname,historyDepartments)||!teacherWorkspaceAllows(currentUser,pathname)) return null;
-  return <TeachingWorkspaceBoundary slug={slug}><AppShell><Outlet /></AppShell></TeachingWorkspaceBoundary>;
+  return <ChairpersonStudentBoundary slug={slug}><TeachingWorkspaceBoundary slug={slug}><AppShell><Outlet /></AppShell></TeachingWorkspaceBoundary></ChairpersonStudentBoundary>;
 }

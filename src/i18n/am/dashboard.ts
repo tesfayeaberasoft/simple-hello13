@@ -1,4 +1,5 @@
 export const dashboard = {
+  myStudentPage: "የተማሪነቴ ገጽ", backToChairperson: "ወደ ሰብሳቢነቴ ገጽ ተመለስ", noClass: "ክፍል የለውም",
   timetable: { title: "የክፍሌ መርሐ-ግብር", open: "የክፍል መርሐ-ግብር", hint: "በትምህርትና ሥልጠና ክፍል የተዘጋጀ ሙሉ የክፍልዎ መርሐ-ግብር", teacher: "የተመደበ መምህር", subject: "የትምህርት ዓይነት", day: "ቀን", time: "ሰዓት", place: "ቦታ", empty: "ለክፍልዎ ገና መርሐ-ግብር አልተዘጋጀም", close: "ዝጋ" },
   distribution: "የሁኔታ ስርጭት", noStudent: "ከመለያዎ ጋር የተገናኘ የተማሪ መረጃ አልተገኘም",
   title: "ዳሽቦርድ",

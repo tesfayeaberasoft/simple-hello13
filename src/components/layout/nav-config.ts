@@ -79,7 +79,7 @@ export interface NavItem {
   tab?: string;
   /** Department a leadership item manages, carried as `?d=`. */
   dept?: string;
-  mode?: 'teacher';
+  mode?: 'teacher' | 'student';
 }
 
 export const NAV: NavItem[] = [

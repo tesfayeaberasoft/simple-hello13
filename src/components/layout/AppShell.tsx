@@ -1,3 +1,4 @@
+import { useChairpersonStudent } from '@/context/chairperson-student';
 import { useTeachingWorkspace } from '@/context/teaching-workspace';
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -221,8 +222,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const shellTenantId = useDb((s) => s.tenantId);
   const teaching = useTeachingWorkspace();
   const inTeaching = !!teaching;
-  const items = inTeaching ? teachingNavFor(teaching.student, teachersList, shellTenantId, tenantSlug, [], true) : workspaceNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
-  const primary = inTeaching ? [...items.filter(item => item.key !== 'ld-back').slice(0, 3), ...items.filter(item => item.key === 'ld-back')] : workspacePrimaryNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
+  const studentView = useChairpersonStudent();
+  const rawItems = inTeaching ? teachingNavFor(teaching.student, teachersList, shellTenantId, tenantSlug, [], true) : workspaceNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
+  const items = studentView ? rawItems.map(item => ({ ...item, mode: 'student' as const })) : rawItems;
+  const rawPrimary = inTeaching ? [...items.filter(item => item.key !== 'ld-back').slice(0, 3), ...items.filter(item => item.key === 'ld-back')] : workspacePrimaryNavFor(user?.role, inDepartment, selectedAssignment, departments, undefined, !!user?.teacherOnly);
+  const primary = studentView ? rawPrimary.map(item => ({ ...item, mode: 'student' as const })) : rawPrimary;
   const signOut = useAskLogout();
   const wide = !collapsed;
 
@@ -318,7 +322,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Top app bar (obsidian) */}
         <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-sidebar-border bg-navy-deep/95 px-2 text-navy-foreground backdrop-blur sm:gap-2 sm:px-4 md:h-16 md:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <Link to={scope(home) as NavItem["to"]} search={(inTeaching ? { mode: 'teacher' } : {}) as never} className="shrink-0" aria-label={t.nav.dashboard}>
+            <Link to={scope(home) as NavItem["to"]} search={(studentView ? { mode: 'student' } : inTeaching ? { mode: 'teacher' } : {}) as never} className="shrink-0" aria-label={t.nav.dashboard}>
               <SchoolLogo schoolId={school?.id ?? ""} reference={school?.logo_url ?? ""} className="h-9 w-9" />
             </Link>
             <div className="min-w-0 flex-1">

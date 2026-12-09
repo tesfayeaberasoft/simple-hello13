@@ -31,7 +31,8 @@ describe("tenant-scoped records", () => {
     const d = tenantSeedData(fresh, manager);
     expect(d.classes).toHaveLength(0);
     expect(d.users.map((u) => u.id)).toEqual(["mgr-1"]);
-    expect(d.students).toHaveLength(0);
+    expect(d.students).toHaveLength(1);
+    expect(d.students[0]).toMatchObject({ fullName: manager.fullName, classId: "", tenantId: fresh.id });
     expect(d.transactions).toHaveLength(0);
     expect(d.assets).toHaveLength(0);
     expect(d.events).toHaveLength(0);
@@ -44,7 +45,8 @@ describe("tenant-scoped records", () => {
     const wolisoStudents = db().students.length;
     db().activateTenant(fresh, manager);
     expect(db().tenantSlug).toBe("adama");
-    expect(db().students).toHaveLength(0);
+    expect(db().students).toHaveLength(1);
+    expect(db().students[0]?.tenantId).toBe(fresh.id);
     db().pushNotification({ title: "ልዩ", body: "", kind: "info" });
     expect(db().notifications).toHaveLength(1);
 

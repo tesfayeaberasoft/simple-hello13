@@ -1,0 +1,25 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ensureChairpersonStudent, chairpersonStudentActor } from '@/lib/rules/chairperson-student';
+import { homePathForRole } from '@/lib/rules/tenant-routing';
+import { studentInYear } from '@/lib/rules/year-roster';
+import { useDb, tenantSeedData } from '@/stores/db';
+import { useAuth } from '@/stores/auth';
+import { validStudent } from '@/components/students/StudentProfile';
+import type { School } from '@/types/tenant';
+import type { User } from '@/types/models';
+const school: School = { id:'school-chair-test', slug:'chair-test', schoolName:'የሙከራ ትምህርት ቤት', location:'', phone:'', email:'', status:'active', createdAt:'2026-12-09T00:00:00Z' };
+const account: User = { id:'chair-account', username:'chairperson', fullName:'ሰብሳቢ ተማሪ', phone:'', email:'', role:'manager', active:true, failedLogins:0, password:'unchanged-password', tenantId:school.id, schoolSlug:school.slug, createdAt:school.createdAt };
+const tenant = { id:school.id, slug:school.slug };
+const year = { id:'chair-year', name:'2019', startDate:'2026-09-11', endDate:'2027-09-10', status:'active' as const };
+beforeEach(() => { localStorage.clear(); useAuth.getState().clear(); useDb.getState().activateTenant(null); });
+describe('chairperson as student', () => {
+ it('keeps leadership-first login and stored credentials', () => { const data=tenantSeedData(school,account); expect(homePathForRole(data.users[0]?.role,school.slug)).toBe('/chair-test/dashboard'); expect(data.users[0]).toMatchObject({role:'manager',password:account.password}); });
+ it('creates one school-owned unassigned student without fabricating class history', () => { const data=tenantSeedData(school,account); expect(data.students).toHaveLength(1); expect(data.students[0]).toMatchObject({classId:'',tenantId:school.id,schoolSlug:school.slug,enrollments:[]}); expect(data.users[0]?.studentId).toBe(data.students[0]?.id); });
+ it('switches presentation both ways without mutating the account', () => { const data=tenantSeedData(school,account), user=data.users[0]!; const actor=chairpersonStudentActor(user,data.students,tenant,school.slug); expect(actor).toMatchObject({role:'student',studentId:user.studentId}); expect(user.role).toBe('manager'); expect(homePathForRole(user.role,school.slug)).toBe('/chair-test/dashboard'); });
+ it('rejects foreign schools and stale sessions', () => { const data=tenantSeedData(school,account); expect(chairpersonStudentActor(data.users[0],data.students,tenant,'foreign')).toBeUndefined(); expect(chairpersonStudentActor({...data.users[0]!,tenantId:'foreign'},data.students,tenant,school.slug)).toBeUndefined(); expect(chairpersonStudentActor(data.users[0],data.students.map(s=>({...s,schoolSlug:'foreign'})),tenant,school.slug)).toBeUndefined(); });
+ it('does not turn department heads into chairpersons', () => { const data=tenantSeedData(school,{...account,role:'student'}); expect(data.students).toHaveLength(0); expect(chairpersonStudentActor({...account,role:'student'},[],tenant,school.slug)).toBeUndefined(); });
+ it('preserves existing student identity and changes across repeated activation', () => { const data=tenantSeedData(school,account); data.students[0]!.fullName='የተሻሻለ ስም'; data.students[0]!.classId='assigned'; ensureChairpersonStudent(data,tenant); expect(data.students).toHaveLength(1); expect(data.students[0]).toMatchObject({fullName:'የተሻሻለ ስም',classId:'assigned'}); });
+ it('places an unassigned registration only in its registration year', () => { const student=tenantSeedData(school,account).students[0]!; expect(studentInYear(student,year.id,year)).toBe(student); expect(studentInYear(student,'old',{...year,id:'old',startDate:'2025-09-11',endDate:'2026-09-10'})).toBeUndefined(); });
+ it('validates incomplete chairperson profiles without weakening ordinary registration', () => { const student=tenantSeedData(school,account).students[0]!; expect(validStudent(student,[],true)).toBe(true); expect(validStudent(student,[])).toBe(false); expect(validStudent({...student,classId:'foreign'},[],true)).toBe(false); });
+ it('edits the student profile and assigns a class through the normal locked-year store', () => { useDb.getState().activateTenant(school,account); useAuth.getState().setSession(account.id,'test',school.slug); useDb.setState({academicYears:[year],classes:[{id:'chair-class',name:'ታዳጊ',level:'',academicYearId:year.id,teacherIds:[],room:'',schedule:'',color:'brand'}]}); const id=useDb.getState().users[0]!.studentId!; useDb.getState().updateStudent(id,{fullName:'የተሻሻለ ሰብሳቢ',classId:'chair-class',enrollments:[{academicYearId:year.id,classId:'chair-class',status:'enrolled'}]},year.id); expect(useDb.getState().students.find(s=>s.id===id)).toMatchObject({fullName:'የተሻሻለ ሰብሳቢ',classId:'chair-class'}); expect(useDb.getState().users[0]?.role).toBe('manager'); useDb.setState({academicYears:[{...year,status:'closed'}]}); useDb.getState().updateStudent(id,{fullName:'blocked'},year.id); expect(useDb.getState().students.find(s=>s.id===id)?.fullName).toBe('የተሻሻለ ሰብሳቢ'); });
+});

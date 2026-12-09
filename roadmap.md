@@ -1,5 +1,13 @@
 # SSMS Roadmap
 
+## Current request: chairperson student identity and switching
+- [x] Link chairpersons to tenant-owned unassigned student records without replacing existing records or credentials
+- [x] Add leadership-first two-way student dashboard switching and student navigation
+- [x] Support registration-year unassigned student listing, profile editing, class assignment and own histories
+- [ ] Add regressions and run full suite, TypeScript and production checks
+- [ ] Verify signed-in 390/768/1440px switching, profiles and overflow
+- [ ] Record verified results and commit changes
+
 ## Current request: snug phone bottom-navigation highlight — 2026-12-09
 - [x] Reduce the active icon pill from 56px to 40px wide for both primary destinations and More, retaining orange icon/label highlighting
 - [ ] Run the full Vitest suite and inspect automatic compilation
